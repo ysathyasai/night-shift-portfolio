@@ -1,6 +1,6 @@
 # Night Shift | Yejju Sathya Sai
 
-A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore nine stops, including the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab and Skyline Lookout.
+A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore nine stops, including the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab, and the Signal Run time trial.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ No package install or build is needed. Serve the static files from the project f
 python3 -m http.server 4173 --directory dist
 ```
 
-Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find eight distinct profile signs and a working linked-list exercise in the Field Lab. The fly-in is skippable and respects reduced motion. The same geometry can be drawn by a Canvas fallback when WebGL2 is unavailable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
+Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find eight profile signs, try linked-list traversal in the Field Lab, or drive the Field Sprint and Night Circuit timed courses. Both courses have ordered gates, medal thresholds, and best times stored only in the current browser. The station menu opens on hover or focus, can be pinned, and is a tap-to-open menu on touch. The fly-in is skippable and respects reduced motion. The same geometry can be drawn by a Canvas fallback when WebGL2 is unavailable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
 
 ## Contact form (optional)
 
@@ -32,10 +32,12 @@ When the host sets the environment variable for you, run `node scripts/prepare-s
 
 ## Behind the scenes
 
-Creative reference: [Bruno Simon’s portfolio](https://bruno-simon.com/) and its [published implementation](https://github.com/brunosimon/folio-2025). Night Shift has original geometry and synthesized audio; Bruno’s code, models and soundtrack are not bundled.
+Creative reference: [Bruno Simon’s portfolio](https://bruno-simon.com/) and its [published implementation](https://github.com/brunosimon/folio-2025). The compact menu and expandable timeline also take inspiration from [Aditya Ramesh’s portfolio](https://adeeteya.me/). Night Shift has original geometry and synthesized audio; Bruno’s code, models and soundtrack are not bundled.
 
 ## Source
 
+- `dist/signal-run.mjs` and `dist/race-overlay.mjs`: ordered directional checkpoints, splits and local time-trial records.
+- `dist/journey.mjs` and `dist/retro-nav.mjs`: verified personal milestones and the keyboard/touch station dock.
 - `dist/world.mjs` and `dist/district.mjs`: Three.js scene, navigation, and world geometry.
 - `dist/paint.mjs`: Canvas renderer. Vendored Three.js and its MIT license are in `dist/vendor/`.
 - `dist/social.mjs` and `dist/places.mjs`: verified outbound profiles, branded 3D signs and interactive stations. Brand silhouettes are from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0, trademarks remain their owners’) and [Bootstrap Icons](https://github.com/twbs/icons) (MIT, LinkedIn glyph).
