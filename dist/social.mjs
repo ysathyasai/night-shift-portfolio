@@ -53,7 +53,7 @@ export const SOCIAL = Object.freeze({
   },
   "medium": {
     "name": "Medium",
-    "url": "https://ysathyasai.medium.com/",
+    "url": "https://medium.com/@ysathyasai",
     "description": "Longer technical write-ups",
     "ink": "#b6edaa",
     "x": 4.6,
