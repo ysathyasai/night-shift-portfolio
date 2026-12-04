@@ -15,11 +15,11 @@
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css">
-<link rel="stylesheet" href="mobile.css?v=garage2">
+<link rel="stylesheet" href="mobile.css?v=drive4">
 <link rel="stylesheet" href="route.css">
 <script src="config.js" defer></script><script src="app.js?v=title1" defer></script>
-<script src="garage-start.js?v=work3" defer></script>
-<script type="module" src="workbench.mjs?v=work3"></script>
+<script src="garage-start.js?v=drive4" defer></script>
+<script type="module" src="workbench.mjs?v=drive4"></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs"></script>
 <script type="module" src="exhibits.mjs"></script>
@@ -68,7 +68,7 @@
 <button data-drive="back" type="button" aria-label="Move backward">↓</button>
 <button data-drive="right" type="button" aria-label="Move right">→</button>
 </div>
-<div class="drive-tools"><button id="world-use" class="utility" type="button" aria-label="Open nearest station">Enter</button><button id="cart-reset" class="utility" type="button" title="Return to the starting point">Reset cart</button><button id="orbit-reset" class="utility" type="button" aria-label="Open district map" aria-expanded="false" aria-controls="district-map">Map</button></div>
+<div class="drive-tools"><button id="world-use" class="utility" type="button" aria-label="Open nearest station">Enter</button><button id="tour-mobile" class="utility" type="button" aria-label="Follow the numbered tour" hidden>Tour</button><button id="cart-reset" class="utility" type="button" title="Return to the starting point">Reset cart</button><button id="orbit-reset" class="utility" type="button" aria-label="Open district map" aria-expanded="false" aria-controls="district-map">Map</button></div>
 </div>
 </div>
 <section id="district-map" aria-label="District map" hidden>
@@ -109,7 +109,7 @@
  <div class="visually-hidden" id="race-announcer" role="status"></div>
 </section>
 <aside id="drawer" aria-label="Station details" hidden>
-<div class="drawer-header"><div><p id="station-id" class="label">Night Shift</p></div><div class="drawer-tools"><button id="tour-next" type="button" class="utility">Next stop</button><a class="close" href="#home" aria-label="Close station">Close <span aria-hidden="true">×</span></a></div></div>
+<div class="drawer-header"><div><p id="station-id" class="label">Night Shift</p></div><div class="drawer-tools"><button id="tour-next" type="button" class="utility" aria-label="Drive to the next tour stop">Next stop</button><a class="close" href="#home" aria-label="Close station">Close <span aria-hidden="true">×</span></a></div></div>
 <div id="drawer-body" tabindex="-1">
 <section class="work page" id="projects" data-page="projects" aria-labelledby="work-title">
 <div class="heading"><div><p class="label">Portfolio</p><h2 id="work-title">Selected work</h2></div><p>Featured builds and a separate, always-current GitHub archive.</p></div>

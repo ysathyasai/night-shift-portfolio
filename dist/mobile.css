@@ -27,7 +27,10 @@
   .world-controls .dpad button{width:44px;height:44px;font-size:1.25rem}
   .drive-tools{margin-left:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.24rem}
   .world-controls button.utility{min-height:44px;padding:.25rem .44rem;font-size:.67rem;white-space:normal}
-  #world-use{grid-column:1/-1}
+  #world-use{grid-column:1}
+  #tour-mobile[hidden]{display:none}
+  #tour-mobile{grid-column:2;grid-row:1}
+  .world-controls button#tour-mobile{border-color:#bdab7e;color:#f7edc8}
   #drive-options{display:block;min-width:45px}
   #drive-extra{display:none;position:absolute;left:0;bottom:calc(100% + .32rem);max-width:min(17rem,100%);z-index:4;padding:.35rem;background:#11252cf5;border:1px solid #617e75;border-radius:.37rem}
   #drive-extra[data-open="true"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
