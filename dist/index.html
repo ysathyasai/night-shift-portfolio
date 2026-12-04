@@ -13,16 +13,17 @@
 <link rel="stylesheet" href="workbench.css?v=work3">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
+<link rel="stylesheet" href="chess-play.css">
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css">
 <link rel="stylesheet" href="mobile.css?v=drive4">
 <link rel="stylesheet" href="route.css">
 <script src="config.js" defer></script><script src="app.js?v=title1" defer></script>
 <script src="garage-start.js?v=drive4" defer></script>
-<script type="module" src="workbench.mjs?v=drive4"></script>
+<script type="module" src="workbench.mjs?v=chess1"></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs"></script>
-<script type="module" src="exhibits.mjs"></script>
+<script type="module" src="exhibits.mjs?v=chess1"></script>
 <script type="module" src="retro-nav.mjs"></script>
 </head>
 <body data-station="home">
@@ -211,7 +212,7 @@
 <a href="https://github.com/ysathyasai" data-social="github" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Gi</span><span><strong>GitHub</strong><small>Source code and experiments</small></span><span class="outbound-action">Open</span></a>
 <a href="https://linkedin.com/in/ysathyasai" data-social="linkedin" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Li</span><span><strong>LinkedIn</strong><small>Work and collaborations</small></span><span class="outbound-action">Open</span></a>
 <a href="https://dev.to/ysathyasai" data-social="dev" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">DE</span><span><strong>DEV Community</strong><small>Developer notes</small></span><span class="outbound-action">Open</span></a>
-<a href="https://ysathyasai.medium.com/" data-social="medium" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Me</span><span><strong>Medium</strong><small>Longer technical write-ups</small></span><span class="outbound-action">Open</span></a>
+<a href="https://medium.com/@ysathyasai" data-social="medium" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Me</span><span><strong>Medium</strong><small>Longer technical write-ups</small></span><span class="outbound-action">Open</span></a>
 <a href="https://bsky.app/profile/ysathyasai.bsky.social" data-social="bluesky" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Bl</span><span><strong>Bluesky</strong><small>Short posts and updates</small></span><span class="outbound-action">Open</span></a>
 <a href="https://x.com/ysathyasai" data-social="x" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">X</span><span><strong>X</strong><small>Posts and conversations</small></span><span class="outbound-action">Open</span></a>
 <a href="https://www.youtube.com/@ysathyasai" data-social="youtube" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Yo</span><span><strong>YouTube</strong><small>My channel</small></span><span class="outbound-action">Open</span></a>
@@ -284,17 +285,22 @@
 <nav class="maker-crosslinks" aria-label="Continue from Pocket Lab"><a class="project-link" href="#writing/local-ai">Read the field note and original source</a><a class="project-link" href="#chess">Next on Maker Mile: Chess Arcade</a></nav>
 </section>
 <section class="page destination-page maker-page maker-chess" id="chess" data-page="chess" aria-labelledby="chess-title">
-<p class="label">Maker Mile / Chess Arcade / April 2025</p><h2 id="chess-title">Checkmate, no mouse.</h2>
-<p>I built a Python terminal chess game with typed moves, undo and PGN export. This browser replay uses the finish from my write-up. It’s a single recorded game, not a full chess engine.</p>
-<button class="utility station-jump" type="button" data-drive-start="chess">Drive from Chess Arcade</button>
-<div class="maker-panel">
+<p class="label">Maker Mile / Chess Arcade / April 2025</p><h2 id="chess-title">Chess Arcade</h2>
+<p>Play a full game of chess with a friend on this device. Take turns using the board or type moves, like in my original Python terminal game.</p>
+<section class="live-chess maker-panel" id="live-chess" aria-label="Playable chess">
+<p id="chess-load-status" role="status">Loading the playable board…</p>
+<button type="button" class="utility" id="chess-retry-load" hidden>Reload to try again</button>
+<noscript><p>Enable JavaScript to play on this page.</p></noscript>
+</section>
+<details class="maker-panel chess-replay"><summary>Original replay: find mate in one</summary>
 <p class="label">Replay / Find the recorded move</p>
 <table class="chess-board" aria-label="Chess position, white pieces at the bottom"><thead><tr><th scope="col" aria-label="Rank"></th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">d</th><th scope="col">e</th><th scope="col">f</th><th scope="col">g</th><th scope="col">h</th></tr></thead><tbody id="chess-board"></tbody></table>
 <form id="chess-entry"><label for="chess-san">Type the move in chess notation</label><input id="chess-san" maxlength="12" spellcheck="false" autocapitalize="off" autocomplete="off" required><button class="button" type="submit">Play</button></form>
 <p id="chess-status" role="status">Black to move. Find checkmate in one.</p>
 <div class="chess-actions"><button class="utility" id="chess-hint" type="button">Hint</button><button class="utility" id="chess-undo" type="button">Undo</button><button class="utility" id="chess-reset" type="button">Reset puzzle</button><button class="utility" id="chess-export" type="button">Download PGN</button></div>
 <p>Move record: <code id="chess-pgn">1. f3 e5 2. g4 *</code></p>
-</div>
+</details>
+<button class="utility station-jump" type="button" data-drive-start="chess">Drive from Chess Arcade</button>
 <nav class="maker-crosslinks" aria-label="Continue from Chess Arcade"><a class="project-link" href="#writing/chess">Read the field note and original source</a><a class="project-link" href="#garage">Next: Build Garage</a></nav>
 </section>
 <section class="page destination-page journey-page" id="journey" data-page="journey" aria-labelledby="journey-heading">
