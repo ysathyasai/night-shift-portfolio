@@ -238,6 +238,45 @@ with sync_playwright() as p:
         page.close()
     print("Exhibit styles stay off the welcome page and load on direct routes", flush=True)
 
+    for width, height in [(1280, 800), (820, 900), (390, 844), (320, 640)]:
+        page = browser.new_page(viewport={"width":width,"height":height},has_touch=width<800,is_mobile=width<800)
+        requested=[]
+        page.on("request",lambda request: requested.append(request.url))
+        page.goto(base+"#portfolio",wait_until="load")
+        intro=page.locator(".folio-intro-copy")
+        promo=page.locator("#play-promo")
+        grid=page.locator("#selected-work")
+        expect(intro.get_by_role("heading",name="Yejju Sathya Sai")).to_be_visible()
+        expect(promo.get_by_role("heading",name="Take the night shift.")).to_be_visible()
+        expect(promo.locator("a[href='#play']")).to_be_visible()
+        expect(page.locator(".folio-work-grid > .folio-work-item")).to_have_count(4)
+        assert grid.locator(".folio-work-item h3 a").evaluate_all("(links)=>links.map(link=>link.hash)") == [
+            "#projects/studyhub", "#projects/termux", "#projects/impactvault", "#projects/chess",
+        ]
+        assert not intro.get_by_text("StudyHub", exact=True).count()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        intro_rect,promo_rect,grid_rect=intro.bounding_box(),promo.bounding_box(),grid.bounding_box()
+        if width>=820:
+            assert promo_rect["x"]>=intro_rect["x"]+intro_rect["width"]-2
+        else:
+            assert promo_rect["y"]>=intro_rect["y"]+intro_rect["height"]-2
+        assert grid_rect["y"]>=promo_rect["y"]+promo_rect["height"]-2
+        assert not any("world.mjs" in u or "/vendor/three" in u for u in requested)
+        grid.locator("a[href='#projects/studyhub']").click()
+        expect(page.locator("#drawer").get_by_role("heading",name="StudyHub",exact=True)).to_be_visible()
+        assert page.url.endswith("#projects/studyhub")
+        page.close()
+    print("Static visual and four project peers verified at desktop, tablet and narrow touch widths",flush=True)
+
+    phase = browser.new_page(viewport={"width":390,"height":844},has_touch=True,is_mobile=True)
+    phase.goto(base+"#portfolio")
+    expect(phase.locator("#sound-toggle")).to_have_attribute("aria-pressed","false")
+    phase.locator("#play-promo a[href='#play']").tap()
+    ready(phase)
+    expect(phase.locator("#sound-toggle")).to_have_attribute("aria-pressed","true")
+    phase.close()
+    print("Static garage CTA starts audio with a real touch gesture",flush=True)
+
     for protector in ["reduced motion", "Save-Data", "reduced data", "missing WebGL", "blocked engine"]:
         page = browser.new_page(reduced_motion="reduce" if protector == "reduced motion" else "no-preference")
         sent = []
@@ -256,7 +295,7 @@ with sync_playwright() as p:
         if protector in ["missing WebGL", "blocked engine"]:
             page.get_by_role("button", name="Start engine", exact=True).click()
         page.locator("#home").wait_for()
-        page.get_by_role("link",name="Read the StudyHub case study").wait_for()
+        page.locator("#selected-work a[href='#projects/studyhub']").wait_for()
         if protector in ["reduced motion", "Save-Data", "reduced data"]:
             assert not any("world.mjs" in u for u in sent)
             page.get_by_role("button",name="Menu",exact=True).click()
@@ -267,7 +306,7 @@ with sync_playwright() as p:
             expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "false")
             page.get_by_role("button",name="Menu",exact=True).click()
             assert not page.locator("#garage-view-link").is_visible()
-            page.get_by_role("link",name="Read the StudyHub case study").click()
+            page.locator("#selected-work a[href='#projects/studyhub']").click()
             page.locator("#drawer .wb-casefile#project-studyhub").wait_for()
         print(f"{protector}: fallback + links passed", flush=True)
         page.close()

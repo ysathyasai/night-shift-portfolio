@@ -60,13 +60,13 @@
 <link rel="stylesheet" href="retro-nav.css?v=arrival4">
 <link rel="stylesheet" href="mobile.css?v=focus1">
 <link rel="stylesheet" href="route.css">
-<link rel="stylesheet" href="portfolio.css?v=unified1">
+<link rel="stylesheet" href="portfolio.css?v=work-peers1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
 <script type="module" src="portfolio-chat.mjs?v=dude1"></script>
 <script src="config.js" defer></script><script src="app.js?v=exhibit-styles1" defer></script>
 <script src="garage-start.js?v=frame-pass1" defer></script>
-<script type="module" src="station-audio.mjs?v=boost1"></script>
+<script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
 <script type="module" src="retro-nav.mjs?v=unified1"></script>
@@ -140,30 +140,25 @@
 <p id="garage-load-status" class="garage-load-status" role="status" hidden></p>
 <div class="hero-links"><a href="#projects">View my work</a><a class="hero-contact" href="#contact">Contact me <span class="folio-arrow" aria-hidden="true"></span></a><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
 </div>
-<article class="folio-feature">
-<div class="folio-feature-top"><span>Featured project</span><span>01 / 04</span></div>
-<figure class="folio-screen"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard, showing notes, tasks and timetable shortcuts" loading="lazy" decoding="async"></figure>
-<div class="folio-feature-copy">
-<div><p class="label">Team capstone · Flutter &amp; Firebase</p><h2>StudyHub</h2></div>
-<p>I played a major role building this student workspace with my capstone team.</p>
-<a href="#projects/studyhub" class="folio-link">Read the StudyHub case study <span class="folio-arrow" aria-hidden="true"></span></a>
+<section id="play-promo" class="folio-play" aria-labelledby="folio-play-title">
+<div class="folio-play-art" aria-hidden="true"></div>
+<div class="folio-play-copy">
+<p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2>
+<p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess.</p>
+<div class="folio-play-actions"><a class="folio-play-start" href="#play">Start driving <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#projects/night-shift">How I built it</a><a class="folio-link" href="#chess">Play chess without 3D</a></div>
+<p class="folio-play-unavailable">The 3D garage couldn’t start here. You can still play chess and explore how I built it.</p>
+<noscript><p>The 3D garage needs JavaScript. You can still browse the projects below.</p></noscript>
 </div>
-</article>
+</section>
 </section>
 <section id="selected-work" class="folio-section" aria-labelledby="folio-work-title">
-<div class="folio-section-head"><div><p class="label">Portfolio</p><h2 id="folio-work-title">More selected work</h2></div><a href="#projects" class="folio-link">All projects <span class="folio-arrow" aria-hidden="true"></span></a></div>
+<div class="folio-section-head"><div><p class="label">Portfolio</p><h2 id="folio-work-title">Selected work</h2></div><a href="#projects" class="folio-link">All projects <span class="folio-arrow" aria-hidden="true"></span></a></div>
 <div class="folio-work-grid">
+<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">01</span><p class="label">Team capstone</p><h3><a href="#projects/studyhub" aria-label="Read the StudyHub case study">StudyHub <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>A student workspace I helped build for notes, deadlines, and class schedules.</p><span class="folio-stack">Flutter · Dart · Firebase</span></article>
 <article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">02</span><p class="label">Open-source documentation</p><h3><a href="#projects/termux">Termux Guide <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>Set up an Android phone for command-line development.</p><span class="folio-stack">Linux · Android · Shell</span></article>
 <article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">03</span><p class="label">Monad Blitz hackathon</p><h3><a href="#projects/impactvault">ImpactVault <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>A team prototype for tracking what happens after a donation.</p><span class="folio-stack">Next.js · Solidity · IPFS</span></article>
 <article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">04</span><p class="label">Python mini-project</p><h3><a href="#projects/chess">Terminal Chess <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>Keyboard-first chess with move validation, undo, and PGN exports.</p><span class="folio-stack">Python · python-chess</span></article>
 </div>
-</section>
-<section id="play-promo" class="folio-play" aria-labelledby="folio-play-title">
-<div class="folio-play-copy"><p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2><p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess. Choose 3D garage in the Menu whenever you want to drive.</p>
-<div class="folio-play-actions"><a class="folio-link" href="#projects/night-shift">How I built it <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#chess">Play chess without 3D <span class="folio-arrow" aria-hidden="true"></span></a></div>
-<noscript><p>The game needs JavaScript; you can still read the portfolio below.</p></noscript>
-</div>
-<div class="folio-play-art" aria-hidden="true"></div>
 </section>
 <section class="folio-section folio-now" aria-label="Writing, practice and contact">
 <div><p class="label">Field notes</p><h2>Learning in public.</h2><p>I write about running AI on Android, building terminal chess, and learning data structures in C++.</p><a href="#writing" class="folio-link">Read my writing <span class="folio-arrow" aria-hidden="true"></span></a></div>
