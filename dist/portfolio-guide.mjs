@@ -16,7 +16,7 @@ export const portfolioSources = Object.freeze({
   about: { title: "About Yejju Sathya Sai", href: "#about", fact: "Yejju Sathya Sai is a Computer Science and Engineering (AI & ML) student at VNRVJIET in Hyderabad. He's interested in system design, Linux, and automation. His portfolio lists experience with Flutter/Dart, Python, C++, TypeScript/React, Linux/shell, Git, Firebase, and Solidity." },
   links: { title: "Link Yard / Public profiles", href: "#links", fact: "Link Yard lists Yejju Sathya Sai’s public profiles: GitHub, LinkedIn, DEV Community, Medium, LeetCode, Reddit, Bluesky, X, and YouTube. GitHub, LinkedIn, DEV, Medium, LeetCode, X, and YouTube use ysathyasai. Reddit uses Y_Sathya_Sai, and Bluesky uses ysathyasai.bsky.social." },
   contact: { title: "Contact Yejju Sathya Sai", href: "#contact", fact: "Yejju Sathya Sai is open to internships and collaborations. The public contact page has his email, GitHub and LinkedIn, plus a message form on supported deployments. The chat does not send messages to Yejju Sathya Sai." },
-  chat: { title: "AI Terminal", href: "#chat", fact: "The AI Terminal in the workshop is a drivable stop with a portfolio question box. It’s available from the map or menu without driving. It uses Gemini for public portfolio questions when available and offers a labeled static guide when it is not." },
+  chat: { title: "AI Terminal", href: "#chat", fact: "The AI Terminal in the workshop is a drivable stop with a question box for Dude, the portfolio guide. It’s available from the map or menu without driving. It uses Gemini for public portfolio questions when available and offers a labeled static guide when it is not." },
   play: { title: "Play Night Shift", href: "#play", fact: "Night Shift opens on a lightweight garage illustration. Choose Start engine to drive on supported devices, or use Menu for the static portfolio. Use WASD or the arrow keys on a keyboard, or the on-screen controls on a phone. You can visit stations through the menu or map without driving to them." },
 });
 
@@ -40,8 +40,12 @@ const quickAnswers = new Map([
   }],
 ]);
 
+const identityQuestion = /\b(?:(?:your|ur) (?:real |actual )?name|who (?:exactly )?are (?:you|u)|what (?:can|do|should) (?:i|we) call you|introduce yourself|are you (?:gemini|chatgpt|an ai)|(?:rename|name|call) yourself)\b/i;
 export function quickReply(question) {
-  return quickAnswers.get(question.trim());
+  const text = question.trim();
+  if (identityQuestion.test(text))
+    return { answer: "I’m Dude, the AI guide to Yejju Sathya Sai’s public portfolio.", sourceIds: [] };
+  return quickAnswers.get(text);
 }
 
 const matchers = [

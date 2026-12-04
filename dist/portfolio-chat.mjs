@@ -1,4 +1,4 @@
-import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, quickReply, sourceIds } from "./portfolio-guide.mjs?v=boost1";
+import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, quickReply, sourceIds } from "./portfolio-guide.mjs?v=dude1";
 
 const dialog = document.querySelector("#portfolio-chat");
 const launchers = [...document.querySelectorAll("[data-chat-launch]")];
@@ -20,7 +20,7 @@ let atStation = false;
 // Cycle the delivery style without storing messages or sending chat history.
 let nextReplyStyle = 0;
 const isOpen = () => dialog.open || atStation;
-const quickLabel = "Quick answer · prewritten";
+const quickLabel = "Dude · prewritten";
 
 function updateBusy(value) {
   // aria-disabled keeps the currently focused button reachable.
@@ -82,7 +82,7 @@ async function ask(raw) {
   pending = request;
   updateBusy(true);
   let reply;
-  let label = "Gemini · AI";
+  let label = "Dude · AI";
   try {
     if (staticOnly || !/^https?:$/.test(location.protocol)) throw new Error("Static site");
     const replyStyle = (nextReplyStyle++ % 4).toString();
@@ -109,7 +109,7 @@ async function ask(raw) {
   } catch {
     if (request.signal.aborted) return;
     reply = guideReply(question);
-    label = "Portfolio guide · not AI";
+    label = "Dude · offline guide";
   } finally {
     if (pending === request) {
       pending = undefined;
