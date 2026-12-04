@@ -441,7 +441,7 @@ async function createWorld(){
     clearTimeout(idleTimer);
   }
   window.addEventListener("nightshift:viewchange",event=>{
-    if (event.detail.homeView==="portfolio") hideDrive();
+    if (event.detail.homeView==="portfolio" || document.body.dataset.driveRequested==="false") hideDrive();
   });
   window.addEventListener("nightshift:renderer-failed",hideDrive);
   extraToggle.addEventListener("click",()=>{
@@ -560,7 +560,7 @@ async function createWorld(){
   }
   function schedule(){
     if(!frame&&!document.hidden&&!document.body.hasAttribute("data-engine-unavailable")&&
-       (roaming||document.body.dataset.homeView==="garage"||!document.body.classList.contains("world-ready")))frame=requestAnimationFrame(tick);
+       (roaming||document.body.dataset.driveRequested==="true"||!document.body.classList.contains("world-ready")))frame=requestAnimationFrame(tick);
   }
   function effectiveActions(){return new Set([...keyboardActions.values(),...pointerActions.values()]);}
   function clearInput(){
@@ -685,7 +685,7 @@ async function createWorld(){
       returnToDrive ||= roaming && !race?.active();pendingRoute++;guide?.cancel();
     }
     setMap(false);choose(event.detail);
-    if(event.detail==="home"&&returnToDrive&&document.body.dataset.homeView==="garage"){
+    if(event.detail==="home"&&returnToDrive&&document.body.dataset.driveRequested==="true"){
       returnToDrive=false;setRoaming(true);setDriveCamera();
       current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
       render();schedule();

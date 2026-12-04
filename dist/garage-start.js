@@ -10,7 +10,7 @@
   const mobileTour = document.getElementById("tour-mobile");
   const mobileControls = matchMedia("(max-width: 760px), (pointer: coarse)");
   const raceLoad = document.getElementById("race-load");
-  const wanted = () => state.dataset.station === "home" && state.dataset.homeView === "garage";
+  const wanted = () => state.dataset.station === "home" && state.dataset.homeView === "garage" && state.dataset.driveRequested === "true";
   const ready = () => state.classList.contains("world-ready");
   let world, pending = 0, dead = false, revealDone = false, revealTimer;
 
@@ -74,7 +74,7 @@
       }
       wait.observe(state, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:renderer-failed", failed, {once:true});
-      import("./world.mjs?v=terminal1").catch(failed);
+      import("./world.mjs?v=welcome10").catch(failed);
     });
   }
   window.addEventListener("nightshift:renderer-failed", unavailable);

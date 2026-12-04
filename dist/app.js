@@ -2,6 +2,10 @@
 const pages = new Map([...document.querySelectorAll("[data-page]")].map(p => [p.dataset.page,p]));
 const nav = [...document.querySelectorAll("[data-nav]")];
 const main = document.querySelector("main");
+document.querySelector("#start-driving").addEventListener("click",()=>{
+  if (document.activeElement?.id==="start-driving") main.focus({preventScroll:true});
+  location.hash="play";
+});
 let activePage = "";
 let homeView = document.body.dataset.homeView || "portfolio";
 let explicitGarage = location.hash === "#play";
@@ -57,6 +61,7 @@ function route(focus = true) {
   const from = activePage;
   const changed = name !== from;
   const priorView = homeView;
+  const priorDrive = document.body.dataset.driveRequested;
   const saved = history.state?.nightShiftView;
   if (hash === "play") { homeView = "garage"; explicitGarage = true; }
   else if (hash === "portfolio") { homeView = "portfolio"; explicitGarage = false; }
@@ -71,13 +76,14 @@ function route(focus = true) {
   for (const [key, value] of pages) value.hidden = key !== name;
   document.body.dataset.station = name;
   document.body.dataset.homeView = homeView;
+  document.body.dataset.driveRequested = String(homeView === "garage" && explicitGarage);
   const rendering = name === "home" && homeView === "garage";
   for (const [link, active] of [[garageViewLink, homeView === "garage"], [portfolioViewLink, homeView === "portfolio"]]) {
     if (active) link.setAttribute("aria-current","true");
     else link.removeAttribute("aria-current");
   }
   if (document.body.hasAttribute("data-engine-unavailable")) garageViewLink.hidden = true;
-  closeStation.href = homeView === "garage" ? "#play" : "#portfolio";
+  closeStation.href = homeView === "garage" ? (explicitGarage ? "#play" : "#home") : "#portfolio";
   drawer.hidden = name === "home";
   if (name !== "home") document.querySelector("#station-id").textContent = stationLabels[name];
   for (const link of nav) {
@@ -91,7 +97,7 @@ function route(focus = true) {
     if (focus && isKeyboard()) focusStation(name);
     if (name === "home") returnTarget = null;
   }
-  if (changed || priorView !== homeView || !focus) {
+  if (changed || priorView !== homeView || priorDrive !== document.body.dataset.driveRequested || !focus) {
     window.dispatchEvent(new CustomEvent("nightshift:viewchange",{detail:{name,homeView}}));
     if (name === "home" && focus && !rendering) {
       requestAnimationFrame(() => {
