@@ -44,6 +44,12 @@ with sync_playwright() as p:
         mast = page.locator(".mast").bounding_box()
         menu_button = dock.bounding_box()
         assert menu_button["y"] >= mast["y"] and menu_button["y"] + menu_button["height"] <= mast["y"] + mast["height"]
+        expect(page.locator(".mast .wordmark")).to_be_hidden()
+        assert abs(mast["width"] - menu_button["width"]) <= 1
+        assert 0 <= menu_button["x"] and menu_button["x"] + menu_button["width"] <= width
+        assert page.locator(".mast").evaluate(
+            "(el) => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(el).borderBottomWidth === '0px'"
+        )
 
         if args.screenshots:
             args.screenshots.mkdir(exist_ok=True, parents=True)
@@ -137,6 +143,7 @@ with sync_playwright() as p:
         page.locator('#home').wait_for()
         assert page.url.endswith("#portfolio")
         assert not page.locator('#world').is_visible()
+        expect(page.get_by_role("link", name="Portfolio home", exact=True)).to_be_visible()
         page.go_back(wait_until="domcontentloaded")
         ready(page)
         assert not errors, errors
