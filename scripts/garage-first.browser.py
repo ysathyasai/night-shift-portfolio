@@ -27,7 +27,7 @@ with sync_playwright() as p:
         page.goto(base, wait_until="domcontentloaded")
         ready(page)
         assert page.evaluate("document.activeElement === document.body")
-        assert page.locator('#world').get_attribute("data-camera") == "high"
+        assert page.locator('#world').get_attribute("data-camera") == "middle"
         assert page.locator("#world").get_attribute("data-overview") == "local"
         assert "Sound off" in page.locator("#sound-toggle").text_content()
         assert not any(any(dep in url for dep in ("city.mjs", "shore.mjs", "race-overlay.mjs", "workbench.mjs", "studyhub-tools", "chess-engine")) for url in sent), sent
@@ -46,7 +46,7 @@ with sync_playwright() as p:
             dock.hover()
         expect(dock).to_have_attribute("aria-expanded", "true")
         expect(nav).to_be_visible()
-        for label in ["Projects", "About", "Contact", "Portfolio view", "3D garage"]:
+        for label in ["Projects", "About", "Contact", "Static portfolio", "3D garage"]:
             assert nav.get_by_role("link", name=label, exact=True).is_visible()
         assert nav.get_by_role("link", name="3D garage", exact=True).get_attribute("aria-current") == "true"
         panel = nav.bounding_box()
@@ -86,6 +86,18 @@ with sync_playwright() as p:
             assert drive.get_attribute("data-camera") == "close"
             page.keyboard.press("c")
             assert drive.get_attribute("data-camera") == "high"
+            page.keyboard.press("c")
+            assert drive.get_attribute("data-camera") == "middle"
+        else:
+            picker = page.get_by_role("combobox", name="Camera view")
+            for option in ("high", "close", "middle"):
+                page.get_by_role("button", name="Options", exact=True).tap()
+                expect(picker).to_be_visible()
+                if args.screenshots and option == "high":
+                    page.screenshot(path=str(args.screenshots / f"camera-picker-{width}.png"))
+                picker.select_option(option)
+                expect(drive).to_have_attribute("data-camera",option)
+                expect(picker).to_be_hidden()
 
         open_menu()
         launch = nav.get_by_role("button", name="Ask the portfolio")
@@ -115,14 +127,14 @@ with sync_playwright() as p:
         assert page.url.endswith("#play")
         assert float(drive.get_attribute("data-cart-z")) < before
         open_menu()
-        nav.get_by_role("link", name="Portfolio view", exact=True).click()
+        nav.get_by_role("link", name="Static portfolio", exact=True).click()
         page.locator('#home').wait_for()
         assert page.url.endswith("#portfolio")
         assert not page.locator('#world').is_visible()
         page.go_back(wait_until="domcontentloaded")
         ready(page)
         assert not errors, errors
-        print(f"{width}×{height}: auto garage, input, high camera, single menu, case study, modal and history passed", flush=True)
+        print(f"{width}×{height}: auto garage, input, three cameras, single menu, case study, modal and history passed", flush=True)
         page.close()
 
     page = browser.new_page(viewport={"width":390,"height":780})
