@@ -1,4 +1,4 @@
-import {enhanceSocialLinks} from "./social.mjs";
+import {enhanceSocialLinks} from "./social.mjs?v=profiles2";
 
 enhanceSocialLinks();
 const tabs=[...document.querySelectorAll("[data-field]")];

@@ -169,7 +169,7 @@ export function createRaceOverlay(world){
   document.querySelector("#race-retry").addEventListener("click",()=>{if(selected)arm(selected);});
   document.querySelector("#race-quit").addEventListener("click",()=>{stop({showSummary:true});location.hash="lookout";});
   window.addEventListener("stationchange",stationChanged);
-  return {moved,active:()=>selected!==null,restart:()=>{if(selected)arm(selected);},
+  return {moved,cancel:()=>{pending=null;stop();},active:()=>selected!==null,restart:()=>{if(selected)arm(selected);},
     animate:(now,motion)=>{if(!startLine.visible)return;
       beacon.position.y=motion?2.73+Math.sin(now*.004)*.12:2.73;
       beacon.rotation.y=motion?now*.0012:0;

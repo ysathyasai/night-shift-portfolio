@@ -184,3 +184,7 @@ body[data-roaming="true"] .marker{opacity:.9}
 body:not(.world-ready) .world-hint{visibility:hidden}
 
 #station-id:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:.1rem}
+
+/* Driving stays edge-to-edge. Give the road, not the HUD, the center of the screen. */
+body[data-roaming="true"] #world::after{background:linear-gradient(0deg,#0a151e62,transparent 19%)}
+#drive-camera{white-space:nowrap}
