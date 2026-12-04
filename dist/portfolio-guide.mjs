@@ -17,7 +17,7 @@ export const portfolioSources = Object.freeze({
   links: { title: "Link Yard / Public profiles", href: "#links", fact: "Link Yard lists Sathya Sai’s public profiles: GitHub, LinkedIn, DEV Community, Medium, LeetCode, Reddit, Bluesky, X, and YouTube. GitHub, LinkedIn, DEV, Medium, LeetCode, X, and YouTube use ysathyasai. Reddit uses Y_Sathya_Sai, and Bluesky uses ysathyasai.bsky.social." },
   contact: { title: "Contact Sathya Sai", href: "#contact", fact: "Sathya Sai is open to internships and collaborations. The public contact page has his email, GitHub and LinkedIn, plus a message form on supported deployments. The chat does not send messages to Sathya Sai." },
   chat: { title: "AI Terminal", href: "#chat", fact: "The AI Terminal in the workshop is a drivable stop with a portfolio question box. It’s available from the map or menu without driving. It uses Gemini for public portfolio questions when available and offers a labeled static guide when it is not." },
-  play: { title: "Play Night Shift", href: "#play", fact: "Night Shift opens in the 3D garage on supported devices. Use Menu to switch between the 3D garage and the static portfolio. Use WASD or the arrow keys on a keyboard, or the on-screen controls on a phone. You can visit stations through the menu or map without driving to them." },
+  play: { title: "Play Night Shift", href: "#play", fact: "Night Shift opens on a lightweight garage illustration. Choose Start engine to drive on supported devices, or use Menu for the static portfolio. Use WASD or the arrow keys on a keyboard, or the on-screen controls on a phone. You can visit stations through the menu or map without driving to them." },
 });
 
 const matchers = [

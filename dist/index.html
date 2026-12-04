@@ -34,22 +34,23 @@
 <link rel="stylesheet" href="route.css">
 <link rel="stylesheet" href="portfolio.css?v=unified1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
-<link rel="stylesheet" href="garage-first.css?v=arrival4">
-<script type="module" src="portfolio-chat.mjs?v=launch9"></script>
-<script src="config.js" defer></script><script src="app.js?v=launch9" defer></script>
-<script src="garage-start.js?v=arrival4" defer></script>
+<link rel="stylesheet" href="garage-first.css?v=welcome10">
+<script type="module" src="portfolio-chat.mjs?v=welcome10"></script>
+<script src="config.js" defer></script><script src="app.js?v=welcome10" defer></script>
+<script src="garage-start.js?v=welcome10" defer></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
 <script type="module" src="retro-nav.mjs?v=unified1"></script>
 </head>
-<body data-station="home" data-home-view="portfolio">
+<body data-station="home" data-home-view="portfolio" data-drive-requested="false">
 <script>
   // Show the garage illustration on first paint when eligible; no engine request here.
   if (!location.hash || /^#(?:home|play)$/.test(location.hash)) {
     if (location.hash === "#play" || (!navigator.connection?.saveData &&
         !matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)").matches)) {
       document.body.dataset.homeView = "garage";
+      document.body.dataset.driveRequested = String(location.hash === "#play");
     }
   }
 </script>
@@ -98,6 +99,7 @@
   <p class="label">Night Shift / Developer portfolio</p>
   <h1 id="garage-welcome-title">Sathya <em>Sai</em></h1>
   <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
+  <div class="garage-choices"><a class="button" href="#projects">View my work</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button></div>
 </section>
 <div class="folio" id="home" data-page="home">
 <div class="folio-wrap">
