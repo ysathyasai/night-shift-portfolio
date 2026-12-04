@@ -349,10 +349,12 @@ async function createWorld(){
       world.dataset.activeDistricts=layers.filter(layer=>layer.active).map(layer=>layer.id).join(" ");
       world.dataset.builtDistricts=layers.filter(layer=>layer.root).length;
     }
-    const paintAt=performance.now(),height=sizeH||innerHeight,width=sizeW||innerWidth;cam.aspect=width/height;
+    const paintAt=performance.now(),height=sizeH||innerHeight,width=sizeW||innerWidth;
+    const aspect=width/height;
+    if(cam.aspect!==aspect){cam.aspect=aspect;cam.updateProjectionMatrix();}
     const horizontal=Math.cos(current.el)*current.dist;
     cam.position.set(current.look.x+Math.sin(current.az)*horizontal,current.look.y+Math.sin(current.el)*current.dist,current.look.z+Math.cos(current.az)*horizontal);
-    cam.lookAt(current.look);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    cam.lookAt(current.look);cam.updateMatrixWorld();
     guide?.update(pos,current.az);
     display.render(scene,cam);
     const changed=resolution.sample(performance.now()-paintAt,roaming||Boolean(arrival));
