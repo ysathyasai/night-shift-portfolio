@@ -56,6 +56,12 @@ async function readJson(body, limit) {
 const json = (data, status = 200, extra = {}) => Response.json(data, { status, headers: {...headers, ...extra} });
 const fail = (status, code, extra) => json({ code }, status, extra);
 const scopeAnswerLimit = 300;
+const clarificationStyles = Object.freeze([
+  "If the input is unclear, start with a direct clarification question in the visitor’s language, equivalent to ‘Could you clarify what you’d like to know?’ No greeting.",
+  "If the input is unclear, start by saying you couldn’t make out the question, then invite them to try again. Do not begin with a question or a greeting.",
+  "If the input is unclear, start by suggesting one specific example of a question about the portfolio, then invite them to rephrase. Do not start with a greeting.",
+  "If the input is unclear, start by offering a choice between projects and technical writing, and ask which they meant. Do not start with a greeting or apology.",
+]);
 
 export function createHandler({ env = process.env, fetcher = globalThis.fetch, timeoutMs = 17000 } = {}) {
   const unavailable = (stage, upstreamStatus) => {
@@ -85,6 +91,9 @@ export function createHandler({ env = process.env, fetcher = globalThis.fetch, t
     if (!key) return fail(503, "not-configured");
     if (!/^gemini-[a-z0-9][a-z0-9.-]{0,70}$/.test(model)) return fail(503, "unavailable");
 
+    const requestedStyle = request.headers.get("x-portfolio-reply-style");
+    const styleIndex = /^[0-3]$/.test(requestedStyle ?? "") ? Number(requestedStyle) : Math.floor(Math.random() * clarificationStyles.length);
+    const style = clarificationStyles[styleIndex];
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       const signal = AbortSignal.timeout(timeoutMs);
@@ -94,7 +103,7 @@ export function createHandler({ env = process.env, fetcher = globalThis.fetch, t
         signal,
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
+          systemInstruction: { parts: [{ text: systemInstruction + "\n\n" + style }] },
           contents: [{ role: "user", parts: [{ text: question }] }],
           generationConfig: {
             maxOutputTokens: 360, responseMimeType: "application/json", responseJsonSchema: resultSchema,
