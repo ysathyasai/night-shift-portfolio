@@ -78,7 +78,7 @@ async function ask(raw) {
       credentials: "omit",
       cache: "no-store",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(8500)]),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(20000)]),
       body: JSON.stringify({ question }),
     });
     // Some static hosts return a custom HTML page instead of a JSON 404.
