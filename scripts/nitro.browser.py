@@ -46,6 +46,29 @@ with sync_playwright() as p:
     page = drive()
     errors=[]
     page.on("pageerror", lambda e:errors.append(str(e)))
+    work = page.evaluate("""async () => {
+      const world=document.querySelector('#world'), surface=world.querySelector('canvas');
+      let writes=0, rays=0;
+      const observer=new MutationObserver(records=>{ writes+=records.length; });
+      observer.observe(world,{attributes:true,attributeFilter:['data-overview']});
+      observer.observe(document.querySelector('#markers'),{subtree:true,attributes:true,attributeFilter:['hidden']});
+      // Same settled view painted repeatedly should not rewrite its stable attributes.
+      for(let i=0;i<3;i++)dispatchEvent(new Event('nightshift:start-drive'));
+      await Promise.resolve();
+      observer.disconnect();
+      const {Raycaster}=await import('./vendor/three.module.min.js'), proto=Raycaster.prototype;
+      const pick=proto.intersectObjects;
+      proto.intersectObjects=function(...args){rays++;return pick.apply(this,args);};
+      try {
+        for(let i=0;i<100;i++)surface.dispatchEvent(new PointerEvent('pointermove',
+          {pointerType:'mouse',clientX:440+i,clientY:250}));
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        return {writes,rays};
+      }finally{proto.intersectObjects=pick;}
+    }""")
+    assert work == {"writes":0,"rays":1}, work
+    print("Performance: zero redundant stationary overlay writes; 100 hover events coalesce to one raycast",flush=True)
     page.keyboard.down("w")
     for _ in range(4):
         page.keyboard.down("w")  # repeat=true, not another tap
