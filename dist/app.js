@@ -3,23 +3,27 @@ const pages = new Map([...document.querySelectorAll("[data-page]")].map(p => [p.
 const nav = [...document.querySelectorAll("[data-nav]")];
 const main = document.querySelector("main");
 let activePage = "";
+let homeView = document.body.dataset.homeView || "portfolio";
+let explicitGarage = location.hash === "#play";
 let returnTarget = null;
 let portfolioScroll = 0;
-let scrollToTop = false;
+let shouldFocusSwitch = false;
+const viewSwitch = document.querySelector("#view-switch");
+const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+const dataPreference = matchMedia("(prefers-reduced-data: reduce)");
+const prefersPortfolio = () => navigator.connection?.saveData || motionPreference.matches || dataPreference.matches;
 const isKeyboard = () => document.body.classList.contains("keyboard");
+const visible = target => target?.isConnected && !target.closest("[inert],[hidden]") &&
+  target.getClientRects().length && getComputedStyle(target).visibility === "visible";
 document.addEventListener("click",event=>{
   const link=event.target.closest?.('a[href^="#"]');
   const dest=link?.getAttribute("href")?.slice(1).split("/")[0];
-  if (dest === "home" && link.classList.contains("wordmark")) {
-    if (document.body.dataset.roaming === "true") {
-      event.preventDefault();
-      document.querySelector("#end-driving").click();
-    } else if (activePage === "home") window.scrollTo(0,0);
-    else {
-      scrollToTop = true;
-      window.dispatchEvent(new Event("nightshift:leave-station-for-portfolio"));
-    }
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (dest === "home" && link.classList.contains("wordmark") && activePage === "home") {
+    event.preventDefault();
+    if (homeView === "portfolio") window.scrollTo(0,0);
   }
+  if ((dest === "play" || dest === "portfolio") && activePage === "home") shouldFocusSwitch = isKeyboard();
   if(activePage!=="home" || !dest || dest==="home" || !pages.has(dest)) return;
   returnTarget=link.closest(".retro-rail") ? document.querySelector(".retro-menu") : link;
 },true);
@@ -28,54 +32,74 @@ function focusStation(name) {
     document.querySelector("#station-id").focus({preventScroll:true});
     return;
   }
-  const roaming = document.body.dataset.roaming==="true";
-  const fallback = roaming ? document.querySelector("#orbit-reset") : document.querySelector("#start-driving");
-  const usable = target => target?.isConnected && !target.closest("[inert],[hidden]") &&
-    target.getClientRects().length && getComputedStyle(target).visibility==="visible";
-  const focus = usable(returnTarget) ? returnTarget : usable(fallback) ? fallback : main;
-  focus.focus({preventScroll:true});
+  const fallback = homeView === "garage" ? viewSwitch : main;
+  (visible(returnTarget) ? returnTarget : fallback).focus({preventScroll:true});
 }
 const drawer = document.querySelector("#drawer");
 const drawerBody = document.querySelector("#drawer-body");
 const stationLabels = {projects:"01 / WORKBENCH",writing:"02 / BOOKSHELF",about:"03 / OBSERVATORY",contact:"04 / CONTACT",links:"05 / LINK YARD",garage:"06 / BUILD GARAGE",radio:"07 / RADIO BOOTH",field:"08 / FIELD LAB",lookout:"09 / SIGNAL RUN",pocket:"10 / POCKET LAB",chess:"11 / CHESS ARCADE",journey:"PERSONAL LOG / MY JOURNEY"};
+const closeStation = drawer.querySelector(".close");
+let workbench;
+function openProject(note) {
+  const scroll = () => {
+    if (location.hash === "#projects/" + note)
+      document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
+  };
+  if (note) requestAnimationFrame(scroll);
+  workbench ??= import("./workbench.mjs?v=focus1").catch(() => { workbench = null; });
+  if (note) workbench.then(scroll);
+}
 function route(focus = true) {
   const [hash, note] = location.hash.slice(1).split("/");
   const name = pages.has(hash) ? hash : "home";
   const from = activePage;
   const changed = name !== from;
-  if (changed && from === "home" && document.body.dataset.roaming !== "true")
-    portfolioScroll = window.scrollY;
+  const priorView = homeView;
+  const saved = history.state?.nightShiftView;
+  if (hash === "play") { homeView = "garage"; explicitGarage = true; }
+  else if (hash === "portfolio") { homeView = "portfolio"; explicitGarage = false; }
+  else if (saved) ({homeView, explicitGarage} = saved);
+  else if (name !== "home" && !from) { homeView = "portfolio"; explicitGarage = false; }
+  if ((prefersPortfolio() && !explicitGarage) || document.body.hasAttribute("data-engine-unavailable"))
+    homeView = "portfolio";
+  if (saved?.homeView !== homeView || saved?.explicitGarage !== explicitGarage)
+    history.replaceState({...history.state,nightShiftView:{homeView,explicitGarage}}, "");
+
+  if (from === "home" && priorView === "portfolio" && (changed || homeView !== priorView)) portfolioScroll = window.scrollY;
   for (const [key, value] of pages) value.hidden = key !== name;
   document.body.dataset.station = name;
+  document.body.dataset.homeView = homeView;
+  const rendering = name === "home" && homeView === "garage";
+  viewSwitch.href = rendering ? "#portfolio" : "#play";
+  viewSwitch.textContent = rendering ? "Portfolio view" : "3D garage";
+  if (document.body.hasAttribute("data-engine-unavailable")) viewSwitch.hidden = true;
+  closeStation.href = homeView === "garage" ? "#play" : "#portfolio";
   drawer.hidden = name === "home";
   if (name !== "home") document.querySelector("#station-id").textContent = stationLabels[name];
   for (const link of nav) {
     if (link.dataset.nav === name) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   }
+  activePage = name;
   if (changed) {
     if (name !== "home") drawerBody.scrollTop = 0;
     window.dispatchEvent(new CustomEvent("stationchange",{detail:name}));
     if (focus && isKeyboard()) focusStation(name);
     if (name === "home") returnTarget = null;
   }
-  activePage = name;
-  if (name === "home") {
-    if (hash === "play" && document.body.dataset.roaming !== "true") {
-      const play = document.getElementById("play");
-      play.scrollIntoView({block:"start"});
-      if (focus && isKeyboard()) play.focus({preventScroll:true});
-    } else if (changed && from && document.body.dataset.roaming !== "true") {
-      // A native #home fragment may scroll after hashchange. Restore the
-      // portfolio position after that default step, not behind the drawer.
-      const y = scrollToTop ? 0 : portfolioScroll;
+  if (changed || priorView !== homeView || !focus) {
+    window.dispatchEvent(new CustomEvent("nightshift:viewchange",{detail:{name,homeView}}));
+    if (name === "home" && focus && !rendering) {
       requestAnimationFrame(() => {
-        if (activePage === "home" && document.body.dataset.roaming !== "true") window.scrollTo(0,y);
+        if (activePage === "home" && homeView === "portfolio") window.scrollTo(0,portfolioScroll);
       });
     }
-    scrollToTop = false;
   }
-  if (note && name === "projects") document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
+  if (focus && shouldFocusSwitch) {
+    shouldFocusSwitch = false;
+    if (name === "home" && visible(viewSwitch)) viewSwitch.focus({preventScroll:true});
+  }
+  if (name === "projects") openProject(note);
   if (note && name === "writing") {
     const target = document.getElementById("note-" + note);
     if (target?.tagName === "DETAILS") {target.open = true;target.scrollIntoView({block:"start"});}
@@ -84,10 +108,22 @@ function route(focus = true) {
 window.addEventListener("keydown",event=>{
   if(event.key==="Tab")document.body.classList.add("keyboard");
   if(event.key==="Escape" && !drawer.hidden && !event.defaultPrevented){
-    event.preventDefault();location.hash="home";
+    event.preventDefault();location.hash=closeStation.hash;
   }
 });
 window.addEventListener("pointerdown",()=>document.body.classList.remove("keyboard"));
+function fallback() {
+  const hadGarageFocus = document.activeElement?.closest(".garage-welcome,.world-controls") ||
+    document.activeElement === viewSwitch;
+  route(false);
+  if (hadGarageFocus && !visible(document.activeElement)) {
+    (visible(viewSwitch) ? viewSwitch : main).focus({preventScroll:true});
+  }
+}
+window.addEventListener("nightshift:world-unavailable", fallback);
+motionPreference.addEventListener?.("change", fallback);
+dataPreference.addEventListener?.("change", fallback);
+navigator.connection?.addEventListener?.("change", fallback);
 const ghUser = "ysathyasai";
 const repoEndpoint = "https://api.github.com/users/" + ghUser + "/repos";
 const repoList = document.querySelector("#repo-list"), repoState = document.querySelector("#repo-state"), filter = document.querySelector("#repo-filter"), refresh = document.querySelector("#repo-refresh");

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Yejju Sathya Sai’s developer portfolio. Explore Flutter projects, Linux experiments, technical writing, and the optional Night Shift driving game.">
+<meta name="description" content="Yejju Sathya Sai’s developer portfolio. Explore Flutter projects, Linux experiments, technical writing, and the driveable Night Shift garage.">
 <meta name="theme-color" content="#101c24">
 <meta property="og:title" content="Yejju Sathya Sai | Night Shift">
-<meta property="og:description" content="Software projects and technical writing from Hyderabad, plus an optional 3D district you can drive through.">
+<meta property="og:description" content="Software projects and technical writing from Hyderabad, with a driveable 3D garage and a lightweight portfolio view.">
 <title>Yejju Sathya Sai · Developer Portfolio</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
 <link rel="stylesheet" href="style.css?v=drive5">
@@ -20,21 +20,30 @@
 <link rel="stylesheet" href="route.css">
 <link rel="stylesheet" href="portfolio.css?v=front1">
 <link rel="stylesheet" href="portfolio-chat.css">
+<link rel="stylesheet" href="garage-first.css">
 <script type="module" src="portfolio-chat.mjs"></script>
-<script src="config.js" defer></script><script src="app.js?v=front1" defer></script>
-<script src="garage-start.js?v=drive5" defer></script>
-<script type="module" src="workbench.mjs?v=focus1"></script>
+<script src="config.js" defer></script><script src="app.js?v=garage-first" defer></script>
+<script src="garage-start.js?v=garage-first" defer></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
 <script type="module" src="retro-nav.mjs"></script>
 </head>
-<body data-station="home">
+<body data-station="home" data-home-view="portfolio">
+<script>
+  // Show the garage illustration on first paint when eligible; no engine request here.
+  if (!location.hash || /^#(?:home|play)$/.test(location.hash)) {
+    if (location.hash === "#play" || (!navigator.connection?.saveData &&
+        !matchMedia("(prefers-reduced-motion: reduce), (prefers-reduced-data: reduce)").matches)) {
+      document.body.dataset.homeView = "garage";
+    }
+  }
+</script>
 <a class="skip" href="#projects">Skip to projects</a>
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Portfolio home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>SATHYA SAI</span></a>
 <div class="folio-nav" role="navigation" aria-label="Portfolio">
-<a href="#projects" data-nav="projects">Work</a><a href="#writing" data-nav="writing">Writing</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a><a href="#play" class="folio-nav-play">Play</a>
+<a href="#projects" data-nav="projects">Projects</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a><a id="view-switch" href="#play" class="folio-nav-play">3D garage</a>
 </div>
 <nav aria-label="World stations">
 <a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a><a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
@@ -43,7 +52,6 @@
 <main id="content" tabindex="-1">
 <section id="world" aria-label="Interactive 3D workshop">
 <div id="viewport" aria-hidden="true"></div>
-<div class="arrival-film" id="arrival-film" hidden aria-label="Night Shift garage reveal"><div class="garage-reveal-art" aria-hidden="true"></div><div class="garage-headlight-flare" aria-hidden="true"></div><div class="garage-shutter garage-shutter-top" aria-hidden="true"></div><div class="garage-shutter garage-shutter-bottom" aria-hidden="true"></div><span class="garage-signal" aria-hidden="true"><i></i> <span id="garage-signal-text">Starting engine</span></span><button id="arrival-skip" class="utility" type="button">Skip reveal</button></div>
 <div id="markers" aria-label="Explore workshop objects">
 <a class="marker projects-marker" href="#projects" data-marker="projects"><i></i><span>01&nbsp; Workbench</span></a>
 <a class="marker writing-marker" href="#writing" data-marker="writing"><i></i><span>02&nbsp; Bookshelf</span></a>
@@ -58,6 +66,16 @@
 <a class="marker lookout-marker" href="#lookout" data-marker="lookout"><i></i><span>09&nbsp; Signal Run</span></a>
 </div>
 </section>
+<section class="garage-welcome" aria-labelledby="garage-welcome-title" tabindex="-1">
+  <p class="label">Night Shift / Developer portfolio</p>
+  <h1 id="garage-welcome-title">Yejju <em>Sathya Sai.</em></h1>
+  <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
+  <div class="garage-links">
+    <a class="garage-featured" href="#projects/studyhub">StudyHub case study <span aria-hidden="true">↗</span></a>
+    <button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button>
+  </div>
+  <p class="garage-welcome-status" id="garage-welcome-status" role="status" hidden></p>
+</section>
 <div class="folio" id="home" data-page="home">
 <div class="folio-wrap">
 <section class="folio-intro" aria-labelledby="folio-title">
@@ -66,11 +84,12 @@
 <h1 id="folio-title">Yejju<br><em>Sathya Sai.</em></h1>
 <p>I build student tools, turn Android phones into Linux labs, and write about what I learn.</p>
 <p class="folio-school">Computer Science (AI &amp; ML) student at VNRVJIET.</p>
+<p id="garage-load-status" class="garage-load-status" role="status" hidden></p>
 <div class="hero-links"><a href="#projects">View my work</a><a class="hero-contact" href="#contact">Contact me <span class="folio-arrow" aria-hidden="true"></span></a><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
 </div>
 <article class="folio-feature">
 <div class="folio-feature-top"><span>Featured project</span><span>01 / 04</span></div>
-<figure class="folio-screen"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard, showing notes, tasks and timetable shortcuts" fetchpriority="high" decoding="async"></figure>
+<figure class="folio-screen"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard, showing notes, tasks and timetable shortcuts" loading="lazy" decoding="async"></figure>
 <div class="folio-feature-copy">
 <div><p class="label">Team capstone · Flutter &amp; Firebase</p><h2>StudyHub</h2></div>
 <p>A college workspace for notes, deadlines, and class schedules.</p>
@@ -86,10 +105,9 @@
 <article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">04</span><p class="label">Python mini-project</p><h3><a href="#projects/chess">Terminal Chess <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>Keyboard-first chess with move validation, undo, and PGN exports.</p><span class="folio-stack">Python · python-chess</span></article>
 </div>
 </section>
-<section id="play" tabindex="-1" class="folio-play" aria-labelledby="folio-play-title">
-<div class="folio-play-copy"><p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2><p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess. The 3D world loads only when you choose to play.</p>
-<div class="folio-play-actions"><button id="start-driving" class="utility" type="button">Start engine <span class="folio-arrow" aria-hidden="true"></span></button><a class="folio-link" href="#projects/night-shift">How I built it <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#chess">Play chess without 3D <span class="folio-arrow" aria-hidden="true"></span></a></div>
-<p id="garage-load-status" class="garage-load-status" role="status" hidden></p>
+<section id="play-promo" class="folio-play" aria-labelledby="folio-play-title">
+<div class="folio-play-copy"><p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2><p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess. Switch to the 3D garage whenever you want to drive.</p>
+<div class="folio-play-actions"><a id="start-driving" class="utility" href="#play">Open 3D garage <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#projects/night-shift">How I built it <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#chess">Play chess without 3D <span class="folio-arrow" aria-hidden="true"></span></a></div>
 <noscript><p>The game needs JavaScript; you can still read the portfolio below.</p></noscript>
 </div>
 <div class="folio-play-art" aria-hidden="true"></div>
@@ -103,7 +121,7 @@
 </div>
 <div class="world-controls" aria-label="Workshop controls">
 <button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
-<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button><button id="end-driving" class="utility" type="button">Back to welcome</button></div>
+<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button><button id="end-driving" class="utility" type="button">Portfolio view</button></div>
 <div class="drive-bar">
 <div class="dpad" aria-label="Move the cart">
 <button data-drive="forward" type="button" aria-label="Move forward">↑</button>
@@ -184,11 +202,11 @@
 <p class="label">Interactive web portfolio</p><h3 id="night-shift-case-title">Night Shift</h3>
 <p class="subtitle">A portfolio you can drive through, with a fast way straight to the work.</p>
 <p>I wanted people to explore a small night city, without making anyone play a game to read my projects. The same work is available from the station menu and the 3D-free Projects view.</p>
-<dl><div><dt>Stack</dt><dd>JavaScript, Three.js, Canvas</dd></div><div><dt>Scope</dt><dd>11 stations, keyboard and touch</dd></div></dl>
+<dl><div><dt>Stack</dt><dd>JavaScript, Three.js, WebGL</dd></div><div><dt>Scope</dt><dd>11 stations, keyboard and touch</dd></div></dl>
 <ul class="build-decisions">
 <li><strong>Use the actual roads.</strong> The tour plans routes against the same collision map the truck uses. Make a wrong turn and it can recalculate.</li>
-<li><strong>Load the city only when asked.</strong> The garage opens with lightweight artwork while the 3D engine loads. Projects, writing, and contact don’t need the renderer.</li>
-<li><strong>Scale down the rendering work.</strong> The lighter mode caps render resolution, keeps distant roads visible with simple shapes, and pauses unnecessary redraws. Canvas is a fallback when WebGL2 is unavailable.</li>
+<li><strong>Open in the garage without blocking the work.</strong> The garage starts with lightweight artwork while the renderer loads. Direct station links and Portfolio view don’t need it.</li>
+<li><strong>Scale down the rendering work.</strong> The lighter mode caps render resolution, keeps distant roads visible with simple shapes, and pauses unnecessary redraws. The readable portfolio stays available if WebGL2 is unavailable.</li>
 </ul>
 <a class="project-link" href="https://github.com/ysathyasai/night-shift-portfolio">Read the Night Shift source</a>
 </div>
@@ -357,7 +375,7 @@
 </div>
 <div class="chat-drawer-launch"><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
 </aside>
-<noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:1rem}#content{display:block}#world,.world-controls,.world-hint,.mast>nav,#start-driving{display:none}.mast{position:sticky}</style></noscript>
+<noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:1rem}#content{display:block}#world,.world-controls,.world-hint,.mast>nav,#start-driving,#view-switch{display:none}.mast{position:sticky}</style></noscript>
 </main>
 <dialog id="portfolio-chat" aria-labelledby="chat-title" aria-describedby="chat-privacy">
   <div class="chat-shell">

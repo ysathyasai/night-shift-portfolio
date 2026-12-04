@@ -1,7 +1,6 @@
 import {renderResolution} from "./quality.mjs";
 import * as T from "./vendor/three.module.min.js";
 import {SOCIAL,placeSocial,socialAt} from "./social.mjs?v=profiles2";
-import {createRaceOverlay} from "./race-overlay.mjs?v=drive5";
 import {updateLocality} from "./locality.mjs";
 import {addDistrict} from "./district.mjs?v=garage2";
 import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation} from "./roam.mjs?v=drive5";
@@ -11,26 +10,30 @@ const reset=document.querySelector("#orbit-reset"),mapPanel=document.querySelect
 const mapCart=document.querySelector("#map-cart"),mapYou=document.querySelector("#map-you");
 const tour=document.querySelector("#tour-control"),tourNext=document.querySelector("#tour-next"),pad=[...document.querySelectorAll("[data-drive]")];
 createWorld().catch(error=>{
-  status.textContent="The workshop illustration is available. Use the navigation to visit each station.";
+  status.textContent="The 3D garage is unavailable. Use Projects, About, and Contact to keep browsing.";
   console.warn("3D workshop could not start",error);
-  window.dispatchEvent(new Event("nightshift:world-unavailable"));
+  window.dispatchEvent(new Event("nightshift:renderer-failed"));
 });
 async function createWorld(){
   const canvas=document.createElement("canvas"), options={antialias:true,alpha:true,powerPreference:"low-power"};
-  let display, software=false;
+  let display;
   try {const context=canvas.getContext("webgl2",options);if(context)display=new T.WebGLRenderer({...options,canvas,context});} catch {}
-  if(!display){const {createCanvasRenderer}=await import("./paint.mjs?v=garage2");display=createCanvasRenderer(T);software=true;}
+  if(!display) throw Error("WebGL 2 unavailable");
   const smallScreen=matchMedia("(max-width:760px), (pointer:coarse)");
-  const lowDetail=software||smallScreen.matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
-  const resolution=renderResolution({dpr:devicePixelRatio||1,software,compact:smallScreen.matches});
+  const lowDetail=smallScreen.matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
+  const resolution=renderResolution({dpr:devicePixelRatio||1,compact:smallScreen.matches});
   display.setPixelRatio(resolution.scale);
   world.dataset.renderScale=resolution.scale.toFixed(2);
   world.dataset.displayQuality=lowDetail?"light":"full";
   display.outputColorSpace=T.SRGBColorSpace;
-  const surface=display.domElement;view.append(surface);world.dataset.renderer=software?"canvas3d":"webgl2";
+  const surface=display.domElement;view.append(surface);world.dataset.renderer="webgl2";
+  surface.addEventListener("webglcontextlost", event => {
+    event.preventDefault();
+    window.dispatchEvent(new Event("nightshift:renderer-failed"));
+  });
 
   const scene=new T.Scene();scene.background=new T.Color(0x142430);
-  if(!software)scene.fog=new T.FogExp2(0x233c46,lowDetail?.025:.014);
+  scene.fog=new T.FogExp2(0x233c46,lowDetail?.025:.014);
   const cam=new T.PerspectiveCamera(38,1,.1,170);
   scene.add(new T.HemisphereLight(0xb7e7de,0x6a5a65,2.25));
   const key=new T.DirectionalLight(0xffca8d,2.5);key.position.set(-8,10,5);scene.add(key);
@@ -78,16 +81,16 @@ async function createWorld(){
   function anchor(name,coords){anchors[name]=new T.Vector3(...coords);}
   let seed=6237;
   function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  let cityscape, shore, shoreTimer;
+  let cityscape, shore, shoreTimer, cityRequest, shoreRequest;
   let surfaceSpeed=()=>1;
   function loadShore(){
-    import("./shore.mjs?v=garage2").then(({createShore,shoreSpeed})=>{
+    shoreRequest ??= import("./shore.mjs?v=garage2").then(({createShore,shoreSpeed})=>{
       shore=createShore({T,scene,box,mesh,flat,m,lowDetail});
       surfaceSpeed=shoreSpeed;world.dataset.shore="ready";render();schedule();
     }).catch(error=>console.warn("Optional lakeside scenery could not load",error));
   }
   function loadCity(){
-    import("./city.mjs?v=garage2").then(({addCity})=>{
+    cityRequest ??= import("./city.mjs?v=garage2").then(({addCity})=>{
       cityscape=addCity(T,scene,DRIVE_FLOORS,{light:lowDetail});
       world.dataset.city="ready";render();schedule();
     }).catch(error=>console.warn("Optional city scenery could not load",error));
@@ -203,7 +206,7 @@ async function createWorld(){
     return (now,motion)=>{if(motion)for(const animate of jobs)animate(now);};
   }
   const district=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,
-    software,lowDetail,lazy:true,socialSign:()=>{},populateYard});
+    software:false,lowDetail,lazy:true,socialSign:()=>{},populateYard});
   // The welcome flyover shows every roof and connecting road without creating
   // distant props, textures or lights. Local gameplay still streams full detail.
   const overview=new T.Group();
@@ -367,7 +370,7 @@ async function createWorld(){
   const pointerActions=new Map(),keyboardActions=new Map();
   const projected=new T.Vector3(),ray=new T.Raycaster(),cursor=new T.Vector2();
   let guide=null,guideLoad=null,pendingRoute=0;
-  const startDriving=document.querySelector("#start-driving"), endDriving=document.querySelector("#end-driving");
+  const endDriving=document.querySelector("#end-driving");
   const extra=document.querySelector("#drive-extra"), extraToggle=document.querySelector("#drive-options");
   const cameraButton=document.createElement("button");
   cameraButton.type="button";cameraButton.id="drive-camera";cameraButton.className="utility";
@@ -385,7 +388,7 @@ async function createWorld(){
   }
   cameraButton.addEventListener("click",()=>selectCamera(!highCamera));
   world.dataset.camera="high";cameraButton.textContent="View: High";
-  endDriving.textContent="Exit to portfolio";
+
   function closeExtra(){extra.dataset.open="false";extraToggle.setAttribute("aria-expanded","false");}
   function setRoaming(value){
     if(value&&!roaming)goal.el=highCamera?1.02:.57;
@@ -395,12 +398,19 @@ async function createWorld(){
   window.addEventListener("nightshift:start-drive",()=>{
     goal.az=0;goal.el=highCamera?1.02:.57;setRoaming(true);setDriveCamera();
     current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
-    schedule();(smallScreen.matches?pad[0]:reset).focus({preventScroll:true});
+    updateNearest();render();schedule();
   });
-  window.addEventListener("nightshift:leave-station-for-portfolio",()=>{returnToDrive=false;});
+  function hideDrive(){
+    clearInput();guide?.cancel();race?.cancel();pendingRoute++;returnToDrive=false;setMap(false);setRoaming(false);
+    clearTimeout(idleTimer);
+  }
+  window.addEventListener("nightshift:viewchange",event=>{
+    if (event.detail.homeView==="portfolio") hideDrive();
+  });
+  window.addEventListener("nightshift:renderer-failed",hideDrive);
   endDriving.addEventListener("click",()=>{
-    clearInput();guide?.cancel();race?.cancel();pendingRoute++;returnToDrive=false;setMap(false);choose("home");
-    startDriving.focus();
+    location.hash="portfolio";
+    if(document.body.classList.contains("keyboard"))document.querySelector("#view-switch").focus({preventScroll:true});
   });
   extraToggle.addEventListener("click",()=>{
     const open=extra.dataset.open!=="true";extra.dataset.open=String(open);
@@ -436,6 +446,7 @@ async function createWorld(){
   }
   const ownsLayer={about:"west",contact:"east",links:"yard",garage:"garage",radio:"radio",field:"field",lookout:"race",pocket:"pocket",chess:"chess"};
   function render(){
+    if(document.body.hasAttribute("data-engine-unavailable")) return;
     const center=station==="home"?(roaming||race?.active()?pos:START):goal.look;
     const anchorPoint=lowDetail&&station!=="home"?goal.look:current.look;
     if(updateLocality(district,center,anchorPoint,{radius:lowDetail?7.3:12,margin:4})||!world.dataset.activeDistricts){
@@ -500,7 +511,8 @@ async function createWorld(){
       projected.copy(set).project(cam);
       const x=(projected.x*.5+.5)*width,y=(.5-projected.y*.5)*height;
       const narrow=width<=760,pad=narrow?58:74;
-      const shown=x>(narrow?-22:pad)&&x<width+(narrow?22:-pad)&&y>73&&y<height-(narrow?roaming?125:190:47)&&projected.z<1;
+      const labelTop=width<=345&&height>width?235:73;
+      const shown=x>(narrow?-22:pad)&&x<width+(narrow?22:-pad)&&y>labelTop&&y<height-(narrow?roaming?125:190:47)&&projected.z<1;
       link.hidden=!shown;
       if(shown)labels.push({link,x:T.MathUtils.clamp(x,pad,width-pad),y});
     }
@@ -513,7 +525,10 @@ async function createWorld(){
       document.body.classList.add("world-ready");status.textContent="3D world ready. Move with WASD, arrow keys, or the touch controls.";
     }
   }
-  function schedule(){if(!frame&&!document.hidden)frame=requestAnimationFrame(tick)}
+  function schedule(){
+    if(!frame&&!document.hidden&&!document.body.hasAttribute("data-engine-unavailable")&&
+       (roaming||document.body.dataset.homeView==="garage"||!document.body.classList.contains("world-ready")))frame=requestAnimationFrame(tick);
+  }
   function effectiveActions(){return new Set([...keyboardActions.values(),...pointerActions.values()]);}
   function clearInput(){
     keyboardActions.clear();pointerActions.clear();velocity.x=velocity.z=0;
@@ -553,6 +568,8 @@ async function createWorld(){
       setDriveCamera();updateMap();
       world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);
       updateNearest();race?.moved({x,z},pos);
+      if(!cityRequest && Math.hypot(pos.x-START.x,pos.z-START.z)>5.5)loadCity();
+      if(!shoreRequest && pos.x>20 && pos.z>1)loadShore();
     }
     return length;
   }
@@ -568,6 +585,7 @@ async function createWorld(){
   }
   function tick(now){
     frame=0;
+    if(document.body.hasAttribute("data-engine-unavailable")||(!roaming&&document.body.dataset.homeView==="portfolio"))return;
     const dt=lastTick?Math.min((now-lastTick)/1e3,.085):1/60;lastTick=now;
     const canPaint=!lowDetail||ticks===0||now-lastPaint>=32;
     const seconds=now/1000, actions=effectiveActions();
@@ -592,7 +610,7 @@ async function createWorld(){
     }else cart.rotation.y=cartYaw;
     const brake=roaming&&!actions.size&&Math.hypot(velocity.x,velocity.z)>.14;
     for(const light of brakeLamps)light.material=brake?redBrake:redIdle;
-    const f=reduced.matches?1:software?.21:.123;
+    const f=reduced.matches?1:.123;
     current.az+=(goal.az-current.az)*f;current.el+=(goal.el-current.el)*f;current.dist+=(goal.dist-current.dist)*f;current.look.lerp(goal.look,f);
     const cameraMoving=Math.abs(goal.az-current.az)+Math.abs(goal.el-current.el)+Math.abs(goal.dist-current.dist)*.2+goal.look.distanceTo(current.look)>.019;
     if(motion){
@@ -607,7 +625,7 @@ async function createWorld(){
     const idlePaint=motion&&station==="home"&&mapPanel.hidden&&!lowDetail&&now-lastPaint>55;
     if(canPaint&&(driving||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.changed||shoreUpdate?.animating||idlePaint||ticks===0)){render();lastPaint=now;ticks++;}
     if(driving||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating) schedule();
-    else if(motion&&!lowDetail&&station==="home"&&mapPanel.hidden){
+    else if(motion&&!lowDetail&&roaming&&station==="home"&&mapPanel.hidden){
       clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);
     }else{
       // Flush the final camera pose on reduced-motion or after a paused transition.
@@ -624,10 +642,6 @@ async function createWorld(){
     if(firstFrame){
       firstFrame=false;
       render();schedule();
-      // Leave the first usable frame and its input handlers ahead of scenery.
-      const details=()=>{loadCity();loadShore();};
-      if("requestIdleCallback" in window)requestIdleCallback(details,{timeout:850});
-      else setTimeout(details,75);
     }
   }
   if("ResizeObserver" in window)new ResizeObserver(resize).observe(view);
@@ -638,7 +652,7 @@ async function createWorld(){
       returnToDrive ||= roaming && !race?.active();pendingRoute++;guide?.cancel();
     }
     setMap(false);choose(event.detail);
-    if(event.detail==="home"&&returnToDrive){
+    if(event.detail==="home"&&returnToDrive&&document.body.dataset.homeView==="garage"){
       returnToDrive=false;setRoaming(true);setDriveCamera();
       current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
       render();schedule();
@@ -715,7 +729,7 @@ async function createWorld(){
         if(lowDetail){current.look.copy(goal.look);current.dist=goal.dist;current.az=goal.az;current.el=goal.el;}
         schedule();
       },{once:true});
-      location.hash="home";
+      location.hash="play";
     });
   }
   mapPanel.querySelector("button[aria-label='Close map']").addEventListener("click",()=>{setMap(false);reset.focus();});
@@ -739,7 +753,7 @@ async function createWorld(){
       window.removeEventListener("stationchange",routeWhenHome);
       begin();
     });
-    location.hash="home";
+    location.hash="play";
   }
   tour.title="Follow the numbered driving tour, from Workbench to Chess Arcade.";
   tour.addEventListener("click",nextStop);
@@ -775,6 +789,9 @@ async function createWorld(){
   },{passive:false});
   document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInput();else schedule();});
   window.addEventListener("blur",clearInput);
+  document.addEventListener("click",event=>{
+    if(event.target.closest?.("[data-chat-launch]"))clearInput();
+  },true);
   function activate(action){
     const id=action.startsWith("link:")?action.slice(5):null;
     const item=id&&Object.hasOwn(SOCIAL,id)?SOCIAL[id]:null;
@@ -827,7 +844,7 @@ async function createWorld(){
   surface.addEventListener("lostpointercapture",cancelDrag);
   const driveKey={arrowup:"forward",w:"forward",arrowdown:"back",s:"back",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
   window.addEventListener("keydown",e=>{
-    if(!roaming||station!=="home"||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
+    if(!roaming||station!=="home"||document.querySelector("#portfolio-chat[open]")||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
     const key=e.key.toLowerCase();
     if(key==="r"&&!e.repeat){resetCart();return;}
     if(key==="c"&&!e.repeat&&mapPanel.hidden){selectCamera(!highCamera);return;}
@@ -858,6 +875,10 @@ async function createWorld(){
     current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     schedule();
   }
-  race=createRaceOverlay({T,box,group,flat,mesh,placeCart:placeRaceCart,getPosition:()=>pos,getHeading:()=>goal.az,schedule});
+  let raceLoad;
+  globalThis.nightShiftRace=()=>raceLoad??=import("./race-overlay.mjs?v=garage-first").then(({createRaceOverlay})=>{
+    race=createRaceOverlay({T,box,group,flat,mesh,placeCart:placeRaceCart,getPosition:()=>pos,getHeading:()=>goal.az,schedule});
+  }).catch(error=>{raceLoad=null;throw error;});
+  document.querySelector("#race-open").addEventListener("click",()=>{location.hash="lookout";});
   resize();
 }
