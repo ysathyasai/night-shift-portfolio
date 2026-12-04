@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Explore Yejju Sathya Sai’s interactive 3D workshop. Selected projects, field notes, and contact.">
+<meta name="theme-color" content="#101c24">
+<meta property="og:title" content="Yejju Sathya Sai | Night Shift">
+<meta property="og:description" content="A 3D developer portfolio. Projects, field notes, and experiments from Hyderabad.">
+<title>Yejju Sathya Sai | Night Shift</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="workbench.css">
+<script src="config.js" defer></script><script src="app.js" defer></script>
+<script type="module" src="world.mjs"></script>
+<script type="module" src="workbench.mjs"></script>
+<script type="module" src="station-audio.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#projects">Skip to projects</a>
+<header class="mast">
+<a class="wordmark" href="#home" aria-label="Night Shift home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>NIGHT SHIFT<small>YS / PORTFOLIO</small></span></a>
+<nav aria-label="World stations">
+<a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
+</nav>
+</header>
+<main id="content" tabindex="-1">
+<section id="world" aria-label="Interactive 3D workshop">
+<div id="viewport" aria-hidden="true"></div>
+<div class="arrival-film" id="arrival-film" hidden aria-label="Night Shift arrival"><div class="arrival-edge top"></div><div class="arrival-edge bottom"></div><div class="arrival-signal" aria-hidden="true"><i></i><span>HYDERABAD<br>23:40 / LOCAL</span></div><div class="arrival-title" aria-hidden="true"><span>YS · DISTRICT 01</span><strong>NIGHT<br>SHIFT<span>.</span></strong><small>A DRIVEABLE PORTFOLIO</small></div><button id="arrival-skip" class="utility" type="button">Skip intro</button></div>
+<div id="markers" aria-label="Explore workshop objects">
+<a class="marker projects-marker" href="#projects" data-marker="projects"><i></i><span>01&nbsp; Workbench</span></a>
+<a class="marker writing-marker" href="#writing" data-marker="writing"><i></i><span>02&nbsp; Bookshelf</span></a>
+<a class="marker about-marker" href="#about" data-marker="about"><i></i><span>03&nbsp; Observatory</span></a>
+<a class="marker contact-marker" href="#contact" data-marker="contact"><i></i><span>04&nbsp; Contact</span></a>
+<a class="marker links-marker" href="#links" data-marker="links"><i></i><span>05&nbsp; Link yard</span></a>
+<a class="marker garage-marker" href="#garage" data-marker="garage"><i></i><span>06&nbsp; Build garage</span></a>
+<a class="marker radio-marker" href="#radio" data-marker="radio"><i></i><span>07&nbsp; Radio booth</span></a>
+</div>
+</section>
+<div class="hero" id="home" data-page="home">
+<div class="hero-kicker"><span></span> Hyderabad, IN</div>
+<h1>Yejju<br><em>Sathya Sai.</em></h1>
+<p>Second-year CSM student at VNRVJIET. I build student tools, experiment with Linux on a phone, and write about what I learn.</p>
+<div class="hero-links"><a href="#projects">View my work</a><a href="https://github.com/ysathyasai">GitHub</a></div>
+</div>
+<div class="world-controls" aria-label="Workshop controls">
+<div class="control-meta"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button></div>
+<div class="drive-bar">
+<div class="dpad" aria-label="Move the cart">
+<button data-drive="forward" type="button" aria-label="Move forward">↑</button>
+<button data-drive="left" type="button" aria-label="Move left">←</button>
+<button data-drive="back" type="button" aria-label="Move backward">↓</button>
+<button data-drive="right" type="button" aria-label="Move right">→</button>
+</div>
+<div class="drive-tools"><button id="world-use" class="utility" type="button" aria-label="Open nearest station">Enter</button><button id="cart-reset" class="utility" type="button" title="Return to the starting point">Reset cart</button><button id="orbit-reset" class="utility" type="button" aria-label="Open district map" aria-expanded="false" aria-controls="district-map">Map</button></div>
+</div>
+</div>
+<section id="district-map" aria-label="District map" hidden>
+<div><p class="label">Night Shift / District map</p><button type="button" aria-label="Close map">×</button></div>
+<svg viewBox="0 0 400 188" role="img" aria-label="Seven stations connected by bridges. Workshop in the center; garage north, radio far east, link yard south.">
+<path d="M89 94h30m104 0h24m56 0h24m-55-23V53m-102 63v26"/>
+<rect x="27" y="73" width="62" height="47" rx="4"/><rect x="119" y="65" width="104" height="51" rx="4"/><rect x="247" y="71" width="56" height="49" rx="4"/><rect x="327" y="72" width="60" height="49" rx="4"/><rect x="245" y="13" width="61" height="41" rx="4"/><rect x="140" y="140" width="66" height="41" rx="4"/>
+<circle cx="58" cy="95" r="5"/><circle cx="141" cy="92" r="4"/><circle cx="181" cy="91" r="5"/><circle cx="276" cy="94" r="5"/><circle cx="356" cy="94" r="5"/><circle cx="273" cy="33" r="5"/><circle cx="172" cy="160" r="5"/>
+<text x="56" y="110">ABOUT</text><text x="175" y="106">WORKSHOP</text><text x="275" y="110">CONTACT</text><text x="356" y="110">RADIO</text><text x="273" y="45">GARAGE</text><text x="172" y="172">LINK YARD</text>
+</svg>
+<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a></nav>
+<button class="utility" id="overview-action" type="button">Back to the starting point</button>
+</section>
+<p class="world-hint"><span class="hint-desktop">WASD or arrows · Drag to look · E to enter · R to reset</span><span class="hint-mobile">Hold arrows to move · Drag to look</span></p>
+<div id="world-status" class="visually-hidden" role="status"></div>
+<aside id="drawer" aria-label="Station details" hidden>
+<div class="drawer-header"><div><p id="station-id" class="label">Night Shift</p></div><div class="drawer-tools"><button id="tour-next" type="button" class="utility">Next stop</button><a class="close" href="#home" aria-label="Close station">Close <span aria-hidden="true">×</span></a></div></div>
+<div id="drawer-body" tabindex="-1">
+<section class="work page" id="projects" data-page="projects" aria-labelledby="work-title">
+<div class="heading"><div><p class="label">Portfolio</p><h2 id="work-title">Selected work</h2></div><p>Featured builds and a separate, always-current GitHub archive.</p></div>
+<article class="feature" id="project-studyhub">
+<div class="feature-copy">
+<p class="label">Academic capstone</p><h3>StudyHub</h3>
+<p class="subtitle">A single workspace for student life.</p>
+<p>Notes, assignments, class schedules, and syllabus progress can be hard to track across separate apps. StudyHub brings them together in one Flutter app.</p>
+<dl><div><dt>My role</dt><dd>Development and documentation</dd></div><div><dt>Stack</dt><dd>Flutter, Dart, Firebase</dd></div></dl>
+<details class="project-note"><summary>What the capstone covers</summary><p>The team’s first milestone was getting the useful daily pieces working together: notes, tasks, a timetable and sign-in. The roadmap distinguishes those core features from later ideas for AI study aids and collaboration.</p></details>
+<a class="project-link" href="https://github.com/ysathyasai/StudyHub">View StudyHub on GitHub</a>
+</div>
+<div hidden class="concept" aria-hidden="true"><div class="app">
+<div class="app-top"><div class="app-icon">S</div><div>StudyHub</div></div>
+<div class="app-title">Student workspace</div>
+<div class="app-features"><div><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4"/></svg> Notes</div><div><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v6m8-6v6"/></svg> Timetable</div><div><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10M4 21h16"/></svg> Tasks</div><div><svg viewBox="0 0 24 24"><path d="M5 19V9m7 10V5m7 14v-7"/></svg> Progress</div></div>
+</div><span>Feature illustration</span></div>
+</article>
+<div class="projects">
+<article class="project termux" id="project-termux">
+<div hidden class="project-art terminal" aria-hidden="true"><span class="terminal-head"><i></i><i></i><i></i><span>ANDROID / TERMUX</span></span><span><b>$</b> pkg install git</span><span><b>$</b> git --version</span><span class="terminal-hint">Start with a terminal.</span></div>
+<div class="project-copy"><p class="label">Open-source documentation</p><h3>Termux Guide</h3><p>A practical guide to making an Android phone a command-line development setup, from initial configuration to Git, shells, and language runtimes.</p><p class="stack">Android · Linux · Shell</p><details class="project-note"><summary>What’s in the guide</summary><p>Start with basic setup, then move to development tools and language runtimes. The docs are organized so readers can find a recipe without reading everything in order.</p></details><a class="project-link" href="https://github.com/ysathyasai/Termux">Read the Termux guide</a></div>
+</article>
+<article class="project impact" id="project-impactvault">
+<div hidden class="project-art flow" aria-hidden="true"><span>Donate</span><i></i><span>Track</span><i></i><span>Verify</span></div>
+<div class="project-copy"><p class="label">Monad Blitz hackathon</p><h3>ImpactVault</h3><p>A team prototype that tracks the steps after a donation. It records campaign activity on Monad Testnet and lets participants submit evidence and attest to it.</p><p class="stack">Solidity · Monad · Next.js · IPFS</p><details class="project-note"><summary>How the prototype works</summary><p>The app links campaign activity on Monad Testnet with evidence submitted after the donation. The goal is to make that evidence reviewable, not to claim that a blockchain record alone proves a real-world outcome.</p></details><a class="project-link" href="https://www.linkedin.com/posts/ysathyasai_monad-monadblitz-web3-activity-7496897983679168512-qZP3">Read the ImpactVault project post</a></div>
+</article>
+</div>
+<article class="archive"><div><p class="label">Earlier project</p><h3>Python Chess</h3><p>A keyboard-first Python chess game with move validation, undo, and PGN exports.</p></div><a class="project-link" href="https://github.com/ysathyasai/Chess-Mini-Python-Project">View the repository</a></article>
+<section class="repos" aria-labelledby="repo-title">
+<div class="heading"><div><p class="label">GitHub / @ysathyasai</p><h2 id="repo-title">Repository index</h2></div><a class="project-link" href="https://github.com/ysathyasai?tab=repositories">Browse all on GitHub</a></div>
+<div class="repo-tools"><label for="repo-filter">Find a repository</label><input id="repo-filter" type="search" placeholder="Search name, language or description"><button id="repo-refresh" type="button" class="button secondary">Refresh</button></div>
+<p id="repo-state" role="status">Open Projects to load public repositories from GitHub.</p><ul id="repo-list" class="repo-list"></ul>
+</section>
+</section>
+<section class="writing-page page" id="writing" data-page="writing" aria-labelledby="writing-title">
+<div class="heading"><div><p class="label">Medium / DEV</p><h2 id="writing-title">Field notes</h2></div><p>Experiments and the things I learned along the way. These are condensed versions of the original posts.</p></div>
+<div class="notes">
+<details id="note-local-ai"><summary><span class="label">Medium · May 2025</span><strong>Local AI on an Android phone</strong><span class="summary-copy">A Tiny LLaMA experiment with Termux, Debian, and Ollama.</span></summary><div class="note-body"><p>The challenge was to run inference on the phone itself instead of sending prompts to a remote API. The experiment used Termux with a Debian user-space environment and Ollama to load Tiny LLaMA.</p><p>It worked as a proof of concept. Heat and responsiveness were the real constraint: running a small model was possible, but that isn’t the same as a comfortable everyday workflow.</p><a class="project-link" href="https://medium.com/@ysathyasai/my-phone-was-melting-oh-wait-its-just-tiny-llama-running-in-termux-22b632e88efd">Read the original on Medium</a></div></details>
+<details id="note-chess"><summary><span class="label">Medium · April 2025</span><strong>Building terminal chess in Python</strong><span class="summary-copy">What it takes to make a keyboard-only game feel complete.</span></summary><div class="note-body"><p>The game accepts standard algebraic notation, shows the current position in the terminal, and relies on python-chess to validate moves. Undo, promotion, and PGN exports make it practical to play a full game and review it later.</p><p>The part that surprised me was the interface. With no mouse or menus, clear prompts, readable errors, and an easy way to undo matter as much as drawing the board.</p><a class="project-link" href="https://medium.com/@ysathyasai/i-built-a-fully-functional-terminal-chess-game-in-python-because-why-not-b309b1b05b6c">Read the original on Medium</a></div></details>
+<details id="note-dsa"><summary><span class="label">DEV Community</span><strong>Starting my DSA journey</strong><span class="summary-copy">A day-zero note on committing to practice.</span></summary><div class="note-body"><p>This was my starting point for learning data structures and algorithms for interviews and competitive programming. The article’s title says Java, but the roadmap in the post is in C++. I’m currently working on data structures in C++.</p><a class="project-link" href="https://dev.to/ysathyasai/day-0-starting-my-dsa-journey-with-java-time-to-level-up-b7o">Read the original on DEV</a></div></details>
+</div><div class="actions"><a class="button secondary" href="https://medium.com/@ysathyasai">Medium profile</a><a class="button secondary" href="https://dev.to/ysathyasai">DEV profile</a></div>
+</section>
+<section class="about page" data-page="about" id="about" aria-labelledby="about-title">
+<div><p class="label">About</p><h2 id="about-title">About Sathya</h2><button id="profile-portrait" type="button" aria-label="Animate Sathya’s portrait" hidden><img alt="Yejju Sathya Sai" width="260" height="260"><span>PHOTO / TAP TO TILT</span></button></div>
+<div><p>I’m a second-year Computer Science and Engineering (AI &amp; ML) student at VNR Vignana Jyothi Institute of Engineering &amp; Technology in Hyderabad. I’m interested in system design, Linux, and automating things I’d otherwise have to do by hand.</p>
+<div class="about-log"><div><p class="label">Current focus</p><h3>Data structures in C++</h3><p>I’m learning to choose the right structure for a problem and explain the tradeoffs, not just memorize the solution. I practice for interviews and competitive programming.</p></div>
+<div><p class="label">How I work</p><h3>Build it, then document it.</h3><p>StudyHub is where I worked on a real team capstone. My Termux guide grew out of turning an Android phone into a Linux lab. Writing down the setup is what makes the experiment useful to someone besides me.</p></div>
+<div><p class="label">What’s next</p><h3>Software internships</h3><p>I want to contribute to a team that ships useful software and get better at the decisions behind it. If that sounds like your team, <a class="project-link" href="#contact">reach out</a>.</p></div></div>
+<div class="skills"><p class="label">Tools I’ve used</p><ul class="skill-list"><li>Flutter / Dart</li><li>Python</li><li>C++</li><li>TypeScript / React</li><li>Linux / Shell</li><li>Git</li><li>Firebase</li><li>Solidity</li></ul></div>
+<div class="writing"><p class="label">Outside the editor</p><p>I play chess, try Linux distros, and see how far I can push a phone with a terminal.</p></div></div>
+</section>
+<section class="page contact-page" id="contact" data-page="contact" aria-labelledby="contact-title">
+<div class="contact-intro"><p class="label">Contact</p><h2 id="contact-title">Let’s talk.</h2><p>I’m open to internships and collaborations. Tell me a little about what you’re building or the role you have in mind.</p>
+<div class="contact-links"><a href="mailto:ysathyasai.dev@gmail.com">ysathyasai.dev@gmail.com</a><div><a href="https://github.com/ysathyasai">GitHub</a><a href="https://www.linkedin.com/in/ysathyasai/">LinkedIn</a></div></div></div>
+<form id="contact-form" class="contact-form">
+<label for="contact-name">Name</label><input id="contact-name" name="name" required maxlength="100" autocomplete="name">
+<label for="contact-email">Email</label><input id="contact-email" name="email" type="email" required maxlength="254" autocomplete="email">
+<label for="contact-message">Message</label><textarea id="contact-message" name="message" rows="5" required maxlength="3000"></textarea>
+<div hidden><label for="contact-hp">Leave blank</label><input id="contact-hp" name="_gotcha" tabindex="-1" autocomplete="off"></div>
+<p class="form-info" id="contact-info">Form email delivery hasn’t been connected yet. You can use the email address beside the form.</p>
+<button class="button" id="contact-submit" type="submit" disabled>Send message</button>
+<p id="form-status" role="status"></p>
+</form>
+</section>
+
+<section class="page destination-page" id="links" data-page="links" aria-labelledby="links-title">
+<p class="label">Signal district / Link yard</p><h2 id="links-title">Outbound signals.</h2>
+<p>Drive up to a sign to open it, or follow the same links here.</p>
+<div class="outbound-list">
+<a href="https://github.com/ysathyasai" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">GH</span><span><strong>GitHub</strong><small>Source code and experiments</small></span><span class="outbound-action">Open</span></a>
+<a href="https://www.linkedin.com/in/ysathyasai/" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">in</span><span><strong>LinkedIn</strong><small>Work, study, and collaborations</small></span><span class="outbound-action">Open</span></a>
+<a href="https://dev.to/ysathyasai" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">DEV</span><span><strong>DEV Community</strong><small>Learning logs and developer notes</small></span><span class="outbound-action">Open</span></a>
+<a href="https://medium.com/@ysathyasai" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">M</span><span><strong>Medium</strong><small>Longer technical write-ups</small></span><span class="outbound-action">Open</span></a>
+</div>
+</section>
+<section class="page destination-page" id="garage" data-page="garage" aria-labelledby="garage-title">
+<p class="label">Build garage / Behind the scenes</p><h2 id="garage-title">Under the hood.</h2><p>What keeps a tiny rooftop district on the web without a game server.</p>
+<div class="garage-folds">
+<details open><summary><small>01 / GEOMETRY</small><strong>The world is built from shapes.</strong></summary><p>The cart, stations, bridges and props are built in Three.js. A lightweight collision map keeps the cart on rooftops and through the bridge openings.</p></details>
+<details><summary><small>02 / RENDERING</small><strong>There are two ways to draw it.</strong></summary><p>WebGL2 renders the full scene when available. Otherwise a lighter canvas renderer draws the actual 3D geometry so you can still drive rather than switch to a screenshot.</p></details>
+<details><summary><small>03 / SOUND</small><strong>The radio is synthesized in the browser.</strong></summary><p>Original loops and sound cues are generated using Web Audio. Sound is off until you enable it. No soundtrack download, microphone access, or music streaming is needed.</p></details>
+</div>
+<p class="garage-credit">Creative reference: <a href="https://bruno-simon.com/" target="_blank" rel="noopener noreferrer">Bruno Simon’s portfolio</a> and <a href="https://github.com/brunosimon/folio-2025" target="_blank" rel="noopener noreferrer">published source</a>. The Night Shift world and audio are original.</p>
+</section>
+<section class="page destination-page radio-page" id="radio" data-page="radio" aria-labelledby="radio-title">
+<p class="label">Radio booth / 91.7 night band</p><h2 id="radio-title">Tune the night.</h2><p>Three original loops and sound cues for the drive. Sound starts off on every visit.</p>
+<div class="radio-console">
+<div class="radio-screen"><span id="radio-state">STANDBY / MUTED</span><strong id="radio-track">Night Shift Radio</strong><div class="radio-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="radio-buttons"><button id="radio-prev" class="utility" type="button">Previous</button><button id="radio-toggle" class="button" type="button" aria-pressed="false">Enable audio</button><button id="radio-next" class="utility" type="button">Next track</button></div>
+<div id="radio-playlist" class="radio-playlist" aria-label="Choose a track"></div>
+</div>
+</section>
+
+</div>
+</aside>
+<noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;margin:1rem}#content{display:block}.hero{position:relative;inset:auto;margin:8rem 1rem 1rem}#world,.world-controls,.world-hint{display:none}.mast{position:absolute}</style></noscript>
+</main>
+</body>
+</html>
