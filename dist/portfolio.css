@@ -8,30 +8,12 @@ body[data-station="home"]:not([data-roaming="true"]) #markers { visibility: hidd
 body[data-station="home"]:not([data-roaming="true"]) .arrival-film:not([hidden]) { visibility: visible; }
 body[data-station="home"]:not([data-roaming="true"]) .world-controls,
 body[data-station="home"]:not([data-roaming="true"]) .world-hint,
-body[data-roaming="true"] .folio,
-body[data-roaming="true"] .folio-nav { display: none; }
+body[data-roaming="true"] .folio { display: none; }
 body[data-station="home"]:not([data-roaming="true"]) .mast {
   position: sticky;
   background: #111e24;
   border-bottom: 1px solid #394d49;
 }
-.mast .folio-nav {
-  display: flex;
-  align-items: center;
-  margin-inline: auto 7.6rem;
-  gap: clamp(.75rem, 2.45vw, 2.3rem);
-  font: 700 .81rem/1 var(--mono);
-  letter-spacing: .025em;
-}
-.folio-nav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: #e2e9d9;
-}
-.folio-nav a:is(:hover,[aria-current]) { color: var(--lime); }
-.folio-nav a[aria-current] { text-decoration: underline; }
-.mast .folio-nav-play { color: #f1cc8c; }
 body[data-station="home"]:not([data-roaming="true"]) .mast.retro-ready,
 body:not([data-roaming="true"]) .mast.retro-ready {
   min-height: 0;
@@ -195,13 +177,8 @@ body:not([data-roaming="true"]) .mast > .wordmark {
   .folio .hero h1 { font-size: clamp(3.2rem, 7.65vw, 6rem); }
 }
 @media (max-width: 650px) {
-  body:not([data-roaming="true"]) .mast.retro-ready .wordmark > span:nth-child(2) { display: none; }
   body:not([data-roaming="true"]) .mast { gap: .42rem; padding-inline: max(.72rem,env(safe-area-inset-left)) max(.72rem,env(safe-area-inset-right)); }
-  .mast .folio-nav { margin-inline: auto 3.15rem; gap: clamp(.4rem, 1.75vw, .82rem); font-size: clamp(.64rem,2.55vw,.79rem); }
   body:not([data-roaming="true"]) .mast .retro-dock { min-width: 0; }
-  body:not([data-roaming="true"]) .mast .retro-menu { width: 2.75rem; grid-template-columns: 1fr; place-items: center; padding: .45rem; }
-  body:not([data-roaming="true"]) .mast .retro-menu span:not(.retro-menu-chevron),body:not([data-roaming="true"]) .mast .retro-menu-led { display: none; }
-  body:not([data-roaming="true"]) .mast .retro-menu-chevron { width: .61rem; height: .61rem; }
   .folio-intro { grid-template-columns: minmax(0,1fr); align-items: start; padding-block: 2.3rem 1.8rem; }
   .folio .hero h1 { font-size: clamp(2.5rem, 9.1vw, 4.1rem); margin-bottom: .76rem; }
   .folio .hero h1 em { display: inline; }
@@ -220,7 +197,6 @@ body:not([data-roaming="true"]) .mast > .wordmark {
   .folio-now,.folio-footer { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 345px) {
-  .mast .folio-nav { gap: .35rem; }
   .folio-section-head { gap: .35rem; }
   .folio-section-head > a { font-size: .78rem; white-space: nowrap; }
 }

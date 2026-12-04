@@ -16,7 +16,7 @@ export const portfolioSources = Object.freeze({
   about: { title: "About Sathya Sai", href: "#about", fact: "Sathya Sai is a Computer Science and Engineering (AI & ML) student at VNRVJIET in Hyderabad. He's interested in system design, Linux, and automation. His portfolio lists experience with Flutter/Dart, Python, C++, TypeScript/React, Linux/shell, Git, Firebase, and Solidity." },
   links: { title: "Link Yard / Public profiles", href: "#links", fact: "Link Yard lists Sathya Sai’s public profiles: GitHub, LinkedIn, DEV Community, Medium, LeetCode, Reddit, Bluesky, X, and YouTube. GitHub, LinkedIn, DEV, Medium, LeetCode, X, and YouTube use ysathyasai. Reddit uses Y_Sathya_Sai, and Bluesky uses ysathyasai.bsky.social." },
   contact: { title: "Contact Sathya Sai", href: "#contact", fact: "Sathya Sai is open to internships and collaborations. The public contact page has his email, GitHub and LinkedIn, plus a message form on supported deployments. The chat does not send messages to Sathya Sai." },
-  play: { title: "Play Night Shift", href: "#play", fact: "Night Shift opens in the 3D garage on supported devices. Choose 3D garage to opt in from Portfolio view. Use WASD or the arrow keys on a keyboard, or the on-screen controls on a phone. You can visit stations through the menu or map without driving to them." },
+  play: { title: "Play Night Shift", href: "#play", fact: "Night Shift opens in the 3D garage on supported devices. Use Menu to switch between the 3D garage and the static portfolio. Use WASD or the arrow keys on a keyboard, or the on-screen controls on a phone. You can visit stations through the menu or map without driving to them." },
 });
 
 const matchers = [

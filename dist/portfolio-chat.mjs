@@ -1,4 +1,4 @@
-import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs?v=display-name1";
+import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs?v=camera3";
 
 const dialog = document.querySelector("#portfolio-chat");
 const launchers = [...document.querySelectorAll("[data-chat-launch]")];
@@ -113,7 +113,10 @@ function closeChat(restoreFocus = true) {
   log.replaceChildren();
   body.scrollTop = 0;
   dialog.close();
-  if (restoreFocus && openedBy?.getClientRects().length) openedBy.focus({preventScroll: true});
+  if (restoreFocus) {
+    const origin = openedBy?.closest("[inert]") ? document.querySelector(".retro-menu") : openedBy;
+    if (origin?.getClientRects().length) origin.focus({preventScroll: true});
+  }
 }
 
 if (typeof dialog.showModal === "function") {

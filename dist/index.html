@@ -23,25 +23,25 @@
 <meta name="twitter:image:alt" content="Sathya Sai’s Night Shift portfolio, featuring an orange pickup inside the 3D rooftop workshop.">
 <title>Sathya Sai · Developer Portfolio</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
-<link rel="stylesheet" href="style.css?v=drive5">
+<link rel="stylesheet" href="style.css?v=camera3">
 <link rel="stylesheet" href="workbench.css?v=work3">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="chess-play.css">
 <link rel="stylesheet" href="race.css">
-<link rel="stylesheet" href="retro-nav.css">
+<link rel="stylesheet" href="retro-nav.css?v=unified1">
 <link rel="stylesheet" href="mobile.css?v=focus1">
 <link rel="stylesheet" href="route.css">
-<link rel="stylesheet" href="portfolio.css?v=front1">
+<link rel="stylesheet" href="portfolio.css?v=unified1">
 <link rel="stylesheet" href="portfolio-chat.css">
-<link rel="stylesheet" href="garage-first.css">
-<script type="module" src="portfolio-chat.mjs?v=display-name1"></script>
-<script src="config.js" defer></script><script src="app.js?v=garage-first" defer></script>
-<script src="garage-start.js?v=share1" defer></script>
+<link rel="stylesheet" href="garage-first.css?v=unified1">
+<script type="module" src="portfolio-chat.mjs?v=camera3"></script>
+<script src="config.js" defer></script><script src="app.js?v=unified1" defer></script>
+<script src="garage-start.js?v=camera3" defer></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
-<script type="module" src="retro-nav.mjs"></script>
+<script type="module" src="retro-nav.mjs?v=unified1"></script>
 </head>
 <body data-station="home" data-home-view="portfolio">
 <script>
@@ -56,11 +56,13 @@
 <a class="skip" href="#projects">Skip to projects</a>
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Portfolio home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>SATHYA SAI</span></a>
-<div class="folio-nav" role="navigation" aria-label="Portfolio">
-<a href="#projects" data-nav="projects">Projects</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a><a id="view-switch" href="#play" class="folio-nav-play">3D garage</a>
-</div>
-<nav aria-label="World stations">
-<a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a><a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
+<nav class="site-menu-links" aria-label="Portfolio navigation">
+<a id="garage-view-link" href="#play" class="menu-view">3D garage</a><a id="portfolio-view-link" href="#portfolio" class="menu-view">Static portfolio</a>
+<a href="#projects" data-nav="projects">Projects</a><a href="#projects/studyhub">StudyHub</a>
+<a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
+<a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a>
+<a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a>
+<a href="#links" data-nav="links">Profiles</a><button data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button>
 </nav>
 </header>
 <main id="content" tabindex="-1">
@@ -84,10 +86,6 @@
   <p class="label">Night Shift / Developer portfolio</p>
   <h1 id="garage-welcome-title">Sathya <em>Sai</em></h1>
   <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
-  <div class="garage-links">
-    <a class="garage-featured" href="#projects/studyhub">StudyHub case study <span aria-hidden="true">↗</span></a>
-    <button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button>
-  </div>
   <p class="garage-welcome-status" id="garage-welcome-status" role="status" hidden></p>
 </section>
 <div class="folio" id="home" data-page="home">
@@ -120,8 +118,8 @@
 </div>
 </section>
 <section id="play-promo" class="folio-play" aria-labelledby="folio-play-title">
-<div class="folio-play-copy"><p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2><p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess. Switch to the 3D garage whenever you want to drive.</p>
-<div class="folio-play-actions"><a id="start-driving" class="utility" href="#play">Open 3D garage <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#projects/night-shift">How I built it <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#chess">Play chess without 3D <span class="folio-arrow" aria-hidden="true"></span></a></div>
+<div class="folio-play-copy"><p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2><p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess. Choose 3D garage in the Menu whenever you want to drive.</p>
+<div class="folio-play-actions"><a class="folio-link" href="#projects/night-shift">How I built it <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#chess">Play chess without 3D <span class="folio-arrow" aria-hidden="true"></span></a></div>
 <noscript><p>The game needs JavaScript; you can still read the portfolio below.</p></noscript>
 </div>
 <div class="folio-play-art" aria-hidden="true"></div>
@@ -135,7 +133,7 @@
 </div>
 <div class="world-controls" aria-label="Workshop controls">
 <button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
-<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button><button id="end-driving" class="utility" type="button">Portfolio view</button></div>
+<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button></div>
 <div class="drive-bar">
 <div class="dpad" aria-label="Move the cart">
 <button data-drive="forward" type="button" aria-label="Move forward">↑</button>
@@ -219,7 +217,7 @@
 <dl><div><dt>Stack</dt><dd>JavaScript, Three.js, WebGL</dd></div><div><dt>Scope</dt><dd>11 stations, keyboard and touch</dd></div></dl>
 <ul class="build-decisions">
 <li><strong>Use the actual roads.</strong> The tour plans routes against the same collision map the truck uses. Make a wrong turn and it can recalculate.</li>
-<li><strong>Open in the garage without blocking the work.</strong> The garage starts with lightweight artwork while the renderer loads. Direct station links and Portfolio view don’t need it.</li>
+<li><strong>Open in the garage without blocking the work.</strong> The garage starts with lightweight artwork while the renderer loads. Direct station links and the static portfolio don’t need it.</li>
 <li><strong>Scale down the rendering work.</strong> The lighter mode caps render resolution, keeps distant roads visible with simple shapes, and pauses unnecessary redraws. The readable portfolio stays available if WebGL2 is unavailable.</li>
 </ul>
 <a class="project-link" href="https://github.com/ysathyasai/night-shift-portfolio">Read the Night Shift source</a>
@@ -389,7 +387,7 @@
 </div>
 <div class="chat-drawer-launch"><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
 </aside>
-<noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:1rem}#content{display:block}#world,.world-controls,.world-hint,.mast>nav,#start-driving,#view-switch{display:none}.mast{position:sticky}</style></noscript>
+<noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:1rem}#content{display:block}#world,.world-controls,.world-hint,.mast>nav{display:none}.mast{position:sticky}</style></noscript>
 </main>
 <dialog id="portfolio-chat" aria-labelledby="chat-title" aria-describedby="chat-privacy">
   <div class="chat-shell">

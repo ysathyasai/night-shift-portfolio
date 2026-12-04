@@ -8,7 +8,8 @@ let explicitGarage = location.hash === "#play";
 let returnTarget = null;
 let portfolioScroll = 0;
 let shouldFocusSwitch = false;
-const viewSwitch = document.querySelector("#view-switch");
+const garageViewLink = document.querySelector("#garage-view-link");
+const portfolioViewLink = document.querySelector("#portfolio-view-link");
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 const dataPreference = matchMedia("(prefers-reduced-data: reduce)");
 const prefersPortfolio = () => navigator.connection?.saveData || motionPreference.matches || dataPreference.matches;
@@ -32,7 +33,8 @@ function focusStation(name) {
     document.querySelector("#station-id").focus({preventScroll:true});
     return;
   }
-  const fallback = homeView === "garage" ? viewSwitch : main;
+  const trigger = document.querySelector(".retro-menu");
+  const fallback = visible(trigger) ? trigger : main;
   (visible(returnTarget) ? returnTarget : fallback).focus({preventScroll:true});
 }
 const drawer = document.querySelector("#drawer");
@@ -70,9 +72,11 @@ function route(focus = true) {
   document.body.dataset.station = name;
   document.body.dataset.homeView = homeView;
   const rendering = name === "home" && homeView === "garage";
-  viewSwitch.href = rendering ? "#portfolio" : "#play";
-  viewSwitch.textContent = rendering ? "Portfolio view" : "3D garage";
-  if (document.body.hasAttribute("data-engine-unavailable")) viewSwitch.hidden = true;
+  for (const [link, active] of [[garageViewLink, homeView === "garage"], [portfolioViewLink, homeView === "portfolio"]]) {
+    if (active) link.setAttribute("aria-current","true");
+    else link.removeAttribute("aria-current");
+  }
+  if (document.body.hasAttribute("data-engine-unavailable")) garageViewLink.hidden = true;
   closeStation.href = homeView === "garage" ? "#play" : "#portfolio";
   drawer.hidden = name === "home";
   if (name !== "home") document.querySelector("#station-id").textContent = stationLabels[name];
@@ -97,7 +101,10 @@ function route(focus = true) {
   }
   if (focus && shouldFocusSwitch) {
     shouldFocusSwitch = false;
-    if (name === "home" && visible(viewSwitch)) viewSwitch.focus({preventScroll:true});
+    if (name === "home") {
+      const target = document.querySelector(".retro-menu");
+      if (visible(target)) target.focus({preventScroll:true});
+    }
   }
   if (name === "projects") openProject(note);
   if (note && name === "writing") {
@@ -114,10 +121,11 @@ window.addEventListener("keydown",event=>{
 window.addEventListener("pointerdown",()=>document.body.classList.remove("keyboard"));
 function fallback() {
   const hadGarageFocus = document.activeElement?.closest(".garage-welcome,.world-controls") ||
-    document.activeElement === viewSwitch;
+    document.activeElement === garageViewLink;
   route(false);
   if (hadGarageFocus && !visible(document.activeElement)) {
-    (visible(viewSwitch) ? viewSwitch : main).focus({preventScroll:true});
+    const trigger = document.querySelector(".retro-menu");
+    (visible(trigger) ? trigger : main).focus({preventScroll:true});
   }
 }
 window.addEventListener("nightshift:world-unavailable", fallback);

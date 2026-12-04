@@ -364,39 +364,53 @@ async function createWorld(){
   };
   const current={az:.65,el:.49,dist:40.5,look:new T.Vector3()},goal={az:0,el:0,dist:0,look:new T.Vector3()};
   let station=document.body.dataset.station||"home", sizeW=0,sizeH=0, frame=0, firstFrame=true, moved=false, drag=null;
-  let drivingSound=0,cartYaw=0,steer=0,race,returnToDrive=false,highCamera=true;
+  let drivingSound=0,cartYaw=0,steer=0,race,returnToDrive=false;
   let roaming=false, motion=!reduced.matches, ticks=0, lastTick=0, lastPaint=0, tourNumber=-1, wheelSum=0, wheelAt=0;
   const pos={...START}, velocity={x:0,z:0},driveSpeed=8.7;
   const pointerActions=new Map(),keyboardActions=new Map();
   const projected=new T.Vector3(),ray=new T.Raycaster(),cursor=new T.Vector2();
   let guide=null,guideLoad=null,pendingRoute=0;
-  const endDriving=document.querySelector("#end-driving");
   const extra=document.querySelector("#drive-extra"), extraToggle=document.querySelector("#drive-options");
-  const cameraButton=document.createElement("button");
-  cameraButton.type="button";cameraButton.id="drive-camera";cameraButton.className="utility";
-  cameraButton.title="Switch driving camera (C)";extra.prepend(cameraButton);
-  function selectCamera(high){
-    highCamera=high;
-    cameraButton.textContent=high?"View: High":"View: Close";
-    world.dataset.camera=high?"high":"close";
-    goal.el=high?1.02:.57;
+  const cameraPresets={
+    high:{name:"High",el:1.02,wide:18.5,portrait:24.75,portraitFov:60,lead:1.40},
+    middle:{name:"Middle",el:.80,wide:15,portrait:19.125,portraitFov:54.5,lead:1.30},
+    close:{name:"Close",el:.57,wide:11.5,portrait:13.5,portraitFov:49,lead:1.20}
+  };
+  const cameraOrder=Object.keys(cameraPresets);
+  let cameraMode="middle";
+  const cameraLabel=document.createElement("label");
+  cameraLabel.className="camera-choice";
+  cameraLabel.textContent="View";
+  const cameraSelect=document.createElement("select");
+  cameraSelect.id="drive-camera";
+  cameraSelect.setAttribute("aria-label","Camera view");
+  cameraSelect.title="Choose a driving camera (C cycles views)";
+  for(const key of cameraOrder)cameraSelect.add(new Option(cameraPresets[key].name,key));
+  cameraLabel.append(cameraSelect);extra.prepend(cameraLabel);
+  cameraSelect.value=cameraMode;world.dataset.camera=cameraMode;
+  function selectCamera(mode){
+    if(!Object.hasOwn(cameraPresets,mode))return;
+    cameraMode=mode;cameraSelect.value=mode;world.dataset.camera=mode;
+    goal.el=cameraPresets[mode].el;
     setDriveCamera();
     if(reduced.matches){
       current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     }
     if(roaming){render();schedule();}
   }
-  cameraButton.addEventListener("click",()=>selectCamera(!highCamera));
-  world.dataset.camera="high";cameraButton.textContent="View: High";
+  cameraSelect.addEventListener("change",()=>{
+    selectCamera(cameraSelect.value);
+    if(smallScreen.matches&&extra.dataset.open==="true"){closeExtra();extraToggle.focus({preventScroll:true});}
+  });
 
   function closeExtra(){extra.dataset.open="false";extraToggle.setAttribute("aria-expanded","false");}
   function setRoaming(value){
-    if(value&&!roaming)goal.el=highCamera?1.02:.57;
+    if(value&&!roaming)goal.el=cameraPresets[cameraMode].el;
     roaming=value;document.body.dataset.roaming=String(roaming);beam.visible=lampsOn&&roaming;
     if(!value)closeExtra();
   }
   window.addEventListener("nightshift:start-drive",()=>{
-    goal.az=0;goal.el=highCamera?1.02:.57;setRoaming(true);setDriveCamera();
+    goal.az=0;goal.el=cameraPresets[cameraMode].el;setRoaming(true);setDriveCamera();
     current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     updateNearest();render();schedule();
   });
@@ -408,10 +422,6 @@ async function createWorld(){
     if (event.detail.homeView==="portfolio") hideDrive();
   });
   window.addEventListener("nightshift:renderer-failed",hideDrive);
-  endDriving.addEventListener("click",()=>{
-    location.hash="portfolio";
-    if(document.body.classList.contains("keyboard"))document.querySelector("#view-switch").focus({preventScroll:true});
-  });
   extraToggle.addEventListener("click",()=>{
     const open=extra.dataset.open!=="true";extra.dataset.open=String(open);
     extraToggle.setAttribute("aria-expanded",String(open));
@@ -422,9 +432,10 @@ async function createWorld(){
   function setDriveCamera(){
     const width=sizeW||innerWidth,height=sizeH||innerHeight;
     const portrait=width/height<.82;
-    goal.dist=highCamera?(portrait?24.75:18.5):(portrait?13.5:11.5);
+    const preset=cameraPresets[cameraMode];
+    goal.dist=portrait?preset.portrait:preset.wide;
     // Look a little ahead and keep the pickup above the thumb controls.
-    const lead=highCamera?1.40:1.20;
+    const lead=preset.lead;
     goal.look.set(pos.x-Math.sin(goal.az)*lead+velocity.x*.10,
       portrait?-.59:-.29,pos.z-Math.cos(goal.az)*lead+velocity.z*.10);
   }
@@ -469,7 +480,7 @@ async function createWorld(){
         stopDots[i].visible=Boolean(owner&&!district.layers.get(owner)?.active);
       }
     }else if(overview.parent)scene.remove(overview);
-    const fov=roaming?(highCamera&&aspect<.82?60:compact?49:46):38;
+    const fov=roaming?(aspect<.82?cameraPresets[cameraMode].portraitFov:compact?49:46):38;
     if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();}
     if(wideView){
       if(!cam.view?.enabled||cam.view.fullWidth!==width||cam.view.fullHeight!==height){
@@ -707,7 +718,7 @@ async function createWorld(){
     if(race?.active()){setMap(false);race.restart();window.dispatchEvent(new Event("cartreset"));return;}
     clearInput();Object.assign(pos,START);cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);cart.rotation.set(0,0,0);cartYaw=0;steer=0;
     world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);
-    goal.az=0;goal.el=highCamera?1.02:.57;
+    goal.az=0;goal.el=cameraPresets[cameraMode].el;
     updateNearest();updateMap();setMap(false);setDriveCamera();
     current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     render();schedule();
@@ -844,15 +855,14 @@ async function createWorld(){
   surface.addEventListener("lostpointercapture",cancelDrag);
   const driveKey={arrowup:"forward",w:"forward",arrowdown:"back",s:"back",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
   window.addEventListener("keydown",e=>{
-    if(!roaming||station!=="home"||document.querySelector("#portfolio-chat[open]")||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
+    if(!roaming||station!=="home"||document.querySelector("#portfolio-chat[open],.retro-dock[data-open=true]")||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
     const key=e.key.toLowerCase();
     if(key==="r"&&!e.repeat){resetCart();return;}
-    if(key==="c"&&!e.repeat&&mapPanel.hidden){selectCamera(!highCamera);return;}
+    if(key==="c"&&!e.repeat&&mapPanel.hidden){selectCamera(cameraOrder[(cameraOrder.indexOf(cameraMode)+1)%cameraOrder.length]);return;}
     if(key==="l"&&!e.repeat){setLamps(!lampsOn);schedule();return;}
     if(key==="escape"){
       if(!mapPanel.hidden){setMap(false);reset.focus();return;}
       if(extra.dataset.open==="true"){closeExtra();extraToggle.focus();return;}
-      if(!race?.active())endDriving.click();
       return;
     }
     if(key==="e"&&!e.repeat&&mapPanel.hidden){visitNearest();return;}
