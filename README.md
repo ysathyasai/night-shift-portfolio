@@ -1,4 +1,4 @@
-# Night Shift | Sathya Sai
+# Night Shift | Yejju Sathya Sai
 
 A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore twelve stops, including the AI Terminal, the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab, the Signal Run time trial, and Maker Mile.
 
@@ -24,7 +24,7 @@ Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the
 
 ## Portfolio chat (optional)
 
-Visit **AI Terminal** beside the opening workshop, choose it from the map, or use **Ask the portfolio** in the menu or static homepage. The guide answers one question at a time. On Netlify, it can answer with Google Gemini using only the facts in `dist/portfolio-guide.mjs`. The browser links only to the portfolio pages listed there. If the function or Gemini is unavailable, the guide shows curated portfolio excerpts labeled **Portfolio guide · not AI**. The site does not save chats or send previous turns to Gemini, but Google processes the current question on enabled deployments. Don’t use the chat for private information or for contacting Sathya Sai. See [Google's Gemini API terms](https://ai.google.dev/gemini-api/terms) for provider data use.
+Visit **AI Terminal** beside the opening workshop, choose it from the map, or use **Ask the portfolio** in the menu or static homepage. The guide answers one question at a time. On Netlify, it can answer with Google Gemini using only the facts in `dist/portfolio-guide.mjs`. The browser links only to the portfolio pages listed there. If the function or Gemini is unavailable, the guide shows curated portfolio excerpts labeled **Portfolio guide · not AI**. The site does not save chats or send previous turns to Gemini, but Google processes the current question on enabled deployments. Don’t use the chat for private information or for contacting Yejju Sathya Sai. See [Google's Gemini API terms](https://ai.google.dev/gemini-api/terms) for provider data use.
 
 To enable Gemini on the Git-connected Netlify project:
 
