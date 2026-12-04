@@ -184,19 +184,26 @@ const start = () => {
     selectStep(0);
   }
 
+  function setAddress(slug) {
+    const hash = "#projects" + (slug ? "/" + slug : "");
+    if (location.hash.startsWith("#projects") && location.hash !== hash)
+      history.pushState(history.state, "", hash);
+  }
+
   shell.querySelector(".wb-mode").addEventListener("click", event => {
     const button = event.target.closest("[data-wb-view]");
     if (!button) return;
     const view = button.dataset.wbView;
     changeView(view);
-    // A direct #projects link can always return visitors from the archive.
-    if (location.hash.startsWith("#projects") && history?.replaceState) {
-      history.replaceState(history.state, "", view === "archive" ? "#projects/archive" : "#projects");
-    }
+    setAddress(view === "archive" ? "archive" : (index ? projects[index].id : ""));
   });
   shell.querySelector(".wb-projects").addEventListener("click", event => {
     const button = event.target.closest("[data-wb-project]");
-    if (button) selectProject(projects.findIndex(item => item.id === button.dataset.wbProject));
+    if (!button) return;
+    const next = projects.findIndex(item => item.id === button.dataset.wbProject);
+    if (next < 0) return;
+    if (next !== index) selectProject(next);
+    setAddress(next ? button.dataset.wbProject : "");
   });
   function onRoute() {
     const [pageName, slug] = location.hash.slice(1).split("/");
@@ -204,7 +211,8 @@ const start = () => {
     if (slug === "archive") return changeView("archive");
     const match = projects.findIndex(item => item.id === slug);
     changeView("featured");
-    if (match >= 0 && match !== index) selectProject(match);
+    const next = Math.max(0, match);
+    if (next !== index) selectProject(next);
   }
   selectProject(0);
   onRoute();

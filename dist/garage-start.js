@@ -4,6 +4,8 @@
   const indicator = document.getElementById("garage-load-status");
   const reveal = document.getElementById("arrival-film");
   const signal = document.getElementById("garage-signal-text");
+  const mobileTour = document.getElementById("tour-mobile");
+  const mobileControls = matchMedia("(max-width: 760px)");
   const raceLoad = document.getElementById("race-load");
   const skip = document.getElementById("arrival-skip");
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -65,6 +67,16 @@
       throw error;
     });
   }
+  function syncMobileTour() {
+    if (mobileTour) mobileTour.hidden = !mobileControls.matches;
+  }
+  syncMobileTour();
+  mobileControls.addEventListener?.("change", syncMobileTour);
+  mobileTour?.addEventListener("click", () => {
+    if (onHome() && document.body.classList.contains("world-ready"))
+      window.dispatchEvent(new Event("nightshift:next-tour"));
+  });
+
   // Only Start engine or an explicit tour action starts the download.
   mark("nightshift:projects-usable");
   window.addEventListener("stationchange", () => {
