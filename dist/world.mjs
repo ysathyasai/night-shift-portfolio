@@ -4,7 +4,7 @@ import {SOCIAL,placeSocial,socialAt} from "./social.mjs";
 import {createRaceOverlay} from "./race-overlay.mjs";
 import {updateLocality} from "./locality.mjs";
 import {addDistrict} from "./district.mjs";
-import {START, STATIONS, stepCart, moveVector, nearestStation} from "./roam.mjs";
+import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation} from "./roam.mjs";
 const view=document.querySelector("#viewport"),world=document.querySelector("#world");
 const status=document.querySelector("#world-status"), markers=[...document.querySelectorAll("[data-marker]")];
 const reset=document.querySelector("#orbit-reset"),mapPanel=document.querySelector("#district-map"),use=document.querySelector("#world-use"),motionButton=document.querySelector("#motion-control");
@@ -201,6 +201,53 @@ async function createWorld(){
   }
   const district=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,
     software,lowDetail,lazy:true,socialSign:()=>{},populateYard});
+  // The welcome flyover shows every roof and connecting road without creating
+  // distant props, textures or lights. Local gameplay still streams full detail.
+  const overview=new T.Group();
+  const overviewOwners=[null,"west","east","west","east","yard","yard","garage","garage",
+    "radio","radio","east-connector","east-connector","field","field","west-connector",
+    "race","skyway","skyway","maker-entry","pocket","maker-span","chess","maker-return"];
+  const slabPaint=m(0x365750), lanePaint=m(0x455553), stopPaint=flat(0xd3ec9d);
+  const northPaint=m(0x424f66), eastPaint=m(0x3b6062), trimPaint=flat(0x80a297);
+  const footprint=DRIVE_FLOORS.map(([l,r,n,s],i)=>{
+    if(!overviewOwners[i])return null;
+    const span=Math.min(r-l,s-n)<6;
+    const x=(l+r)/2,z=(n+s)/2;
+    const layer=new T.Group();overview.add(layer);
+    box(layer,[r-l,.62,s-n],[x,-.49,z],span?lanePaint:z< -20?northPaint:x>17?eastPaint:slabPaint,-10);
+    if(span){
+      const alongZ=s-n>r-l;
+      box(layer,alongZ?[.10,.02,s-n-.2]:[r-l-.2,.02,.10],[x,-.163,z],trimPaint,-9);
+    }else{
+      box(layer,[r-l-.36,.06,.10],[x,-.153,s-.20],trimPaint,-9);
+      box(layer,[.10,.06,s-n-.44],[l+.20,-.153,z],trimPaint,-9);
+      const w=Math.min(r-l-1.4,5);
+      box(layer,[w,.92,2.8],[x-.7,.27,n+2.6],palette.metal,1);
+      box(layer,[w*.92,.13,2.7],[x-.7,.79,n+2.6],trimPaint,2);
+      box(layer,[1.05,.56,1.05],[r-1.35,.09,z+.64],palette.dark,1);
+    }
+    return layer;
+  });
+  const stopDots=STATIONS.map(stop=>mesh(overview,new T.SphereGeometry(.51,8,6),
+    [stop.x,.13,stop.z],stopPaint,-3));
+  const previewAnchors=Object.fromEntries(STATIONS.map(stop=>[stop.id,new T.Vector3(stop.x,.35,stop.z)]));
+  const overviewLook=new T.Vector3(-2,1,-12);
+  const extents=[];
+  for(const x of [-40,36])for(const y of [-1,6])for(const z of [-46,22]){
+    extents.push([x-overviewLook.x,y-overviewLook.y,z-overviewLook.z]);
+  }
+  function fitOverview(az,el,aspect,compact){
+    const sa=Math.sin(az),ca=Math.cos(az),se=Math.sin(el),ce=Math.cos(el);
+    const lx=compact?.9:.61, ly=compact?.52:.72;
+    const f=1/Math.tan(cam.fov*Math.PI/360);
+    let distance=0;
+    for(const [x,y,z] of extents){
+      const horizontal=x*ca-z*sa, along=x*sa+z*ca;
+      const vertical=y*ce-along*se, depth=y*se+along*ce;
+      distance=Math.max(distance,depth+Math.max(Math.abs(horizontal)*f/(aspect*lx),Math.abs(vertical)*f/ly));
+    }
+    return distance;
+  }
   // Hovering signal cart. The blue cabin and amber headlamps remain legible from the overhead camera.
   const cart=group([START.x,0,START.z]);
   const cartBody=box(cart,[.66,.23,.89],[0,.16,0],palette.orange,4);
@@ -242,7 +289,7 @@ async function createWorld(){
 
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const profiles={
-    home:{az:.27,el:.50,dist:73,look:[-.8,.45,-2.8]},
+    home:{az:.14,el:.86,dist:73,look:[-2,1,-12]},
     projects:{az:.42,el:.33,dist:17.6,look:[2.9,1.47,-.54]},
     writing:{az:.46,el:.36,dist:17.7,look:[-2.05,1.58,-1.93]},
     about:{az:.53,el:.40,dist:18.8,look:[-12.55,1.07,.75]},
@@ -321,8 +368,7 @@ async function createWorld(){
     arrival=null;film.hidden=true;document.body.classList.remove("arriving");
     try{sessionStorage.setItem("night-shift-arrival-v5","seen");}catch{}
     if(settle){
-      goal.az=.27;setDriveCamera();
-      current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
+      choose("home",true);
       render();schedule();
     }
   }
@@ -350,11 +396,30 @@ async function createWorld(){
       world.dataset.builtDistricts=layers.filter(layer=>layer.root).length;
     }
     const paintAt=performance.now(),height=sizeH||innerHeight,width=sizeW||innerWidth;
-    const aspect=width/height;
-    if(cam.aspect!==aspect){cam.aspect=aspect;cam.updateProjectionMatrix();}
-    const horizontal=Math.cos(current.el)*current.dist;
-    cam.position.set(current.look.x+Math.sin(current.az)*horizontal,current.look.y+Math.sin(current.el)*current.dist,current.look.z+Math.cos(current.az)*horizontal);
-    cam.lookAt(current.look);cam.updateMatrixWorld();
+    const aspect=width/height, compact=width<=760, wideView=station==="home"&&!roaming&&!arrival&&!race?.active();
+    if(wideView){
+      if(!overview.parent)scene.add(overview);
+      for(let i=0;i<footprint.length;i++)if(footprint[i])footprint[i].visible=!district.layers.get(overviewOwners[i])?.active;
+      for(let i=0;i<stopDots.length;i++){const owner=ownsLayer[STATIONS[i].id];stopDots[i].visible=Boolean(owner&&!district.layers.get(owner)?.active);}
+      if(!cam.view?.enabled||cam.view.fullWidth!==width||cam.view.fullHeight!==height){
+        cam.far=620;cam.setViewOffset(width,height,compact?0:-.15*width,compact?.14*height:0,width,height);
+      }
+      const d=fitOverview(current.az,current.el,aspect,compact);
+      const horizontal=Math.cos(current.el)*d;
+      cam.position.set(overviewLook.x+Math.sin(current.az)*horizontal,overviewLook.y+Math.sin(current.el)*d,overviewLook.z+Math.cos(current.az)*horizontal);
+      cam.lookAt(overviewLook);
+      if(scene.fog)scene.fog.density=.36/d;
+    }else{
+      if(overview.parent)scene.remove(overview);
+      if(cam.view?.enabled){cam.far=170;cam.clearViewOffset();}
+      if(cam.aspect!==aspect){cam.aspect=aspect;cam.updateProjectionMatrix();}
+      const horizontal=Math.cos(current.el)*current.dist;
+      cam.position.set(current.look.x+Math.sin(current.az)*horizontal,current.look.y+Math.sin(current.el)*current.dist,current.look.z+Math.cos(current.az)*horizontal);
+      cam.lookAt(current.look);
+      if(scene.fog)scene.fog.density=lowDetail?.025:.014;
+    }
+    cam.updateMatrixWorld();
+    world.dataset.overview=wideView?"full":"local";
     guide?.update(pos,current.az);
     display.render(scene,cam);
     const changed=resolution.sample(performance.now()-paintAt,roaming||Boolean(arrival));
@@ -367,8 +432,10 @@ async function createWorld(){
     const labels=[];const closest=height&&width<=760&&roaming?(nearestStation(pos,4.2)?.id||""):null;
     for(const link of markers){
       const id=link.dataset.marker;
-      const set=anchors[id], layer=ownsLayer[id];
-      if(!set||(layer&&!district.layers.get(layer)?.active)||(width<=760&&(roaming?closest!==id:!["projects","writing"].includes(id)))){link.hidden=true;continue;}
+      const layer=ownsLayer[id], isNear=!layer||district.layers.get(layer)?.active;
+      const previewLabel=wideView&&!compact&&!isNear;
+      const set=previewLabel?previewAnchors[id]:anchors[id];
+      if(!set||(!isNear&&!previewLabel)||(width<=760&&(roaming?closest!==id:!["projects","writing"].includes(id)))){link.hidden=true;continue;}
       projected.copy(set).project(cam);
       const x=(projected.x*.5+.5)*width,y=(.5-projected.y*.5)*height;
       const narrow=width<=760,pad=narrow?58:74;
