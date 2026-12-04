@@ -39,7 +39,7 @@ function focusStation(name) {
 }
 const drawer = document.querySelector("#drawer");
 const drawerBody = document.querySelector("#drawer-body");
-const stationLabels = {projects:"01 / WORKBENCH",writing:"02 / BOOKSHELF",about:"03 / OBSERVATORY",contact:"04 / CONTACT",links:"05 / LINK YARD",garage:"06 / BUILD GARAGE",radio:"07 / RADIO BOOTH",field:"08 / FIELD LAB",lookout:"09 / SIGNAL RUN",pocket:"10 / POCKET LAB",chess:"11 / CHESS ARCADE",journey:"PERSONAL LOG / MY JOURNEY"};
+const stationLabels = {chat:"12 / AI TERMINAL",projects:"01 / WORKBENCH",writing:"02 / BOOKSHELF",about:"03 / OBSERVATORY",contact:"04 / CONTACT",links:"05 / LINK YARD",garage:"06 / BUILD GARAGE",radio:"07 / RADIO BOOTH",field:"08 / FIELD LAB",lookout:"09 / SIGNAL RUN",pocket:"10 / POCKET LAB",chess:"11 / CHESS ARCADE",journey:"PERSONAL LOG / MY JOURNEY"};
 const closeStation = drawer.querySelector(".close");
 let workbench;
 function openProject(note) {
@@ -48,7 +48,7 @@ function openProject(note) {
       document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
   };
   if (note) requestAnimationFrame(scroll);
-  workbench ??= import("./workbench.mjs?v=focus1").catch(() => { workbench = null; });
+  workbench ??= import("./workbench.mjs?v=studyhub-role1").catch(() => { workbench = null; });
   if (note) workbench.then(scroll);
 }
 function route(focus = true) {

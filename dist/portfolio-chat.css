@@ -64,3 +64,18 @@ body[data-roaming="true"] .chat-drawer-launch,
 #chat-question::placeholder { color: #adbbad; }
 #chat-send { background: var(--lime); color: #152923; border-color: var(--lime); padding-inline: .85rem; }
 #chat-send:hover { background: #fff4c5; border-color: #fff4c5; }
+
+/* Physical terminal: reuse the same form, privacy notice, and answers inline. */
+.chat-marker { --terminal-ink: #ded3ff; color: var(--terminal-ink); }
+.chat-marker i, .chat-map-dot { background: #cbb9ff; fill: #cbb9ff; }
+.chat-map-dot { stroke: #37254f; stroke-width: .25; }
+body[data-station="chat"] .chat-drawer-launch { display: none; }
+#chat-station-mount {
+  overflow: hidden;
+  border: 1px solid #9a8db9;
+  border-radius: .45rem;
+  background: #16282a;
+}
+#chat-station-mount .chat-body { max-block-size: clamp(10rem, 44dvh, 24rem); }
+#chat-station-mount .chat-memory { margin-block: .3rem 0; }
+#chat-station-mount:empty { display: none; }

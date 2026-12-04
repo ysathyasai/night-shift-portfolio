@@ -306,4 +306,118 @@
 #projects .wb-proof:empty { display:none; }
 #projects .wb-proof { margin-block-end:.85rem; }
 #projects .wb-proof .build-decisions { font-size:.87rem; }
-#projects .wb-proof .studyhub-gallery { margin-block-start:.75rem; }
+
+/* StudyHub: lead with the role, then evidence, then the optional walkthrough. */
+#projects #project-studyhub { scroll-margin-block-start: 0; }
+#projects .studyhub-role {
+  margin: .8rem 0 1rem;
+  padding: .8rem .9rem;
+  border: 1px solid #617751;
+  border-inline-start: 3px solid #c9e99d;
+  border-radius: .35rem;
+  background: #23362c;
+}
+#projects .studyhub-role p { margin: 0; color: #edf0dc; font-size: .93rem; line-height: 1.5; }
+#projects .studyhub-role .studyhub-role-label,
+#projects .studyhub-gallery .studyhub-gallery-label {
+  margin: 0;
+  color: #cfe6ab;
+  font: 700 .68rem/1.4 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+#projects .studyhub-role .studyhub-role-title {
+  margin: .15rem 0 .35rem;
+  color: #f2f4dd;
+  font-size: 1.07rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+#projects .studyhub-contributions { margin-block: .95rem .8rem; }
+#projects .studyhub-contributions h4 { margin: 0 0 .45rem; font-size: 1rem; line-height: 1.25; }
+#projects .studyhub-contributions ul {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: .48rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#projects .studyhub-contributions li {
+  padding: .65rem .72rem;
+  border: 1px solid #52675a;
+  border-radius: .32rem;
+  color: #d3dec9;
+  font-size: .88rem;
+  line-height: 1.48;
+}
+#projects .studyhub-contributions strong { color: #f1f1d8; }
+#projects .studyhub-proof-links { gap: .4rem; margin-block: .1rem .9rem; }
+#projects .studyhub-proof-links a {
+  display: inline-flex;
+  min-height: 44px;
+  justify-content: space-between;
+  align-items: center;
+  gap: .3rem;
+  padding: .42rem .65rem;
+  border: 1px solid #657b65;
+  border-radius: .34rem;
+  background: #203229;
+  color: #ecf3cc;
+  font-size: .82rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+#projects .studyhub-proof-links a:first-child { border-color: #b9ce8b; color: #e4f4b7; }
+#projects .studyhub-arrow {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 .36rem;
+  height: .36rem;
+  margin: 0 .06rem .04rem .04rem;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+}
+#projects .studyhub-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 0 .01rem auto auto;
+  width: 1px;
+  height: .48rem;
+  background: currentColor;
+  transform: rotate(45deg);
+  transform-origin: top center;
+}
+#projects :is(.studyhub-proof-links a, .studyhub-gallery a):hover { border-color: #cce59d; text-decoration: underline; }
+#projects .studyhub-gallery { margin-block: .86rem 1rem; gap: .65rem; }
+#projects .studyhub-gallery a {
+  overflow: hidden;
+  border: 1px solid #657b65;
+  background: #14261e;
+  color: #dce9c4;
+  text-decoration: none;
+}
+#projects .studyhub-gallery img { border: 0; border-radius: 0; }
+#projects .studyhub-gallery figcaption { font-size: .8rem; }
+#projects .studyhub-expand {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: end;
+  gap: .3rem;
+  padding: .14rem .5rem;
+  font: 650 .69rem/1.3 var(--mono);
+}
+@container (min-width: 490px) {
+  #projects .wb-proof :is(.studyhub-contributions ul, .studyhub-gallery) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  #projects .studyhub-gallery .studyhub-gallery-label { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  #projects .wb-casefile#project-studyhub .wb-command { display: none; }
+  #projects .wb-casefile#project-studyhub .wb-casehead { margin-block-start: .1rem; }
+}
+@container (max-width: 350px) {
+  #projects .studyhub-proof-links a { flex: 1 1 8.5rem; }
+}
