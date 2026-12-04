@@ -12,8 +12,8 @@ const go=(start,...points)=>{
   }
 };
 
-test("all eleven stations and both ends of the original skyway remain driveable",()=>{
-  assert.deepEqual(STATIONS.map(s=>s.id).sort(),["about","chess","contact","field","garage","links","lookout","pocket","projects","radio","writing"]);
+test("all twelve stations and both ends of the original skyway remain driveable",()=>{
+  assert.deepEqual(STATIONS.map(s=>s.id).sort(),["about","chat","chess","contact","field","garage","links","lookout","pocket","projects","radio","writing"]);
   assert.ok(canDrive(START.x,START.z));
   go(START,[0,4.45],[0,13.45],[.4,13.45]);
   go(START,[6.9,4.45],[6.9,2.6],[11.85,2.6],[11.85,1.64],[13.85,1.64],[13.85,-10.15],[15.2,-10.15]);
@@ -23,6 +23,14 @@ test("all eleven stations and both ends of the original skyway remain driveable"
     assert.ok(canDrive(s.x,s.z),s.id);
     assert.equal(nearestStation(s,.1)?.id,s.id);
   }
+});
+
+test("AI Terminal is reachable from spawn without triggering wide-city loading",()=>{
+  const stop=STATIONS.find(s=>s.id==="chat");
+  assert.ok(Math.hypot(stop.x-START.x,stop.z-START.z)<5.5);
+  go(START,[stop.x,stop.z]);
+  assert.ok(!canDrive(-5.72,5.49),"The cabinet blocks the cart");
+  go(stop,[-6.93,4.44],[-7.45,4.44],[-7.45,2.8],[-11.10,2.8]);
 });
 
 test("Field Lab and Signal Run connect the Observatory to Garage and close the Outer Loop",()=>{
