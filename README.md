@@ -22,6 +22,17 @@ Open **Map**, select one of the eleven stops, and choose **Set route**. Gold arr
 
 Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the return span back toward the radio. Both are available from the district map. Pocket Lab is a four-step replay of Sai's Android TinyLlama experiment, not live inference. Chess Arcade hosts a full, same-device two-player game with see-and-tap moves, typed notation, local resume and PGN download. The documented finish of his Python terminal chess game is still available as a separate puzzle. The browser loads the BSD-licensed chess.js 1.4.0 rules engine only at Chess Arcade. Each exhibit links back to the original write-up through its field note.
 
+## Portfolio chat (optional)
+
+The **Ask the portfolio** button opens a public, single-question guide. On Netlify, it can answer with Google Gemini using only the facts in `dist/portfolio-guide.mjs`. The browser links only to the portfolio pages listed there. If the function or Gemini is unavailable, the guide shows curated portfolio excerpts labeled **Portfolio guide · not AI**. The site does not save chats or send previous turns to Gemini, but Google processes the current question on enabled deployments. Don’t use the chat for private information or for contacting Sathya. See [Google's Gemini API terms](https://ai.google.dev/gemini-api/terms) for provider data use.
+
+To enable Gemini on the Git-connected Netlify project:
+
+1. In Netlify project configuration, add `GEMINI_API_KEY` (from Google AI Studio) as a secret for **Functions** only. Set it for the intended deploy context, typically Production only. Don’t put it in GitHub, `netlify.toml`, the publish folder, or a browser variable. Netlify environment changes require a new deploy.
+2. The default is [Gemini 3.5 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite). An optional `GEMINI_MODEL` in the same scope can select another compatible text model that supports GenerateContent and structured JSON output. The checked-in function deploys from Netlify’s default `netlify/functions/` directory; a static-only upload cannot enable Gemini.
+3. Use a dedicated Google project and review its [Gemini quotas](https://ai.google.dev/gemini-api/docs/rate-limits) and spending controls before opening public access. The [Netlify rate rule](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/) allows six requests per minute per IP, per domain. This is not an account-wide spending cap; a shared domain quota requires Netlify Enterprise with High-Performance Edge.
+4. On the Netlify deploy, open **Ask the portfolio** and choose **StudyHub**. Confirm the reply is labeled **Gemini · AI** and that the source opens the case study. In the deploy's post-processing logs, confirm Netlify installed the rate rule. A static local run can test the fallback, and `node --test scripts/portfolio-chat.test.mjs` tests the function with a mocked provider and no credentials.
+
 ## Contact form (optional)
 
 Create a form in Formspree, verify the recipient inbox, and copy its public URL in the form `https://formspree.io/f/<form-id>`. A browser form only needs this **public endpoint**, not an API key or any other secret. To prepare a separate deployable folder, run with Node.js 22 or newer:
@@ -56,4 +67,5 @@ Creative reference: [Bruno Simon’s portfolio](https://bruno-simon.com/) and it
 - `dist/radio.mjs` and `dist/station-audio.mjs`: procedural radio, cues and UI.
 - `dist/workbench.mjs` and `dist/workbench.css`: featured case studies, reconstructed walkthroughs, and live GitHub archive controls. StudyHub screenshot crops come from the capstone report linked in the public StudyHub README.
 - `dist/index.html`, `style.css`, and `app.js`: portfolio content, layout, contact form, and public GitHub repository feed.
+- `dist/portfolio-chat.mjs`, `dist/portfolio-guide.mjs`, and `netlify/functions/portfolio-chat.mjs`: chat UI, public sources and static fallback, and the server-side Gemini endpoint.
 - `scripts/prepare-site.mjs`: optional self-host output and Formspree configuration. Run all checks with `node --test scripts/*.test.mjs`.
