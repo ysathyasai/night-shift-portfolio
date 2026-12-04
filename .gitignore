@@ -1,0 +1,9 @@
+# Local environment files (the template isn't a secret).
+.env
+.env.*
+!.env.example
+
+# Generated deployment output.
+site-output/
+.site-output-*
+.DS_Store
