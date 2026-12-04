@@ -37,6 +37,8 @@ When the host sets the environment variable for you, run `node scripts/prepare-s
 
 ## Deploy
 
+For the existing Netlify production project, link this repository’s `main` branch and use the checked-in `netlify.toml`. Keep `FORMSPREE_ENDPOINT` and the portrait settings in Netlify build environment variables. An uploaded WebP portrait can be Base64-encoded in five build-only chunks, `PORTFOLIO_PORTRAIT_1` through `PORTFOLIO_PORTRAIT_5` (up to 3,000 characters each), with its SHA-256 in `PORTFOLIO_PORTRAIT_SHA256`. The production build stops rather than replacing the live site without contact or portrait settings.
+
 - **Any static host:** publish `dist/` as-is to leave contact disabled, or publish the generated `site-output/` if you configured Formspree. The site's entry point is `index.html`. Assets use relative paths, so the site can also live at a subpath.
 - **GitHub Pages:** if you choose to enable Pages, run the prepare script and publish `site-output/` as the Pages artifact from your own workflow. Alternatively, copy only the **contents** of `site-output/` (including `.nojekyll`) to a publication branch and select that branch's root in **Settings → Pages**. Keep the source on your normal branch; don't commit `site-output/` there. Creating the source repository does not publish the site.
 
