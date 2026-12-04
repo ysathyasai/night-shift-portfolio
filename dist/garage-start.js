@@ -3,17 +3,44 @@
   const state = document.body;
   const indicator = document.getElementById("garage-load-status");
   const welcomeStatus = document.getElementById("garage-welcome-status");
+  const film = document.getElementById("arrival-film");
+  const skipReveal = document.getElementById("arrival-skip");
+  const signal = document.getElementById("garage-signal-text");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const mobileTour = document.getElementById("tour-mobile");
   const mobileControls = matchMedia("(max-width: 760px), (pointer: coarse)");
   const raceLoad = document.getElementById("race-load");
   const wanted = () => state.dataset.station === "home" && state.dataset.homeView === "garage";
   const ready = () => state.classList.contains("world-ready");
-  let world, pending = 0, dead = false;
+  let world, pending = 0, dead = false, revealDone = false, revealTimer;
+
+  function hideReveal() {
+    clearTimeout(revealTimer);
+    const restore = document.activeElement === skipReveal;
+    film.hidden = true;
+    delete film.dataset.phase;
+    delete state.dataset.garageReveal;
+    if (restore) document.getElementById("content").focus({preventScroll:true});
+  }
+  function showReveal(phase) {
+    film.dataset.phase = phase;
+    state.dataset.garageReveal = phase;
+    signal.textContent = phase === "loading" ? "Starting engine" : "Garage open";
+    film.hidden = false;
+  }
+  skipReveal.addEventListener("click", () => {
+    revealDone = true;
+    hideReveal();
+  });
+  reducedMotion.addEventListener?.("change", () => {
+    if (reducedMotion.matches) hideReveal();
+  });
 
   function mark(name) { globalThis.performance?.mark?.(name); }
   function unavailable() {
     if (dead) return;
     dead = true;
+    hideReveal();
     state.dataset.engineUnavailable = "true";
     state.classList.remove("world-ready");
     state.dataset.roaming = "false";
@@ -47,7 +74,7 @@
       }
       wait.observe(state, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:renderer-failed", failed, {once:true});
-      import("./world.mjs?v=camera3").catch(failed);
+      import("./world.mjs?v=terminal1").catch(failed);
     });
   }
   window.addEventListener("nightshift:renderer-failed", unavailable);
@@ -62,10 +89,11 @@
   async function syncView() {
     const request = ++pending;
     welcomeStatus.hidden = true;
-    if (!wanted() || dead) return;
+    if (!wanted() || dead) { hideReveal(); return; }
     if (!ready()) {
       welcomeStatus.textContent = "Opening the 3D garage…";
       welcomeStatus.hidden = false;
+      if (!revealDone && !reducedMotion.matches && film.hidden) showReveal("loading");
     }
     try {
       // Allow the static controls and art to paint before initializing Three.js.
@@ -77,6 +105,13 @@
       welcomeStatus.hidden = true;
       if (state.dataset.roaming !== "true") window.dispatchEvent(new Event("nightshift:start-drive"));
       mark("nightshift:drive-usable");
+      if (!film.hidden && film.dataset.phase === "loading") {
+        if (!reducedMotion.matches) {
+          revealDone = true;
+          showReveal("ready");
+          revealTimer = setTimeout(hideReveal, 900);
+        } else hideReveal();
+      }
     } catch {}
   }
   window.addEventListener("nightshift:viewchange", syncView);

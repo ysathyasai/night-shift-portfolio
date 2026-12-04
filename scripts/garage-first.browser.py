@@ -18,6 +18,7 @@ with sync_playwright() as p:
 
     def ready(page):
         page.locator('body[data-roaming="true"]').wait_for(state="attached", timeout=20000)
+        expect(page.locator('#arrival-film')).to_be_hidden(timeout=5000)
 
     for width, height, touch in [(1280, 800, False), (390, 844, True), (320, 640, True), (740, 390, True)]:
         page = browser.new_page(viewport={"width": width, "height": height}, has_touch=touch, is_mobile=touch)
@@ -37,6 +38,10 @@ with sync_playwright() as p:
         expect(dock).to_have_attribute("aria-expanded", "false")
         expect(nav).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        mast = page.locator(".mast").bounding_box()
+        menu_button = dock.bounding_box()
+        assert menu_button["y"] >= mast["y"] and menu_button["y"] + menu_button["height"] <= mast["y"] + mast["height"]
+
         if args.screenshots:
             args.screenshots.mkdir(exist_ok=True, parents=True)
             page.screenshot(path=str(args.screenshots / f"garage-{width}.png"), timeout=15000)
@@ -100,15 +105,13 @@ with sync_playwright() as p:
                 expect(picker).to_be_hidden()
 
         open_menu()
-        launch = nav.get_by_role("button", name="Ask the portfolio")
-        launch.click()
-        dialog = page.get_by_role("dialog", name="Ask the portfolio")
-        assert dialog.is_visible() and page.evaluate("document.activeElement.id") == "chat-close"
-        box = dialog.bounding_box()
-        assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height
-        dialog.get_by_role("button", name="Close", exact=True).click()
-        assert not dialog.is_visible()
-        assert page.evaluate("document.activeElement.matches('.retro-menu')")
+        nav.get_by_role("link", name="AI Terminal").click()
+        terminal = page.locator("#chat")
+        expect(terminal.get_by_role("heading", name="AI Terminal")).to_be_visible()
+        expect(terminal.get_by_role("textbox", name="Your question")).to_be_visible()
+        assert not page.locator("#portfolio-chat").is_visible()
+        page.get_by_role("link", name="Close station").click()
+        ready(page)
 
         open_menu()
         nav.get_by_role("link", name="StudyHub", exact=True).click()
@@ -134,7 +137,7 @@ with sync_playwright() as p:
         page.go_back(wait_until="domcontentloaded")
         ready(page)
         assert not errors, errors
-        print(f"{width}×{height}: auto garage, input, three cameras, single menu, case study, modal and history passed", flush=True)
+        print(f"{width}×{height}: auto garage, input, three cameras, single menu, case study, AI Terminal and history passed", flush=True)
         page.close()
 
     page = browser.new_page(viewport={"width":390,"height":780})
@@ -154,7 +157,7 @@ with sync_playwright() as p:
     page.close()
     print("Keyboard menu focus, Tab navigation, and Escape return passed",flush=True)
 
-    for suffix in ["#projects/studyhub", "#about", "#contact", "#lookout", "#portfolio"]:
+    for suffix in ["#projects/studyhub", "#about", "#contact", "#chat", "#lookout", "#portfolio"]:
         page = browser.new_page()
         sent = []
         page.on("request", lambda r: sent.append(r.url))

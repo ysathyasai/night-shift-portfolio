@@ -24,20 +24,20 @@
 <title>Sathya Sai · Developer Portfolio</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
 <link rel="stylesheet" href="style.css?v=camera3">
-<link rel="stylesheet" href="workbench.css?v=work3">
+<link rel="stylesheet" href="workbench.css?v=studyhub-role1">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="chess-play.css">
 <link rel="stylesheet" href="race.css">
-<link rel="stylesheet" href="retro-nav.css?v=unified1">
+<link rel="stylesheet" href="retro-nav.css?v=arrival4">
 <link rel="stylesheet" href="mobile.css?v=focus1">
 <link rel="stylesheet" href="route.css">
 <link rel="stylesheet" href="portfolio.css?v=unified1">
-<link rel="stylesheet" href="portfolio-chat.css">
-<link rel="stylesheet" href="garage-first.css?v=unified1">
-<script type="module" src="portfolio-chat.mjs?v=camera3"></script>
-<script src="config.js" defer></script><script src="app.js?v=unified1" defer></script>
-<script src="garage-start.js?v=camera3" defer></script>
+<link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
+<link rel="stylesheet" href="garage-first.css?v=arrival4">
+<script type="module" src="portfolio-chat.mjs?v=launch9"></script>
+<script src="config.js" defer></script><script src="app.js?v=launch9" defer></script>
+<script src="garage-start.js?v=arrival4" defer></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
@@ -57,12 +57,14 @@
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Portfolio home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>SATHYA SAI</span></a>
 <nav class="site-menu-links" aria-label="Portfolio navigation">
+<span class="menu-label" aria-hidden="true">VIEW MODE</span>
 <a id="garage-view-link" href="#play" class="menu-view">3D garage</a><a id="portfolio-view-link" href="#portfolio" class="menu-view">Static portfolio</a>
+<span class="menu-label" aria-hidden="true">EXPLORE</span>
 <a href="#projects" data-nav="projects">Projects</a><a href="#projects/studyhub">StudyHub</a>
 <a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
 <a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a>
 <a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a>
-<a href="#links" data-nav="links">Profiles</a><button data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button>
+<a href="#links" data-nav="links">Profiles</a><a href="#chat" data-nav="chat">AI Terminal</a>
 </nav>
 </header>
 <main id="content" tabindex="-1">
@@ -79,14 +81,23 @@
 <a class="marker field-marker" href="#field" data-marker="field"><i></i><span>08&nbsp; Field lab</span></a>
 <a class="marker pocket-marker" href="#pocket" data-marker="pocket"><i></i><span>10&nbsp; Pocket Lab</span></a>
 <a class="marker chess-marker" href="#chess" data-marker="chess"><i></i><span>11&nbsp; Chess Arcade</span></a>
+<a class="marker chat-marker" href="#chat" data-marker="chat"><i></i><span>12&nbsp; AI Terminal</span></a>
 <a class="marker lookout-marker" href="#lookout" data-marker="lookout"><i></i><span>09&nbsp; Signal Run</span></a>
 </div>
 </section>
+<div class="arrival-film" id="arrival-film" hidden aria-label="Night Shift garage reveal">
+  <div class="garage-reveal-art" aria-hidden="true"></div>
+  <div class="garage-headlight-flare" aria-hidden="true"></div>
+  <div class="garage-shutter garage-shutter-top" aria-hidden="true"></div>
+  <div class="garage-shutter garage-shutter-bottom" aria-hidden="true"></div>
+  <span class="garage-signal" aria-hidden="true"><i></i> <span id="garage-signal-text">Starting engine</span></span>
+  <button id="arrival-skip" class="utility" type="button">Skip reveal</button>
+</div>
+<p class="visually-hidden" id="garage-welcome-status" role="status" hidden></p>
 <section class="garage-welcome" aria-labelledby="garage-welcome-title" tabindex="-1">
   <p class="label">Night Shift / Developer portfolio</p>
   <h1 id="garage-welcome-title">Sathya <em>Sai</em></h1>
   <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
-  <p class="garage-welcome-status" id="garage-welcome-status" role="status" hidden></p>
 </section>
 <div class="folio" id="home" data-page="home">
 <div class="folio-wrap">
@@ -104,7 +115,7 @@
 <figure class="folio-screen"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard, showing notes, tasks and timetable shortcuts" loading="lazy" decoding="async"></figure>
 <div class="folio-feature-copy">
 <div><p class="label">Team capstone · Flutter &amp; Firebase</p><h2>StudyHub</h2></div>
-<p>A college workspace for notes, deadlines, and class schedules.</p>
+<p>I played a major role building this student workspace with my capstone team.</p>
 <a href="#projects/studyhub" class="folio-link">Read the StudyHub case study <span class="folio-arrow" aria-hidden="true"></span></a>
 </div>
 </article>
@@ -146,13 +157,14 @@
 </div>
 <section id="district-map" aria-label="District map" hidden>
 <div><p class="label">Night Shift / District map</p><button type="button" aria-label="Close map">×</button></div>
-<svg viewBox="-43 -48 87 79" role="img" aria-label="District map with eleven stations and a moving cart marker">
+<svg viewBox="-43 -48 87 79" role="img" aria-label="District map with twelve stations and a moving cart marker">
 <g class="schematic-road"><path d="M-31 2H29M0 4v10m15-12v-14M-30 2v-29m1 0h40q1 0 1 1v13m5 2h12v13"/></g>
 <g class="schematic-road"><path d="M29.7 4.5v11.5q0 3 2.5 3h1.4"/></g>
 <g class="schematic-road maker-roads"><path d="M3 -22v-14h25.7v24"/></g>
 <g class="schematic-roofs"><rect x="23" y="13.95" width="12.8" height="13.25" rx=".8"/><rect x="-4" y="-45" width="14" height="17" rx=".8"/><rect x="20" y="-45" width="15" height="17" rx=".8"/><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
 <g class="schematic-labels"><text x="-31" y="-3">FIELD LAB</text><text x="-24" y="-31">RACE</text><text x="-15" y="-1">ABOUT</text><text x="0" y="-1">WORKSHOP</text><text x="0" y="16">LINK YARD</text><text x="16" y="-1">CONTACT</text><text x="17" y="-14">GARAGE</text><text x="29" y="-1">RADIO</text></g>
 <g class="schematic-labels maker-labels"><text x="29.4" y="24">LAKESIDE</text><text x="3" y="-41">POCKET LAB</text><text x="27.5" y="-41">CHESS</text></g>
+<circle class="chat-map-dot" cx="-4.55" cy="4.1" r=".8"><title>AI Terminal</title></circle>
 <polyline id="guide-map-route" points="" hidden/><polyline id="race-map-route" points="" hidden/><circle id="race-map-target" cx="0" cy="0" r="1.8" hidden/><circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
 </svg>
 <form id="route-picker" aria-label="Set a driving route">
@@ -161,7 +173,7 @@
 <p id="route-stop-context">Follow gold arrows through the rooftops.</p>
 <p id="route-error" role="status" hidden></p>
 </form>
-<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Signal Run</a><a href="#pocket">Pocket Lab</a><a href="#chess">Chess Arcade</a></nav>
+<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Signal Run</a><a href="#pocket">Pocket Lab</a><a href="#chess">Chess Arcade</a><a href="#chat">AI Terminal</a></nav>
 <button class="utility" id="overview-action" type="button">Back to the starting point</button>
 </section>
 <p class="world-hint"><span class="hint-desktop">WASD or arrows · Drag to look · C changes view · E enters · R resets</span><span class="hint-mobile">Hold arrows to move · Drag to look</span></p>
@@ -188,24 +200,33 @@
 <div class="heading"><div><p class="label">Portfolio</p><h2 id="work-title">Selected work</h2></div><p>Featured builds and a separate, always-current GitHub archive.</p></div>
 <article class="feature studyhub-case" id="project-studyhub" aria-labelledby="studyhub-case-title">
 <div class="feature-copy">
-<p class="label">Academic capstone</p><h3 id="studyhub-case-title">StudyHub</h3>
-<p class="subtitle">A single workspace for student life.</p>
-<p>Notes, assignments, class schedules, and syllabus progress can be hard to track across separate apps. StudyHub brings them together in one Flutter app.</p>
-<dl><div><dt>My role</dt><dd>Development and documentation</dd></div><div><dt>Stack</dt><dd>Flutter, Dart, Firebase</dd></div></dl>
-<ul class="build-decisions">
-<li><strong>Development:</strong> I contributed to the Flutter app as a capstone team developer and <a class="project-link" href="https://github.com/adithyasrivatsa/StudyHub/commit/5f86d951a3ccb1edcddfbf98fe83d6ad8893f982">wrote the Flutter/Firebase setup and Android build instructions</a>.</li>
-<li><strong>Documentation:</strong> I documented how to use notes, tasks, and the timetable. The screenshots are app output from my individual capstone report.</li>
+<p class="label">Team capstone</p><h3 id="studyhub-case-title">StudyHub</h3>
+<div class="studyhub-role">
+<p class="studyhub-role-label">My role</p>
+<p class="studyhub-role-title">Key development contributor</p>
+<p>I played a major part in building the Flutter app with my capstone team. I also wrote the setup and usage guides.</p>
+</div>
+<p class="subtitle">One place to plan a week of college.</p>
+<p>StudyHub brings notes, deadlines, and class schedules together instead of keeping them in separate apps.</p>
+<dl><div><dt>Stack</dt><dd>Flutter, Dart, Firebase</dd></div></dl>
+<section class="studyhub-contributions" aria-label="My StudyHub contributions">
+<h4>What I documented</h4>
+<ul>
+<li><strong>Set up and build.</strong> I wrote the Flutter and Firebase setup steps and the instructions for building the Android app.</li>
+<li><strong>Use the app.</strong> I documented how to sign in, create notes, manage tasks, and use the timetable.</li>
 </ul>
-<div class="project-proof-links"><a class="project-link" href="https://github.com/ysathyasai/StudyHub">Source on GitHub</a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub">Android release</a></div>
+</section>
+<div class="project-proof-links studyhub-proof-links"><a class="project-link" href="https://github.com/adithyasrivatsa/StudyHub/commit/5f86d951a3ccb1edcddfbf98fe83d6ad8893f982#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5">My README changes <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub">Android release <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub">Team source <span class="studyhub-arrow" aria-hidden="true"></span></a></div>
 </div>
 <div class="studyhub-gallery" aria-label="StudyHub app screenshots">
+<p class="studyhub-gallery-label">App screenshots · Desktop capstone build</p>
 <figure class="project-evidence">
-<a href="assets/studyhub-dashboard.webp" aria-label="Open full StudyHub dashboard screenshot"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard showing academic counts and shortcuts for notes, tasks, timetable, and flashcards" loading="lazy" decoding="async"></a>
-<figcaption>Actual StudyHub dashboard with empty sample data.</figcaption>
+<a href="assets/studyhub-dashboard.webp" aria-label="View full StudyHub dashboard screenshot"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard showing academic counts and shortcuts for notes, tasks, timetable, and flashcards" loading="lazy" decoding="async"><span class="studyhub-expand" aria-hidden="true">View full image <span class="studyhub-arrow"></span></span></a>
+<figcaption>Dashboard with empty sample data.</figcaption>
 </figure>
 <figure class="project-evidence">
-<a href="assets/studyhub-tools.webp" aria-label="Open full StudyHub study tools screenshot"><img src="assets/studyhub-tools.webp" width="960" height="510" alt="Study Tools screen showing notes, flashcards, timer, focus mode, dictionary, and formula library" loading="lazy" decoding="async"></a>
-<figcaption>Study Tools, captured in the capstone build.</figcaption>
+<a href="assets/studyhub-tools.webp" aria-label="View full StudyHub Study Tools screenshot"><img src="assets/studyhub-tools.webp" width="960" height="510" alt="Study Tools screen showing notes, flashcards, timer, focus mode, dictionary, and formula library" loading="lazy" decoding="async"><span class="studyhub-expand" aria-hidden="true">View full image <span class="studyhub-arrow"></span></span></a>
+<figcaption>Study Tools with notes, flashcards, and focus controls.</figcaption>
 </figure>
 </div>
 </article>
@@ -214,7 +235,7 @@
 <p class="label">Interactive web portfolio</p><h3 id="night-shift-case-title">Night Shift</h3>
 <p class="subtitle">A portfolio you can drive through, with a fast way straight to the work.</p>
 <p>I wanted people to explore a small night city, without making anyone play a game to read my projects. The same work is available from the station menu and the 3D-free Projects view.</p>
-<dl><div><dt>Stack</dt><dd>JavaScript, Three.js, WebGL</dd></div><div><dt>Scope</dt><dd>11 stations, keyboard and touch</dd></div></dl>
+<dl><div><dt>Stack</dt><dd>JavaScript, Three.js, WebGL</dd></div><div><dt>Scope</dt><dd>12 stations, keyboard and touch</dd></div></dl>
 <ul class="build-decisions">
 <li><strong>Use the actual roads.</strong> The tour plans routes against the same collision map the truck uses. Make a wrong turn and it can recalculate.</li>
 <li><strong>Open in the garage without blocking the work.</strong> The garage starts with lightweight artwork while the renderer loads. Direct station links and the static portfolio don’t need it.</li>
@@ -376,6 +397,13 @@
 </details>
 <button class="utility station-jump" type="button" data-drive-start="chess">Drive from Chess Arcade</button>
 <nav class="maker-crosslinks" aria-label="Continue from Chess Arcade"><a class="project-link" href="#writing/chess">Read the field note and original source</a><a class="project-link" href="#garage">Next: Build Garage</a></nav>
+</section>
+<section class="page destination-page chat-station" id="chat" data-page="chat" aria-labelledby="chat-station-title">
+<p class="label">Workshop / Public portfolio guide</p>
+<h2 id="chat-station-title">AI Terminal</h2>
+<p>Ask about Sathya Sai’s projects, writing, or how to reach him.</p>
+<div id="chat-station-mount"></div>
+<noscript><p>Ask the portfolio requires JavaScript. <a href="#projects">Browse projects instead.</a></p></noscript>
 </section>
 <section class="page destination-page journey-page" id="journey" data-page="journey" aria-labelledby="journey-heading">
  <p class="label">Personal log / Verified milestones</p><h2 id="journey-heading">My Journey.</h2>

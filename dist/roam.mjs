@@ -10,7 +10,8 @@ export const STATIONS=[
  {id:"field",name:"Field Lab",x:-30.2,z:2.65},
  {id:"lookout",name:"Signal Run",x:-24.7,z:-27},
  {id:"pocket",name:"Pocket Lab",x:3,z:-34.3},
- {id:"chess",name:"Chess Arcade",x:27.5,z:-34.3}
+ {id:"chess",name:"Chess Arcade",x:27.5,z:-34.3},
+ {id:"chat",name:"AI Terminal",x:-4.55,z:4.1}
 ];
 export const SHORE_CONNECTOR=[27.50,31.90,6.46,14.10];
 export const SHORE_GROUND=[23.00,35.80,13.95,27.20];
@@ -43,6 +44,8 @@ export const DRIVE_OBSTACLES=[
  [3.48,6.05,1.21,2.95],[4.40,6.1,-4.12,-2.96],[-7.22,-6.39,1.01,1.87],
  [12.35,14.75,2.14,2.98],[-18.69,-16.11,1.44,2.94],[-17.1,-14.3,-2.4,.65],
  [14.5,17.65,-1.9,.24],[16.76,18.88,2.75,3.74],[16.65,19.10,4,4.9],
+ // The AI kiosk stands behind its arrival point; the cross-workshop lane stays open.
+ [-6.39,-5.03,4.73,6.24],
  // The Links Yard sculpture, sign plinths and lamps.
  [-1.87,1.87,15.36,19.07],[-5.68,-3.40,14.66,15.91],[3.40,5.68,14.66,15.91],
  [-5.78,-3.45,17.33,18.82],[3.45,5.78,17.33,18.82],

@@ -1,9 +1,11 @@
-import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs?v=camera3";
+import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs?v=launch9";
 
 const dialog = document.querySelector("#portfolio-chat");
 const launchers = [...document.querySelectorAll("[data-chat-launch]")];
 const close = dialog.querySelector("#chat-close");
 const body = dialog.querySelector("#chat-body");
+const shell = dialog.querySelector(".chat-shell");
+const stationMount = document.querySelector("#chat-station-mount");
 const log = dialog.querySelector("#chat-log");
 const status = dialog.querySelector("#chat-status");
 const form = dialog.querySelector("#chat-form");
@@ -14,6 +16,8 @@ const suggestions = [...dialog.querySelectorAll("[data-question]")];
 let openedBy;
 let pending;
 let staticOnly = false;
+let atStation = false;
+const isOpen = () => dialog.open || atStation;
 
 function updateBusy(value) {
   // aria-disabled keeps the currently focused button reachable.
@@ -101,17 +105,21 @@ async function ask(raw) {
       updateBusy(false);
     }
   }
-  if (!request.signal.aborted && dialog.open) addMessage(label, reply.answer, reply.sourceIds);
+  if (!request.signal.aborted && isOpen()) addMessage(label, reply.answer, reply.sourceIds);
 }
 
-function closeChat(restoreFocus = true) {
-  if (!dialog.open) return;
+function clearChat() {
   pending?.abort();
   pending = undefined;
   updateBusy(false);
   form.reset();
   log.replaceChildren();
   body.scrollTop = 0;
+}
+
+function closeChat(restoreFocus = true) {
+  if (!dialog.open) return;
+  clearChat();
   dialog.close();
   if (restoreFocus) {
     const origin = openedBy?.closest("[inert]") ? document.querySelector(".retro-menu") : openedBy;
@@ -119,10 +127,39 @@ function closeChat(restoreFocus = true) {
   }
 }
 
+function setStation(active) {
+  if (atStation === active) return;
+  if (dialog.open) closeChat(false);
+  clearChat();
+  atStation = active;
+  const mount = active ? stationMount : shell;
+  mount.append(body, form);
+}
+window.addEventListener("stationchange", (event) => {
+  if (dialog.open) closeChat(false);
+  setStation(event.detail === "chat");
+});
+setStation(document.body.dataset.station === "chat");
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  void ask(input.value);
+});
+for (const button of suggestions) button.addEventListener("click", () => void ask(button.dataset.question));
+log.addEventListener("click", (event) => {
+  const link = event.target.closest("a");
+  if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (atStation) return; // Normal station navigation, not a modal dismissal.
+  event.preventDefault();
+  const hash = link.hash;
+  closeChat();
+  location.hash = hash;
+});
+
 if (typeof dialog.showModal === "function") {
   for (const launcher of launchers) {
     launcher.hidden = false;
     launcher.addEventListener("click", () => {
+      if (atStation) return;
       openedBy = launcher;
       dialog.showModal();
       // Don't summon the on-screen keyboard until visitors choose to type.
@@ -139,18 +176,4 @@ if (typeof dialog.showModal === "function") {
     if (event.key === "Tab") document.body.classList.add("keyboard");
     event.stopPropagation();
   });
-  window.addEventListener("stationchange", () => closeChat(false));
-  log.addEventListener("click", (event) => {
-    const link = event.target.closest("a");
-    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const hash = link.hash;
-    closeChat();
-    location.hash = hash;
-  });
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    void ask(input.value);
-  });
-  for (const button of suggestions) button.addEventListener("click", () => void ask(button.dataset.question));
 }

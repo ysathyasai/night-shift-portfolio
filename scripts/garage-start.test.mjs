@@ -7,7 +7,7 @@ const source = readFileSync(new URL("../dist/garage-start.js", import.meta.url),
 const harnessSource = source.replace(/import\("\.\/world\.mjs[^"]*"\)/, "loadWorld()");
 assert.notEqual(harnessSource, source, "capture the real dynamic import boundary");
 
-function fixture({station = "home", homeView = "garage"} = {}) {
+function fixture({station = "home", homeView = "garage", reduced = false} = {}) {
   const window = new EventTarget();
   const elements = new Map(), marks = [];
   const timers = new Map();
@@ -18,16 +18,18 @@ function fixture({station = "home", homeView = "garage"} = {}) {
   body.classList.remove = body.classList.delete;
   class Element extends EventTarget {
     attributes = new Map();
+    dataset = {};
     hidden = false;
     setAttribute(name, value) { this.attributes.set(name, value); }
     getAttribute(name) { return this.attributes.get(name); }
     click() { this.dispatchEvent(new Event("click", {cancelable:true})); }
   }
-  for (const id of ["garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status"])
+  for (const id of ["arrival-film","arrival-skip","garage-signal-text","garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status"])
     elements.set(id,new Element());
+  elements.get("arrival-film").hidden=true;
   window.addEventListener("nightshift:start-drive",()=>{starts++;body.dataset.roaming="true";});
   runInNewContext(harnessSource, {
-    document,window,Event,matchMedia:()=>Object.assign(new EventTarget(), {matches:false}),
+    document,window,Event,matchMedia:query=>Object.assign(new EventTarget(), {matches:reduced&&query.includes("prefers-reduced-motion")}),
     performance:{mark:name=>marks.push(name)},
     setTimeout:(callback,delay)=>{timers.set(++timer,{callback,delay});return timer;},
     clearTimeout:id=>timers.delete(id),
@@ -45,6 +47,10 @@ function fixture({station = "home", homeView = "garage"} = {}) {
     },
     async paint(){
       for(const [id,entry] of timers)if(entry.delay===0){timers.delete(id);entry.callback();}
+      await flush();
+    },
+    async finishReveal(){
+      for(const [id,entry] of timers)if(entry.delay===900){timers.delete(id);entry.callback();}
       await flush();
     },
     async ready(){
@@ -118,4 +124,34 @@ test("direct race link loads the engine and its optional course module only on r
   assert.equal(f.raceLoads(),1);
   assert.equal(f.element("race-load").hidden,true);
   assert.equal(f.starts(),0);
+});
+
+test("cold startup restores the shutter reveal and delays identity until it clears",async()=>{
+  const f=fixture();
+  assert.equal(f.element("arrival-film").dataset.phase,"loading");
+  await f.paint();await f.ready();
+  assert.equal(f.starts(),1);
+  assert.equal(f.body.dataset.garageReveal,"ready");
+  await f.finishReveal();
+  assert.equal(f.element("arrival-film").hidden,true);
+  assert.equal(f.body.dataset.garageReveal,undefined);
+  f.go("projects");f.go("home","garage");await f.paint();
+  assert.equal(f.element("arrival-film").hidden,true);
+});
+
+test("skip, reduced motion, and leaving for a station never block navigation",async()=>{
+  const skipped=fixture();
+  skipped.element("arrival-skip").click();
+  assert.equal(skipped.element("arrival-film").hidden,true);
+  await skipped.paint();await skipped.ready();
+  assert.equal(skipped.starts(),1);
+  assert.equal(skipped.element("arrival-film").hidden,true);
+  const reduced=fixture({reduced:true});
+  assert.equal(reduced.element("arrival-film").hidden,true);
+  await reduced.paint();await reduced.ready();
+  assert.equal(reduced.starts(),1);
+  assert.equal(reduced.element("arrival-film").hidden,true);
+  const left=fixture();
+  left.go("projects");
+  assert.equal(left.element("arrival-film").hidden,true);
 });

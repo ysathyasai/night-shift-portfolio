@@ -74,7 +74,7 @@
   top: 100%;
   right: 0;
   width: min(20rem,calc(100vw - 2 * var(--edge)));
-  max-height: calc(100dvh - 4.2rem);
+  max-height: calc(100dvh - 4.4rem - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   overflow: auto;
   overscroll-behavior: contain;
   display: grid;
@@ -122,6 +122,13 @@
   background: #dfe9a2;
   border-color: #e3efb3;
   color: #172926;
+}
+.mast .retro-rail .menu-label {
+  grid-column:1 / -1;
+  color:var(--dock-label);
+  padding:.24rem .16rem .04rem;
+  font:700 .65rem/1.15 var(--mono);
+  letter-spacing:.09em;
 }
 .mast .retro-rail .menu-view {
   justify-content: center;

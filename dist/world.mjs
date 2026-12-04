@@ -3,7 +3,7 @@ import * as T from "./vendor/three.module.min.js";
 import {SOCIAL,placeSocial,socialAt} from "./social.mjs?v=profiles2";
 import {updateLocality} from "./locality.mjs";
 import {addDistrict} from "./district.mjs?v=garage2";
-import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation} from "./roam.mjs?v=drive5";
+import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation} from "./roam.mjs?v=terminal1";
 const view=document.querySelector("#viewport"),world=document.querySelector("#world");
 const status=document.querySelector("#world-status"), markers=[...document.querySelectorAll("[data-marker]")];
 const reset=document.querySelector("#orbit-reset"),mapPanel=document.querySelector("#district-map"),use=document.querySelector("#world-use"),motionButton=document.querySelector("#motion-control");
@@ -179,6 +179,27 @@ async function createWorld(){
   const antenna=cyl(radio,.024,.041,1.42,[.53,2.29,-.17],palette.plastic,3,"contact",6);antenna.rotation.z=-.43;
   cyl(radio,.053,.053,.08,[.83,2.91,-.17],palette.ice,4,"contact",6);
   anchor("contact",[14.25,3.24,2.38]);
+  // Local AI terminal: a compact, side-facing reply kiosk with illuminated
+  // status cap, inset display, shelf and raised physical keyboard.
+  const terminal=group([-5.72,0,5.49],0,Math.PI/2,0);
+  const shell=m(0x444763), rim=m(0x9c9cba), glow=flat(0xcac0ff);
+  box(terminal,[1.42,.13,1.26],[0,-.062,0],palette.slab,0,"chat");
+  box(terminal,[.96,1.17,.72],[0,.51,-.12],shell,1,"chat");
+  box(terminal,[.67,.58,.04],[0,.52,.255],palette.dark,2,"chat");
+  for(const y of [.41,.51,.61])box(terminal,[.42,.029,.016],[0,y,.279],rim,3,"chat");
+  box(terminal,[1.35,.13,1.07],[0,1.14,.04],rim,2,"chat");
+  box(terminal,[1.28,1.03,.62],[0,1.71,-.14],shell,2,"chat");
+  box(terminal,[1.14,.81,.065],[0,1.72,.193],palette.black,3,"chat");
+  box(terminal,[.99,.65,.025],[0,1.72,.238],sign(["ASK  >","■■■■   ...","   ■■■■■ OK"],"#27213f","#ded5ff",340,227,45),4,"chat");
+  box(terminal,[.76,.08,.26],[0,1.235,.37],palette.dark,3,"chat");
+  for(let row=0;row<2;row++)for(let column=0;column<6;column++)
+    box(terminal,[.074,.026,.065],[-.267+column*.107,1.288,.286+row*.091],palette.keys,4,"chat");
+  box(terminal,[1.39,.102,.74],[0,2.26,-.13],glow,3,"chat");
+  box(terminal,[1.39,.32,.086],[0,2.45,.225],sign(["AI TERMINAL"],"#332551","#eee2ff",460,110,59),4,"chat");
+  const rear=box(terminal,[1.28,.29,.057],[0,2.43,-.485],sign(["AI TERMINAL"],"#332551","#eee2ff",460,110,59),4,"chat");
+  rear.rotation.y=Math.PI;
+  cyl(terminal,.052,.052,.068,[.51,1.34,.338],glow,4,"chat",8);
+  anchor("chat",[-5.42,2.86,5.49]);
   // Plants, floor stripes, recorder cassettes and pipes fill out the silhouette.
   const foliage=m(0x63894e);
   for(const [x,z,s] of [[-6.8,1.43,1],[6.55,-2.75,1.26],[2.8,-3.5,.73]]){
@@ -360,6 +381,7 @@ async function createWorld(){
     lookout:{az:.19,el:.42,dist:31,look:[-24,1.9,-29.4]},
     pocket:{az:.05,el:.39,dist:23,look:[5.2,1.65,-38.6]},
     chess:{az:.12,el:.39,dist:23,look:[29.1,1.65,-38.6]},
+    chat:{az:1.22,el:.42,dist:13.5,look:[-3.43,1.32,4.85]},
     journey:{az:.49,el:.40,dist:17.6,look:[-12.6,1.2,-3.4]}
   };
   const current={az:.65,el:.49,dist:40.5,look:new T.Vector3()},goal={az:0,el:0,dist:0,look:new T.Vector3()};
@@ -518,7 +540,7 @@ async function createWorld(){
       const layer=ownsLayer[id], isNear=!layer||district.layers.get(layer)?.active;
       const previewLabel=wideView&&!compact&&!isNear;
       const set=previewLabel?previewAnchors[id]:anchors[id];
-      if(!set||(!isNear&&!previewLabel)||(width<=760&&(roaming?closest!==id:!["projects","writing"].includes(id)))){link.hidden=true;continue;}
+      if(!set||(!isNear&&!previewLabel)||(width<=760&&(roaming?closest!==id:!["projects","writing","chat"].includes(id)))){link.hidden=true;continue;}
       projected.copy(set).project(cam);
       const x=(projected.x*.5+.5)*width,y=(.5-projected.y*.5)*height;
       const narrow=width<=760,pad=narrow?58:74;
@@ -678,7 +700,7 @@ async function createWorld(){
   reset.addEventListener("click",()=>setMap(mapPanel.hidden));
   const routeForm=document.querySelector("#route-picker"),routeSelect=document.querySelector("#route-destination"),
     routeError=document.querySelector("#route-error"), routeContext=document.querySelector("#route-stop-context");
-  const descriptions={projects:"Try StudyHub and explore the featured projects.",writing:"Read the notes behind the builds.",about:"Meet the maker and open My Journey.",contact:"Send a message from the relay station.",links:"Find the real profile and contact links.",garage:"See how the cart and the 3D site work.",radio:"Pick one of the original tracks.",field:"Trace a linked list, one step at a time.",lookout:"Try the rooftop time trials.",pocket:"Replay the TinyLlama experiment on Android.",chess:"Play the terminal chess finish and export a PGN."};
+  const descriptions={projects:"Try StudyHub and explore the featured projects.",writing:"Read the notes behind the builds.",about:"Meet the maker and open My Journey.",contact:"Send a message from the relay station.",links:"Find the real profile and contact links.",garage:"See how the cart and the 3D site work.",radio:"Pick one of the original tracks.",field:"Trace a linked list, one step at a time.",lookout:"Try the rooftop time trials.",pocket:"Replay the TinyLlama experiment on Android.",chess:"Play the terminal chess finish and export a PGN.",chat:"Ask about Sathya Sai’s public work at the workshop’s AI Terminal."};
   const lakeside={id:"lakeside",name:"Lakeside Yard",x:30.65,z:19.7,waypoint:true};
   const routeStops=[...STATIONS,lakeside];
   descriptions.lakeside="Take the southbound road by the Radio Booth to sand, grass, and breakable crates.";
@@ -694,11 +716,11 @@ async function createWorld(){
     const request=++pendingRoute, submit=routeForm.querySelector("button");
     submit.disabled=true;routeError.hidden=true;
     try{
-      guideLoad??=import("./route-guide.mjs?v=garage2");
+      guideLoad??=import("./route-guide.mjs?v=terminal1");
       const mod=await guideLoad;
       if(request!==pendingRoute)return false;
       guide??=mod.createRouteGuide({T,scene,mesh,flat,schedule,openStation:id=>{location.hash=id;}});
-      const label=numbered?String(STATIONS.indexOf(target)+1).padStart(2,"0")+" / 11 · "+target.name:undefined;
+      const label=numbered?String(STATIONS.indexOf(target)+1).padStart(2,"0")+" / "+STATIONS.length+" · "+target.name:undefined;
       if(!guide.set(target,pos,label))throw Error("No route from this position.");
       setRoaming(true);setDriveCamera();setMap(false);
       (smallScreen.matches?pad[0]:reset).focus({preventScroll:true});
@@ -766,7 +788,7 @@ async function createWorld(){
     });
     location.hash="play";
   }
-  tour.title="Follow the numbered driving tour, from Workbench to Chess Arcade.";
+  tour.title="Follow the numbered driving tour, from Workbench to AI Terminal.";
   tour.addEventListener("click",nextStop);
   tourNext.addEventListener("click",nextStop);
   window.addEventListener("nightshift:next-tour",nextStop);

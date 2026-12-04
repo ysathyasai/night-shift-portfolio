@@ -3,7 +3,7 @@ const projects = [
   {
     id: "studyhub", name: "StudyHub", kind: "Team capstone", suffix: "studyhub",
     line: "One place to plan a week of college.",
-    detail: "Notes, deadlines, and class schedules often live in different places. StudyHub brings those pieces into one Flutter app.",
+    detail: "StudyHub brings notes, deadlines, and class schedules together instead of keeping them in separate apps.",
     stack: ["Flutter", "Dart", "Firebase"],
     url: "https://github.com/ysathyasai/StudyHub", urlLabel: "Open source repository",
     evidence: "https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub",
@@ -138,6 +138,8 @@ const start = () => {
   function selectProject(nextIndex) {
     index = nextIndex;
     const project = projects[index];
+    const proof = proofById.get(`project-${project.id}`);
+    const studyhubCase = project.id === "studyhub" && proof;
     shell.querySelectorAll("[data-wb-project]").forEach(button =>
       button.setAttribute("aria-pressed", String(button.dataset.wbProject === project.id)));
     caseArea.innerHTML = `
@@ -145,8 +147,9 @@ const start = () => {
         <div class="wb-command" aria-hidden="true"><span>nightshift:~</span> <span>$</span> open ${project.suffix}</div>
         <div class="wb-casehead"><span class="label">${project.kind}</span>
           <h3 id="wb-case-title">${project.name}</h3>
-          <p class="wb-tagline">${project.line}</p>
         </div>
+        ${studyhubCase ? '<div class="wb-role-slot"></div>' : ""}
+        <p class="wb-tagline">${project.line}</p>
         <p class="wb-detail">${project.detail}</p>
         <ul class="wb-stack" aria-label="Technologies">${project.stack.map(label => `<li>${label}</li>`).join("")}</ul>
         <div class="wb-proof"></div>
@@ -156,14 +159,18 @@ const start = () => {
             `<button type="button" data-wb-step="${i}" aria-pressed="false">${section.tab}</button>`).join("")}</div>
           <div class="wb-sample"></div>
         </section>` : ""}
-        <div class="wb-links">${project.playUrl ? `<a href="${project.playUrl}">Play Chess Arcade <span aria-hidden="true">↗</span></a>` : ""}<a href="${project.url}">${project.urlLabel} <span aria-hidden="true">↗</span></a>${project.evidence ?
-          `<a href="${project.evidence}">${project.evidenceLabel} <span aria-hidden="true">↗</span></a>` : ""}</div>
+        ${studyhubCase ? "" : `<div class="wb-links">${project.playUrl ? `<a href="${project.playUrl}">Play Chess Arcade <span aria-hidden="true">↗</span></a>` : ""}<a href="${project.url}">${project.urlLabel} <span aria-hidden="true">↗</span></a>${project.evidence ?
+          `<a href="${project.evidence}">${project.evidenceLabel} <span aria-hidden="true">↗</span></a>` : ""}</div>`}
       </article>
     `;
-    const proof = proofById.get(`project-${project.id}`);
     if (proof) {
       const target = caseArea.querySelector(".wb-proof");
-      for (const selector of [".build-decisions", ".studyhub-gallery", ".night-shift-art"]) {
+      const role = studyhubCase && proof.querySelector(".studyhub-role");
+      if (role) caseArea.querySelector(".wb-role-slot").append(role.cloneNode(true));
+      const selectors = studyhubCase
+        ? [".studyhub-contributions", ".studyhub-proof-links", ".studyhub-gallery"]
+        : [".build-decisions", ".night-shift-art"];
+      for (const selector of selectors) {
         const piece = proof.querySelector(selector);
         if (piece) target.append(piece.cloneNode(true));
       }
@@ -197,7 +204,7 @@ const start = () => {
     if (!button) return;
     const view = button.dataset.wbView;
     changeView(view);
-    setAddress(view === "archive" ? "archive" : (index ? projects[index].id : ""));
+    setAddress(view === "archive" ? "archive" : projects[index].id);
   });
   shell.querySelector(".wb-projects").addEventListener("click", event => {
     const button = event.target.closest("[data-wb-project]");
@@ -205,7 +212,7 @@ const start = () => {
     const next = projects.findIndex(item => item.id === button.dataset.wbProject);
     if (next < 0) return;
     if (next !== index) selectProject(next);
-    setAddress(next ? button.dataset.wbProject : "");
+    setAddress(button.dataset.wbProject);
   });
   function onRoute() {
     const [pageName, slug] = location.hash.slice(1).split("/");
