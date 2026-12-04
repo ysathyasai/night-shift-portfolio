@@ -110,6 +110,7 @@ const start = () => {
     const showingFeatured = view !== "archive";
     featured.hidden = !showingFeatured;
     archiveView.hidden = showingFeatured;
+    if (!showingFeatured) document.dispatchEvent(new Event("workbench:archive"));
     shell.querySelectorAll("[data-wb-view]").forEach(button =>
       button.setAttribute("aria-pressed", String(button.dataset.wbView === view)));
   }

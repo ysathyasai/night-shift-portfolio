@@ -9,21 +9,21 @@
 <meta property="og:description" content="A 3D developer portfolio. Projects, field notes, and experiments from Hyderabad.">
 <title>Yejju Sathya Sai</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
-<link rel="stylesheet" href="style.css?v=work3">
+<link rel="stylesheet" href="style.css?v=focus1">
 <link rel="stylesheet" href="workbench.css?v=work3">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="chess-play.css">
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css">
-<link rel="stylesheet" href="mobile.css?v=drive4">
+<link rel="stylesheet" href="mobile.css?v=focus1">
 <link rel="stylesheet" href="route.css">
-<script src="config.js" defer></script><script src="app.js?v=title1" defer></script>
+<script src="config.js" defer></script><script src="app.js?v=focus1" defer></script>
 <script src="garage-start.js?v=drive4" defer></script>
-<script type="module" src="workbench.mjs?v=chess1"></script>
+<script type="module" src="workbench.mjs?v=focus1"></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs"></script>
-<script type="module" src="exhibits.mjs?v=chess1"></script>
+<script type="module" src="exhibits.mjs?v=focus1"></script>
 <script type="module" src="retro-nav.mjs"></script>
 </head>
 <body data-station="home">
@@ -56,7 +56,7 @@
 <div class="hero-kicker"><span></span> Hyderabad, IN</div>
 <h1>Yejju<br><em>Sathya Sai.</em></h1>
 <p>Second-year CSM student at VNRVJIET. I build student tools, experiment with Linux on a phone, and write about what I learn.</p>
-<div class="hero-links"><a href="#projects">View my work</a><a class="hero-mile" href="#pocket">Explore Maker Mile</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button></div>
+<div class="hero-links"><a href="#projects">View my work</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button><a class="hero-mile" href="#pocket">Explore Maker Mile</a><a class="hero-contact" href="#contact">Contact me</a></div>
 <p id="garage-load-status" class="garage-load-status" role="status" hidden></p>
 </div>
 <div class="world-controls" aria-label="Workshop controls">
@@ -110,7 +110,7 @@
  <div class="visually-hidden" id="race-announcer" role="status"></div>
 </section>
 <aside id="drawer" aria-label="Station details" hidden>
-<div class="drawer-header"><div><p id="station-id" class="label">Night Shift</p></div><div class="drawer-tools"><button id="tour-next" type="button" class="utility" aria-label="Drive to the next tour stop">Next stop</button><a class="close" href="#home" aria-label="Close station">Close <span aria-hidden="true">×</span></a></div></div>
+<div class="drawer-header"><div><p id="station-id" class="label" tabindex="-1">Night Shift</p></div><div class="drawer-tools"><button id="tour-next" type="button" class="utility" aria-label="Drive to the next tour stop">Next stop</button><a class="close" href="#home" aria-label="Close station">Close <span aria-hidden="true">×</span></a></div></div>
 <div id="drawer-body" tabindex="-1">
 <section class="work page" id="projects" data-page="projects" aria-labelledby="work-title">
 <div class="heading"><div><p class="label">Portfolio</p><h2 id="work-title">Selected work</h2></div><p>Featured builds and a separate, always-current GitHub archive.</p></div>
@@ -169,7 +169,7 @@
 <section class="repos" aria-labelledby="repo-title">
 <div class="heading"><div><p class="label">GitHub / @ysathyasai</p><h2 id="repo-title">Repository index</h2></div><a class="project-link" href="https://github.com/ysathyasai?tab=repositories">Browse all on GitHub</a></div>
 <div class="repo-tools"><label for="repo-filter">Find a repository</label><input id="repo-filter" type="search" placeholder="Search name, language or description"><button id="repo-refresh" type="button" class="button secondary">Refresh</button></div>
-<p id="repo-state" role="status">Open Projects to load public repositories from GitHub.</p><ul id="repo-list" class="repo-list"></ul>
+<p id="repo-state" role="status">This archive loads public repositories on demand from GitHub.</p><ul id="repo-list" class="repo-list"></ul>
 </section>
 </section>
 <section class="writing-page page" id="writing" data-page="writing" aria-labelledby="writing-title">

@@ -9,10 +9,11 @@
   .hero-links{gap:.35rem;flex-wrap:nowrap;font-size:.72rem}
   .hero-links a:first-child,#start-driving{display:inline-flex;justify-content:center;align-items:center;text-align:center;min-height:44px;padding:.52rem .58rem;white-space:normal}
   .hero-links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
-  .hero-links .hero-mile{order:3;grid-column:1/-1;padding:.22rem 0;min-height:32px;display:flex;align-items:center;color:#dce6ba}
+  .hero-links .hero-mile,.hero-links .hero-contact{grid-row:2;padding:.22rem 0;min-height:32px;display:flex;align-items:center;color:#dce6ba}
+  .hero-links .hero-mile{grid-column:1}.hero-links .hero-contact{grid-column:2;justify-self:end}
   .hero-links .hero-mile::after{content:" ↗";padding-left:.32rem}
   .hero-links a:first-child,#start-driving{width:100%}
-  #start-driving{justify-content:center}
+  #start-driving{justify-content:center;grid-column:2;grid-row:1}
   #world,.garage-reveal-art{background-position:67% 40%}
   .garage-signal{left:.7rem;top:4.2rem;font-size:.56rem}
   #arrival-skip{right:.7rem;top:4.1rem}

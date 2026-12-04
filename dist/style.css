@@ -182,3 +182,5 @@ body[data-roaming="true"] .marker{opacity:.9}
   .night-shift-case,.studyhub-case{grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr)}
 }
 body:not(.world-ready) .world-hint{visibility:hidden}
+
+#station-id:focus-visible{outline:2px solid var(--lime);outline-offset:4px;border-radius:.1rem}

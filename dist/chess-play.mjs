@@ -188,7 +188,7 @@ export function mountChess(doc=globalThis.document) {
   board.addEventListener("keydown",e=>{
     const square=e.target.closest("[data-ch-square]")?.dataset.chSquare;
     if(!square)return;
-    if(e.key==="Escape"){e.stopPropagation();clearSelection();render();return;}
+    if(e.key==="Escape"){if(selected){e.stopPropagation();clearSelection();render();}return;}
     const offset={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
     if(!offset)return;
     e.preventDefault();
