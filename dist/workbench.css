@@ -302,3 +302,8 @@
   #projects .wb-projects button { padding-inline: .38rem; font-size: .69rem; }
 }
 #projects .wb-mode button:focus-visible { outline-offset: -4px; }
+
+#projects .wb-proof:empty { display:none; }
+#projects .wb-proof { margin-block-end:.85rem; }
+#projects .wb-proof .build-decisions { font-size:.87rem; }
+#projects .wb-proof .studyhub-gallery { margin-block-start:.75rem; }

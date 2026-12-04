@@ -3,17 +3,24 @@ const projects = [
   {
     id: "studyhub", name: "StudyHub", kind: "Team capstone", suffix: "studyhub",
     line: "One place to plan a week of college.",
-    detail: "Notes, deadlines, and class schedules often live in different places. StudyHub brings those pieces into one Flutter app. The project team credits me with development and documentation.",
+    detail: "Notes, deadlines, and class schedules often live in different places. StudyHub brings those pieces into one Flutter app.",
     stack: ["Flutter", "Dart", "Firebase"],
     url: "https://github.com/ysathyasai/StudyHub", urlLabel: "Open source repository",
-    evidence: "https://github.com/ysathyasai/StudyHub#-project-team",
-    evidenceLabel: "Read team credits",
+    evidence: "https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub",
+    evidenceLabel: "Android release",
     preview: "Reconstructed interface · sample data · not the live app",
     sections: [
       {tab:"Notes", title:"Notes by subject", type:"study-notes", comment:"The project documents note organization and editing as part of its first milestone."},
       {tab:"Tasks", title:"Assignments and tasks", type:"study-tasks", comment:"Track deadlines alongside your notes and timetable. Tick the examples to try the interaction."},
       {tab:"Timetable", title:"Schedule for Monday", type:"study-timetable", comment:"The timetable is part of the completed foundation. These classes are examples."},
     ],
+  },
+  {
+    id: "night-shift", name: "Night Shift", kind: "Interactive web portfolio", suffix: "night-shift",
+    line: "A portfolio you can drive through, with a fast way straight to the work.",
+    detail: "I wanted people to explore a small night city, without making anyone play a game to read my projects. The same work is available from the station menu and the 3D-free Projects view.",
+    stack: ["JavaScript", "Three.js", "Canvas"],
+    url: "https://github.com/ysathyasai/night-shift-portfolio", urlLabel: "Read the Night Shift source",
   },
   {
     id: "termux", name: "Termux Guide", kind: "Open-source documentation", suffix: "termux",
@@ -66,12 +73,15 @@ const start = () => {
   const archive = page?.querySelector(".repos");
   const original = page && Array.from(page.children).filter(el => el.matches(".feature, .projects, .archive"));
   if (!page || !archive || !original?.length || page.classList.contains("wb-ready")) return;
+  const proofById = new Map(original
+    .filter(entry => entry.id === "project-studyhub" || entry.id === "project-night-shift")
+    .map(entry => [entry.id, entry]));
   const shell = document.createElement("div");
   shell.className = "wb-shell";
   shell.innerHTML = `
     <div class="wb-shellbar"><span class="wb-indicator" aria-hidden="true"></span><b>Night Shift / Project console</b><span class="wb-station">01</span></div>
     <div class="wb-mode" role="group" aria-label="Workbench view">
-      <button type="button" data-wb-view="featured" aria-pressed="true" aria-controls="wb-featured">Featured work <span aria-hidden="true">04</span></button>
+      <button type="button" data-wb-view="featured" aria-pressed="true" aria-controls="wb-featured">Featured work <span aria-hidden="true">${String(projects.length).padStart(2,"0")}</span></button>
       <button type="button" data-wb-view="archive" aria-pressed="false" aria-controls="wb-archive">Repository archive</button>
     </div>
     <div class="wb-featured" id="wb-featured">
@@ -137,16 +147,26 @@ const start = () => {
         </div>
         <p class="wb-detail">${project.detail}</p>
         <ul class="wb-stack" aria-label="Technologies">${project.stack.map(label => `<li>${label}</li>`).join("")}</ul>
-        <section class="wb-demo" aria-label="${project.name} walkthrough">
+        <div class="wb-proof"></div>
+        ${project.sections ? `<section class="wb-demo" aria-label="${project.name} walkthrough">
           <p class="wb-demo-label">${project.preview}</p>
           <div class="wb-step-list" role="group" aria-label="Walkthrough steps">${project.sections.map((section, i) =>
             `<button type="button" data-wb-step="${i}" aria-pressed="false">${section.tab}</button>`).join("")}</div>
           <div class="wb-sample"></div>
-        </section>
+        </section>` : ""}
         <div class="wb-links"><a href="${project.url}">${project.urlLabel} <span aria-hidden="true">↗</span></a>${project.evidence ?
           `<a href="${project.evidence}">${project.evidenceLabel} <span aria-hidden="true">↗</span></a>` : ""}</div>
       </article>
     `;
+    const proof = proofById.get(`project-${project.id}`);
+    if (proof) {
+      const target = caseArea.querySelector(".wb-proof");
+      for (const selector of [".build-decisions", ".studyhub-gallery", ".night-shift-art"]) {
+        const piece = proof.querySelector(selector);
+        if (piece) target.append(piece.cloneNode(true));
+      }
+    }
+    if (!project.sections) return;
     function selectStep(step) {
       const section = project.sections[step];
       if (!section) return;

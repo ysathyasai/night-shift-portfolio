@@ -9,8 +9,8 @@
 <meta property="og:description" content="A 3D developer portfolio. Projects, field notes, and experiments from Hyderabad.">
 <title>Yejju Sathya Sai</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
-<link rel="stylesheet" href="style.css?v=garage2">
-<link rel="stylesheet" href="workbench.css">
+<link rel="stylesheet" href="style.css?v=work3">
+<link rel="stylesheet" href="workbench.css?v=work3">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="race.css">
@@ -18,8 +18,8 @@
 <link rel="stylesheet" href="mobile.css?v=garage2">
 <link rel="stylesheet" href="route.css">
 <script src="config.js" defer></script><script src="app.js?v=title1" defer></script>
-<script src="garage-start.js?v=garage2" defer></script>
-<script type="module" src="workbench.mjs"></script>
+<script src="garage-start.js?v=work3" defer></script>
+<script type="module" src="workbench.mjs?v=work3"></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs"></script>
 <script type="module" src="exhibits.mjs"></script>
@@ -36,7 +36,7 @@
 <main id="content" tabindex="-1">
 <section id="world" aria-label="Interactive 3D workshop">
 <div id="viewport" aria-hidden="true"></div>
-<div class="arrival-film" id="arrival-film" hidden aria-label="Night Shift garage reveal"><div class="garage-reveal-art" aria-hidden="true"></div><div class="garage-headlight-flare" aria-hidden="true"></div><div class="garage-shutter garage-shutter-top" aria-hidden="true"></div><div class="garage-shutter garage-shutter-bottom" aria-hidden="true"></div><span class="garage-signal" aria-hidden="true"><i></i> 23:40 / NIGHT SHIFT DISPATCH</span><button id="arrival-skip" class="utility" type="button">Skip reveal</button></div>
+<div class="arrival-film" id="arrival-film" hidden aria-label="Night Shift garage reveal"><div class="garage-reveal-art" aria-hidden="true"></div><div class="garage-headlight-flare" aria-hidden="true"></div><div class="garage-shutter garage-shutter-top" aria-hidden="true"></div><div class="garage-shutter garage-shutter-bottom" aria-hidden="true"></div><span class="garage-signal" aria-hidden="true"><i></i> <span id="garage-signal-text">Starting engine</span></span><button id="arrival-skip" class="utility" type="button">Skip reveal</button></div>
 <div id="markers" aria-label="Explore workshop objects">
 <a class="marker projects-marker" href="#projects" data-marker="projects"><i></i><span>01&nbsp; Workbench</span></a>
 <a class="marker writing-marker" href="#writing" data-marker="writing"><i></i><span>02&nbsp; Bookshelf</span></a>
@@ -113,20 +113,46 @@
 <div id="drawer-body" tabindex="-1">
 <section class="work page" id="projects" data-page="projects" aria-labelledby="work-title">
 <div class="heading"><div><p class="label">Portfolio</p><h2 id="work-title">Selected work</h2></div><p>Featured builds and a separate, always-current GitHub archive.</p></div>
-<article class="feature" id="project-studyhub">
+<article class="feature studyhub-case" id="project-studyhub" aria-labelledby="studyhub-case-title">
 <div class="feature-copy">
-<p class="label">Academic capstone</p><h3>StudyHub</h3>
+<p class="label">Academic capstone</p><h3 id="studyhub-case-title">StudyHub</h3>
 <p class="subtitle">A single workspace for student life.</p>
 <p>Notes, assignments, class schedules, and syllabus progress can be hard to track across separate apps. StudyHub brings them together in one Flutter app.</p>
 <dl><div><dt>My role</dt><dd>Development and documentation</dd></div><div><dt>Stack</dt><dd>Flutter, Dart, Firebase</dd></div></dl>
-<details class="project-note"><summary>What the capstone covers</summary><p>The team’s first milestone was getting the useful daily pieces working together: notes, tasks, a timetable and sign-in. The roadmap distinguishes those core features from later ideas for AI study aids and collaboration.</p></details>
-<a class="project-link" href="https://github.com/ysathyasai/StudyHub">View StudyHub on GitHub</a>
+<ul class="build-decisions">
+<li><strong>Development:</strong> I contributed to the Flutter app as a capstone team developer and <a class="project-link" href="https://github.com/adithyasrivatsa/StudyHub/commit/5f86d951a3ccb1edcddfbf98fe83d6ad8893f982">wrote the Flutter/Firebase setup and Android build instructions</a>.</li>
+<li><strong>Documentation:</strong> I documented how to use notes, tasks, and the timetable. The screenshots are app output from my individual capstone report.</li>
+</ul>
+<div class="project-proof-links"><a class="project-link" href="https://github.com/ysathyasai/StudyHub">Source on GitHub</a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub">Android release</a></div>
 </div>
-<div hidden class="concept" aria-hidden="true"><div class="app">
-<div class="app-top"><div class="app-icon">S</div><div>StudyHub</div></div>
-<div class="app-title">Student workspace</div>
-<div class="app-features"><div><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6m-6 4h6m-6 4h4"/></svg> Notes</div><div><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v6m8-6v6"/></svg> Timetable</div><div><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10M4 21h16"/></svg> Tasks</div><div><svg viewBox="0 0 24 24"><path d="M5 19V9m7 10V5m7 14v-7"/></svg> Progress</div></div>
-</div><span>Feature illustration</span></div>
+<div class="studyhub-gallery" aria-label="StudyHub app screenshots">
+<figure class="project-evidence">
+<a href="assets/studyhub-dashboard.webp" aria-label="Open full StudyHub dashboard screenshot"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard showing academic counts and shortcuts for notes, tasks, timetable, and flashcards" loading="lazy" decoding="async"></a>
+<figcaption>Actual StudyHub dashboard with empty sample data.</figcaption>
+</figure>
+<figure class="project-evidence">
+<a href="assets/studyhub-tools.webp" aria-label="Open full StudyHub study tools screenshot"><img src="assets/studyhub-tools.webp" width="960" height="510" alt="Study Tools screen showing notes, flashcards, timer, focus mode, dictionary, and formula library" loading="lazy" decoding="async"></a>
+<figcaption>Study Tools, captured in the capstone build.</figcaption>
+</figure>
+</div>
+</article>
+<article class="feature night-shift-case" id="project-night-shift" aria-labelledby="night-shift-case-title">
+<div class="feature-copy">
+<p class="label">Interactive web portfolio</p><h3 id="night-shift-case-title">Night Shift</h3>
+<p class="subtitle">A portfolio you can drive through, with a fast way straight to the work.</p>
+<p>I wanted people to explore a small night city, without making anyone play a game to read my projects. The same work is available from the station menu and the 3D-free Projects view.</p>
+<dl><div><dt>Stack</dt><dd>JavaScript, Three.js, Canvas</dd></div><div><dt>Scope</dt><dd>11 stations, keyboard and touch</dd></div></dl>
+<ul class="build-decisions">
+<li><strong>Use the actual roads.</strong> The tour plans routes against the same collision map the truck uses. Make a wrong turn and it can recalculate.</li>
+<li><strong>Load the city only when asked.</strong> The garage opens with lightweight artwork while the 3D engine loads. Projects, writing, and contact don’t need the renderer.</li>
+<li><strong>Scale down the rendering work.</strong> The lighter mode caps render resolution, simplifies distant geometry, and pauses unnecessary redraws. Canvas is a fallback when WebGL2 is unavailable.</li>
+</ul>
+<a class="project-link" href="https://github.com/ysathyasai/night-shift-portfolio">Read the Night Shift source</a>
+</div>
+<figure class="project-evidence night-shift-art">
+<img src="boot.svg?v=garage2" width="1300" height="770" alt="Illustration of the Night Shift pickup with its headlights on in a rooftop garage" loading="lazy" decoding="async">
+<figcaption>Night Shift’s lightweight garage illustration.</figcaption>
+</figure>
 </article>
 <div class="projects">
 <article class="project termux" id="project-termux">
@@ -235,6 +261,7 @@
 <section class="page destination-page race-page" id="lookout" data-page="lookout" aria-labelledby="race-title">
  <p class="label">North deck / Rooftop time trial</p><h2 id="race-title">Signal Run.</h2>
  <p>Drive through the illuminated gates in order. Follow the next-gate arrow or open the map. Beat your own time; best runs stay in this browser.</p>
+ <button class="utility" id="race-load" type="button">Load race courses</button>
  <div class="race-options" id="race-options" aria-label="Choose a course"></div>
  <div class="race-guide"><p class="label">Quick controls</p><p><strong>WASD / arrows</strong> to drive, <strong>drag</strong> to look, <strong>R</strong> to restart. On a phone, hold the direction buttons. The timer starts when the cart moves and keeps running while the map is open. Each lit gate points you toward the next turn.</p></div>
  <p class="race-last" id="race-last" role="status" hidden></p>
