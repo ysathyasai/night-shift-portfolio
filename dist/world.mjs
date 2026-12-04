@@ -324,6 +324,41 @@ async function createWorld(){
   box(body,[.194,.083,.026],[0,.304,.726],flat(0xf6e7c4),6);
   box(body,[.26,.028,.057],[0,.687,-.075],chassis,6);
   box(body,[.18,.025,.033],[0,.712,-.075],flat(0xedb86d),6);
+  // On a hard crash swap in a damaged model, not a recolor of the working
+  // truck. The intact truck remains available for a clean manual recovery.
+  const wreck=group([0,0,0]);wreck.visible=false;
+  const burntPaint=m(0xa65d3a), tornSteel=m(0x9a9b8d);
+  const crackedGlass=m(0x729391), scorch=flat(0x352925);
+  const crushed=new T.Group();wreck.add(crushed);
+  box(crushed,[.82,.12,1.13],[0,.07,.07],chassis,2);
+  box(crushed,[.82,.17,.70],[-.04,.17,.30],burntPaint,3).rotation.z=.12;
+  box(crushed,[.74,.13,.51],[.01,.19,-.32],truckPaint,3).rotation.set(.23,-.24,-.18);
+  box(crushed,[.58,.28,.40],[.07,.34,-.055],burntPaint,4).rotation.set(-.20,.13,-.18);
+  box(crushed,[.62,.063,.41],[.11,.49,-.16],upper,5).rotation.set(-.26,.22,-.30);
+  box(crushed,[.53,.15,.026],[.09,.392,-.252],crackedGlass,5).rotation.set(-.26,.13,-.17);
+  box(crushed,[.024,.14,.008],[.09,.389,-.276],scorch,6).rotation.z=.64;
+  box(crushed,[.018,.09,.008],[.16,.413,-.268],scorch,6).rotation.z=-.72;
+  box(crushed,[.54,.035,.41],[-.01,.215,.42],scorch,4);
+  box(crushed,[.67,.12,.047],[.02,.237,.62],burntPaint,4).rotation.z=.33;
+  for(const [x,z,tilt] of [[-.38,.48,-.15],[.39,.48,.24],[-.40,-.37,-.50]]){
+    const tire=cyl(crushed,.187,.187,.141,[x,.018,z],rubber,4,undefined,10);
+    tire.rotation.set(.23,0,Math.PI/2+tilt);
+  }
+  const debris=[
+    {bit:cyl(wreck,.185,.185,.144,[0,0,0],rubber,5,undefined,10), x:.79,z:.37,y:.014,roll:.43},
+    {bit:box(wreck,[.56,.053,.37],[0,0,0],upper,4), x:-.59,z:.24,y:-.091,roll:-.13},
+    {bit:box(wreck,[.57,.074,.068],[0,0,0],tornSteel,4),x:.52,z:.87,y:-.085,roll:.24},
+    {bit:box(wreck,[.16,.04,.13],[0,0,0],crackedGlass,4),x:-.46,z:1.01,y:-.107,roll:.21}
+  ];
+  function poseWreck(t){
+    const spread=1-(1-t)**3, arc=Math.sin(Math.PI*t);
+    crushed.rotation.set(-.12+.11*arc,0,-.20+.36*arc);
+    crushed.position.set(0,.03+.19*arc,.12+.16*arc);
+    for(const [i,part] of debris.entries()){
+      part.bit.position.set(part.x*spread,part.y+.16*(1-t)+arc*(.26+.04*i),part.z*spread);
+      part.bit.rotation.set(.1+arc*(2+i*.2),i*1.37+t*.38,part.roll+.68*arc);
+    }
+  }
   // Two compact blue jets reveal when the pickup has extra thrust.
   const jets=new T.Group();jets.visible=false;cart.add(jets);
   const jetHot=flat(0xc1f7ff),jetBlue=flat(0x38b8ff);
@@ -380,7 +415,7 @@ async function createWorld(){
     lampButton.setAttribute("aria-label",on?"Turn headlights off":"Turn headlights on");
     lampButton.setAttribute("aria-pressed",String(on));
     for(const lamp of lamps)lamp.material=on?palette.amber:lampOff;
-    cartLight.visible=on;beam.visible=on&&roaming&&crash?.kind!=="fall";
+    cartLight.visible=on;beam.visible=on&&roaming&&!crash;
     world.dataset.headlights=on?"on":"off";
     try{localStorage.setItem("night-shift-lamps",on?"on":"off");}catch{}
   }
@@ -457,7 +492,7 @@ async function createWorld(){
   function closeExtra(){extra.dataset.open="false";extraToggle.setAttribute("aria-expanded","false");}
   function setRoaming(value){
     if(value&&!roaming)goal.el=cameraPresets[cameraMode].el;
-    roaming=value;document.body.dataset.roaming=String(roaming);beam.visible=lampsOn&&roaming;
+    roaming=value;document.body.dataset.roaming=String(roaming);beam.visible=lampsOn&&roaming&&!crash;
     if(!value)closeExtra();
   }
   window.addEventListener("nightshift:start-drive",()=>{
@@ -466,7 +501,6 @@ async function createWorld(){
     updateNearest();render();schedule();
   });
   function hideDrive(){
-    if(crash)resetCart("silent");
     clearInput();guide?.cancel();race?.cancel();pendingRoute++;returnToDrive=false;setMap(false);setRoaming(false);
     clearTimeout(idleTimer);
   }
@@ -652,30 +686,38 @@ async function createWorld(){
     if(Number.isFinite(next)&&!animating)propTimer=setTimeout(schedule,next+8);
     return {changed,animating};
   }
-  function beginCrash(kind,dx,dz,now){
+  function beginCrash(kind,dx,dz){
     const speed=Math.hypot(dx,dz)||1;
-    crash={kind,dx:dx/speed,dz:dz/speed,at:now,x:pos.x,z:pos.z,yaw:Math.atan2(-dx,-dz)};
-    clearInput();guide?.cancel();
-    use.disabled=true;
-    if(kind==="fall"){beam.visible=false;shadow.visible=false;rings.visible=false;}
+    crash={kind,dx:dx/speed,dz:dz/speed,elapsed:0,settled:false,
+      x:pos.x,z:pos.z,yaw:Math.atan2(-dx,-dz)};
+    clearInput();guide?.cancel();pendingRoute++;
+    updateNearest();
+    beam.visible=false;shadow.visible=false;rings.visible=false;
+    if(kind==="impact"){
+      cart.visible=false;wreck.visible=true;
+      wreck.position.set(crash.x,0,crash.z);wreck.rotation.y=crash.yaw;
+      poseWreck(reduced.matches?1:0);
+    }
     world.dataset.cartState=kind==="fall"?"falling":"crashed";
-    status.textContent=kind==="fall"?"Off the roof. Returning to the garage.":"Crashed. Returning to the garage.";
+    status.textContent=kind==="fall"?"Off the roof. Returning to the garage.":
+      "Truck wrecked. Press R or choose Recover truck.";
     window.dispatchEvent(new CustomEvent("cartcrash",{detail:{kind}}));
     schedule();
   }
-  function animateCrash(now){
-    if(!crash)return false;
-    const age=now-crash.at;
-    if(age>=(reduced.matches?370:crash.kind==="fall"?870:690)){resetCart("respawn");return true;}
-    if(reduced.matches)return true;
-    if(crash.kind==="fall"){
-      const t=Math.max(0,age)/1000, distance=4.75*t;
+  function animateCrash(seconds){
+    if(!crash||crash.settled||!roaming||station!=="home")return false;
+    const age=crash.elapsed+=seconds*1000;
+    if(crash.kind==="impact"){
+      const t=reduced.matches?1:Math.min(1,age/580);
+      poseWreck(t);crash.settled=t===1;
+      return true;
+    }
+    // Only a crossing of the actual floor boundary enters this recovery path.
+    if(age>=(reduced.matches?370:870)){resetCart("respawn");return true;}
+    if(!reduced.matches){
+      const t=age/1000, distance=4.75*t;
       cart.position.set(crash.x+crash.dx*distance,-8.3*t*t,crash.z+crash.dz*distance);
       cart.rotation.set(-1.6*t,crash.yaw,.75*t);
-    }else{
-      const t=Math.min(1,Math.max(0,age)/690),bounce=Math.sin(Math.min(1,t*2.15)*Math.PI);
-      cart.position.set(crash.x-crash.dx*bounce*.46,bounce*.27,crash.z-crash.dz*bounce*.46);
-      cart.rotation.set(-bounce*.29,crash.yaw,bounce*.28);
     }
     return true;
   }
@@ -727,7 +769,7 @@ async function createWorld(){
       const metersPerSecond=(length/seconds).toFixed(1);
       if(world.dataset.cartSpeed!==metersPerSecond)world.dataset.cartSpeed=metersPerSecond;
     }
-    if(collision)beginCrash(collision,dx,dz,now);
+    if(collision)beginCrash(collision,dx,dz);
     return length;
   }
   function updateMap(){
@@ -736,7 +778,7 @@ async function createWorld(){
   }
   function nearestAction(){return socialAt(pos)??nearestStation(pos);}
   function updateNearest(){
-    const nearest=nearestAction();use.disabled=!nearest;use.textContent=nearest?.id.startsWith("link:")?"Open "+nearest.name:"Enter";
+    const nearest=crash?null:nearestAction();use.disabled=!nearest;use.textContent=nearest?.id.startsWith("link:")?"Open "+nearest.name:"Enter";
     use.title=nearest?"Open "+nearest.name:"Move closer to a station";
     use.setAttribute("aria-label",nearest?"Open "+nearest.name:"Open nearest station");
   }
@@ -756,7 +798,7 @@ async function createWorld(){
       moved=Math.min(1,advanceCart(actions,dt,false,now)/Math.max(.005,driveSpeed*dt));
       if(launched){nitro.advance(dt*1000);syncNitro(nitro.active());}
     }
-    const crashFrame=animateCrash(now);
+    const crashFrame=animateCrash(dt);
     const propFrame=updateProps(now);
     const shoreUpdate=shore?.update(pos,now,!crash&&moved>.02);
     if(shore){
@@ -766,12 +808,12 @@ async function createWorld(){
     }
     if(!crash&&Math.abs(moved-drivingSound)>.14){drivingSound=moved;window.dispatchEvent(new CustomEvent("cartmotion",{detail:moved}));}
     const delta=Math.atan2(Math.sin(cartYaw-cart.rotation.y),Math.cos(cartYaw-cart.rotation.y));
-    if(!crashFrame&&!reduced.matches){
+    if(!crash&&!crashFrame&&!reduced.matches){
       cart.rotation.y+=delta*(1-Math.exp(-dt*12));
       if(!driving)steer*=.78;
       body.rotation.z+=(steer-body.rotation.z)*.24;
       body.position.y=Math.sin(seconds*17)*.014*moved;
-    }else if(!crashFrame)cart.rotation.y=cartYaw;
+    }else if(!crash&&!crashFrame)cart.rotation.y=cartYaw;
     const brake=roaming&&!actions.size&&Math.hypot(velocity.x,velocity.z)>.14;
     for(const light of brakeLamps)light.material=brake?redBrake:redIdle;
     const f=reduced.matches?1:.123;
@@ -788,7 +830,7 @@ async function createWorld(){
     }
     const idlePaint=motion&&station==="home"&&mapPanel.hidden&&!lowDetail&&now-lastPaint>55;
     if(canPaint&&(driving||crashFrame||propFrame.changed||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.changed||shoreUpdate?.animating||idlePaint||ticks===0)){render();lastPaint=now;ticks++;}
-    if(driving||crash||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating) schedule();
+    if(driving||(crash&&!crash.settled&&roaming&&station==="home")||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating) schedule();
     else if(motion&&!lowDetail&&roaming&&station==="home"&&mapPanel.hidden){
       clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);
     }else{
@@ -811,7 +853,6 @@ async function createWorld(){
   if("ResizeObserver" in window)new ResizeObserver(resize).observe(view);
   else window.addEventListener("resize",resize,{passive:true});
   window.addEventListener("stationchange",event=>{
-    if(crash)resetCart("silent");
     clearInput();
     if(event.detail!=="home"){
       returnToDrive ||= roaming && !race?.active();pendingRoute++;guide?.cancel();
@@ -844,6 +885,10 @@ async function createWorld(){
     setMap(true);routeSelect.focus();
   });
   async function driveRoute(target,{numbered=false}={}){
+    if(crash){
+      setMap(true);routeError.textContent="Recover the truck before setting a driving route.";
+      routeError.hidden=false;return false;
+    }
     if(race?.active()){setMap(true);routeError.textContent="Exit the time trial before setting a driving route.";routeError.hidden=false;return false;}
     const request=++pendingRoute, submit=routeForm.querySelector("button");
     submit.disabled=true;routeError.hidden=true;
@@ -871,6 +916,7 @@ async function createWorld(){
   function resetCart(reason="manual"){
     if(race?.active()){setMap(false);race.restart();window.dispatchEvent(new Event("cartreset"));return;}
     clearInput();nitro.reset();crash=null;world.dataset.cartState="driving";
+    cart.visible=true;wreck.visible=false;
     shadow.visible=true;rings.visible=true;beam.visible=lampsOn&&roaming;
     body.position.y=0;body.rotation.z=0;
     Object.assign(pos,START);cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);cart.rotation.set(0,0,0);cartYaw=0;steer=0;
@@ -882,7 +928,10 @@ async function createWorld(){
     if(reason==="respawn"){
       status.textContent="Truck back at the garage.";
       window.dispatchEvent(new Event("cartrespawn"));
-    }else if(reason!=="silent")window.dispatchEvent(new Event("cartreset"));
+    }else{
+      status.textContent="Truck reset at the garage.";
+      window.dispatchEvent(new Event("cartreset"));
+    }
   }
   document.querySelector("#overview-action").addEventListener("click",resetCart);
   document.querySelector("#cart-reset").addEventListener("click",resetCart);
@@ -890,6 +939,7 @@ async function createWorld(){
     button.addEventListener("click",()=>{
       const point=STATIONS.find(s=>s.id===button.dataset.driveStart);
       if(!point||station!==point.id)return;
+      if(crash){location.hash="play";return;}
       window.addEventListener("stationchange",function jump(event){
         if(event.detail!=="home")return;
         clearInput();Object.assign(pos,{x:point.x,z:point.z});
@@ -987,7 +1037,7 @@ async function createWorld(){
     return ray.intersectObjects(visibleHits,false)[0]?.object?.userData?.action;
   }
   surface.addEventListener("pointerdown",e=>{
-    if(!roaming||crash||!e.isPrimary||e.button!==0||station!=="home"||!mapPanel.hidden)return;
+    if(!roaming||!e.isPrimary||e.button!==0||station!=="home"||!mapPanel.hidden)return;
     drag={x:e.clientX,y:e.clientY,az:goal.az,el:goal.el,id:e.pointerId};moved=false;surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener("pointermove",e=>{
@@ -1054,6 +1104,11 @@ async function createWorld(){
     current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     schedule();
   }
+  // A visit to the race board must not silently repair a wrecked pickup.
+  document.querySelector("#race-options").addEventListener("click",event=>{
+    if(!crash||!event.target.closest?.("button[data-course]"))return;
+    event.preventDefault();event.stopPropagation();location.hash="play";
+  },true);
   let raceLoad;
   globalThis.nightShiftRace=()=>raceLoad??=import("./race-overlay.mjs?v=garage-first").then(({createRaceOverlay})=>{
     race=createRaceOverlay({T,box,group,flat,mesh,placeCart:placeRaceCart,getPosition:()=>pos,getHeading:()=>goal.az,schedule});

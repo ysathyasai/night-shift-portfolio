@@ -34,10 +34,10 @@
 <link rel="stylesheet" href="route.css">
 <link rel="stylesheet" href="portfolio.css?v=unified1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
-<link rel="stylesheet" href="garage-first.css?v=boost1">
+<link rel="stylesheet" href="garage-first.css?v=wreck1">
 <script type="module" src="portfolio-chat.mjs?v=dude1"></script>
 <script src="config.js" defer></script><script src="app.js?v=title1" defer></script>
-<script src="garage-start.js?v=boost2" defer></script>
+<script src="garage-start.js?v=wreck1" defer></script>
 <script type="module" src="station-audio.mjs?v=boost1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
@@ -61,7 +61,7 @@
 <span class="menu-label" aria-hidden="true">VIEW MODE</span>
 <a id="garage-view-link" href="#play" class="menu-view">3D garage</a><a id="portfolio-view-link" href="#portfolio" class="menu-view">Static portfolio</a>
 <span class="menu-label" aria-hidden="true">EXPLORE</span>
-<a href="#projects" data-nav="projects">Projects</a><a href="#projects/studyhub">StudyHub</a>
+<a href="#projects" data-nav="projects">Projects</a>
 <a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
 <a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a>
 <a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a>
@@ -181,6 +181,10 @@
 <p class="world-hint"><span class="hint-desktop">WASD or arrows · Double-tap W / ↑ to boost · Drag to look · R resets</span><span class="hint-mobile">Hold arrows to move · Double-tap ↑ to boost · Drag to look</span></p>
 <span class="visually-hidden" id="boost-instruction">Double-tap forward to boost in free drive.</span>
 <div id="world-status" class="visually-hidden" role="status"></div>
+<aside class="wreck-notice" aria-label="Truck wrecked">
+  <div><strong>Truck wrecked</strong><span>Recover to drive again.</span></div>
+  <button id="wreck-recover" class="utility" type="button" title="Recover truck (R)">Recover truck</button>
+</aside>
 <div id="route-announcement" class="visually-hidden" role="status"></div>
 <section id="route-hud" aria-label="Driving directions" hidden>
  <span id="route-arrow" aria-hidden="true">↑</span>
