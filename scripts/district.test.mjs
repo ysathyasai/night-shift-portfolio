@@ -25,7 +25,7 @@ test("all nine stations and both ends of the original skyway remain driveable",(
   }
 });
 
-test("Field Lab and Lookout connect the Observatory to Garage and close the Outer Loop",()=>{
+test("Field Lab and Signal Run connect the Observatory to Garage and close the Outer Loop",()=>{
   go({x:-14.2,z:1.65},[-14.2,3.12],[-30.2,3.12],[-30.2,2.65]);
   go({x:-30.2,z:2.65},[-29.81,2.65],[-29.81,-25.2],[-24.7,-25.2],[-24.7,-27]);
   go({x:-24.7,z:-27},[-24.7,-21.90],[12.2,-21.90],[12.2,-10.15],[15.2,-10.15]);
@@ -76,7 +76,7 @@ for(const software of [true,false])test(`${software?"Software":"WebGL"} district
   assert.deepEqual(anchors.field,[-32.25,4,-2.1]);
   assert.deepEqual(anchors.lookout,[-24.3,4.3,-30.9]);
   const actions=new Set(hit.map(o=>o.userData.action));
-  for(const a of ["radio","garage","links","field","lookout","view:west","view:city","view:loop","link:github","link:linkedin","link:dev","link:medium"])assert.ok(actions.has(a),a);
+  for(const a of ["radio","garage","links","field","lookout","link:github","link:linkedin","link:dev","link:medium"])assert.ok(actions.has(a),a);
   const signOrigins=[[-4.57,1.62,18], [4.57,1.62,18], [-4.6,1.62,20.6], [4.6,1.62,20.6]];
   animate(0,false);
   scene.updateMatrixWorld(true);
@@ -84,10 +84,11 @@ for(const software of [true,false])test(`${software?"Software":"WebGL"} district
     const ray=new T.Raycaster(new T.Vector3(...signOrigins[i]),new T.Vector3(0,0,-1));
     assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,`link:${id}`);
   }
-  const viewTargets=[[-29.72,1.23,-28.62],[-24.46,1.23,-33.40],[-19.32,1.23,-28.62]];
-  for(const [i,id] of ["west","city","loop"].entries()){
-    const ray=new T.Raycaster(new T.Vector3(...viewTargets[i]),new T.Vector3(0,0,-1));
-    assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,`view:${id}`);
+  assert.ok(![...actions].some(a=>a.startsWith("view:")));
+  const boardTargets=[[-29.72,1.23,-28.62],[-24.46,1.23,-33.40],[-19.32,1.23,-28.62]];
+  for(const origin of boardTargets){
+    const ray=new T.Raycaster(new T.Vector3(...origin),new T.Vector3(0,0,-1));
+    assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,"lookout");
   }
   const snapshot=()=>{const a=[];scene.traverse(o=>a.push(...o.matrix.elements));return a;};
   const atRest=snapshot();
