@@ -99,3 +99,8 @@ body[data-home-view="garage"] .mast .retro-dock {
 @media (max-width:760px) {
   body[data-home-view="garage"] .mast.retro-ready { inset-inline-end: max(.72rem, env(safe-area-inset-right)); }
 }
+
+.boost-option-tip { display:none; }
+@media (max-width:760px) {
+  .boost-option-tip { display:block; grid-column:1 / -1; margin:.15rem .16rem .05rem; font:650 .68rem/1.35 var(--mono); color:#d2e3bd; }
+}

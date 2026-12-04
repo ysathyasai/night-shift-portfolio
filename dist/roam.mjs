@@ -82,13 +82,13 @@ export function canDrive(x,z) {
  return Number.isFinite(x)&&Number.isFinite(z)&&
   DRIVE_FLOORS.some(r=>contains(r,x,z))&&!DRIVE_OBSTACLES.some(r=>contains(r,x,z));
 }
-export function stepCart(p,dx,dz) {
+export function stepCart(p,dx,dz,blocked) {
  // Axis-separated movement slides along the walls rather than sticking to a corner.
  if(!Number.isFinite(dx)||!Number.isFinite(dz))return p;
  const n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.17));
  for(let i=0;i<n;i++){
-   if(canDrive(p.x+dx/n,p.z))p.x+=dx/n;
-   if(canDrive(p.x,p.z+dz/n))p.z+=dz/n;
+   if(canDrive(p.x+dx/n,p.z)&&!blocked?.(p.x+dx/n,p.z))p.x+=dx/n;
+   if(canDrive(p.x,p.z+dz/n)&&!blocked?.(p.x,p.z+dz/n))p.z+=dz/n;
  }
  return p;
 }
@@ -106,4 +106,55 @@ export function nearestStation(p,radius=3.3) {
   if(d<=bestDistance){best=s;bestDistance=d;}
  }
  return best||undefined;
+}
+
+// Only loose, marked crates can break. Keep the station collision boxes intact.
+export const NITRO_PROPS=[
+ {id:"launch-crate",x:-.92,z:2.42,radius:.61},
+ {id:"east-crate",x:5.15,z:4.48,radius:.60},
+ {id:"west-crate",x:-5.5,z:3.23,radius:.57},
+];
+export const NITRO_WINDOW=410, NITRO_TIME=940;
+export function createNitro() {
+ let press=null, tap=null, until=-Infinity, lockedUntil=-Infinity;
+ return {
+  press(id,kind,now) {
+   if(press || !Number.isFinite(now))return false;
+   press={id,kind,at:now};
+   const pair=tap && tap.kind===kind && now-tap.at<=NITRO_WINDOW && now>=tap.released;
+   tap=null;
+   if(!pair||now<lockedUntil)return false;
+   press.fired=true;until=now+NITRO_TIME;lockedUntil=until+430;return true;
+  },
+  release(id,now,cancelled=false) {
+   if(press?.id!==id)return;
+   if(cancelled && press.fired)until=-Infinity;
+   tap=!cancelled&&!press.fired&&now-press.at<=260&&now>=press.at
+     ? {kind:press.kind,at:press.at,released:now} : null;
+   press=null;
+  },
+  active(now){return now<until;},
+  cancel(){press=tap=null;until=-Infinity;},
+  reset(){press=tap=null;until=lockedUntil=-Infinity;}
+ };
+}
+
+export function hitsLooseProp(prop,x,z,radius=prop.radius) {
+ return (x-prop.x)**2+(z-prop.z)**2<=radius**2;
+}
+
+// Sweep through small steps so rapid movement never tunnels through a fixed object.
+// A boost can cross an open deck edge, but not a wall. The caller handles recovery.
+export function stepBoost(p,dx,dz,visit) {
+ if(!Number.isFinite(dx)||!Number.isFinite(dz))return null;
+ const parts=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.115));
+ for(let i=0;i<parts;i++){
+  const x=p.x+dx/parts,z=p.z+dz/parts;
+  if(DRIVE_OBSTACLES.some(r=>contains(r,x,z)))return "impact";
+  const onDeck=DRIVE_FLOORS.some(r=>contains(r,x,z));
+  p.x=x;p.z=z;
+  if(!onDeck)return "fall";
+  visit?.(x,z);
+ }
+ return null;
 }

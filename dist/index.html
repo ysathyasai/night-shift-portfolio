@@ -34,11 +34,11 @@
 <link rel="stylesheet" href="route.css">
 <link rel="stylesheet" href="portfolio.css?v=unified1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
-<link rel="stylesheet" href="garage-first.css?v=intro-name1">
-<script type="module" src="portfolio-chat.mjs?v=intro-name1"></script>
+<link rel="stylesheet" href="garage-first.css?v=boost1">
+<script type="module" src="portfolio-chat.mjs?v=boost1"></script>
 <script src="config.js" defer></script><script src="app.js?v=welcome10" defer></script>
-<script src="garage-start.js?v=intro-name1" defer></script>
-<script type="module" src="station-audio.mjs?v=garage2"></script>
+<script src="garage-start.js?v=boost1" defer></script>
+<script type="module" src="station-audio.mjs?v=boost1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
 <script type="module" src="retro-nav.mjs?v=unified1"></script>
@@ -146,10 +146,10 @@
 </div>
 <div class="world-controls" aria-label="Workshop controls">
 <button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
-<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button></div>
+<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button><p class="boost-option-tip">Free drive: double-tap ↑ for nitro.</p></div>
 <div class="drive-bar">
 <div class="dpad" aria-label="Move the cart">
-<button data-drive="forward" type="button" aria-label="Move forward">↑</button>
+<button data-drive="forward" type="button" aria-label="Move forward" aria-describedby="boost-instruction" title="Double-tap to boost">↑</button>
 <button data-drive="left" type="button" aria-label="Move left">←</button>
 <button data-drive="back" type="button" aria-label="Move backward">↓</button>
 <button data-drive="right" type="button" aria-label="Move right">→</button>
@@ -178,7 +178,8 @@
 <nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Signal Run</a><a href="#pocket">Pocket Lab</a><a href="#chess">Chess Arcade</a><a href="#chat">AI Terminal</a></nav>
 <button class="utility" id="overview-action" type="button">Back to the starting point</button>
 </section>
-<p class="world-hint"><span class="hint-desktop">WASD or arrows · Drag to look · C changes view · E enters · R resets</span><span class="hint-mobile">Hold arrows to move · Drag to look</span></p>
+<p class="world-hint"><span class="hint-desktop">WASD or arrows · Double-tap W / ↑ to boost · Drag to look · R resets</span><span class="hint-mobile">Hold arrows to move · Double-tap ↑ to boost · Drag to look</span></p>
+<span class="visually-hidden" id="boost-instruction">Double-tap forward to boost in free drive.</span>
 <div id="world-status" class="visually-hidden" role="status"></div>
 <div id="route-announcement" class="visually-hidden" role="status"></div>
 <section id="route-hud" aria-label="Driving directions" hidden>
@@ -321,7 +322,7 @@
 <div class="garage-folds">
 <details open><summary><small>01 / GEOMETRY</small><strong>The world is built from shapes.</strong></summary><p>The cart, stations, bridges and props are built in Three.js. A lightweight collision map keeps the cart on rooftops and through the bridge openings.</p></details>
 <details><summary><small>02 / RENDERING</small><strong>There are two ways to draw it.</strong></summary><p>WebGL2 renders the full scene when available. Otherwise a lighter canvas renderer draws the actual 3D geometry so you can still drive rather than switch to a screenshot.</p></details>
-<details><summary><small>03 / SOUND</small><strong>The radio is synthesized in the browser.</strong></summary><p>Original loops and sound cues are generated using Web Audio. Sound is off until you enable it. No soundtrack download, microphone access, or music streaming is needed.</p></details>
+<details><summary><small>03 / SOUND</small><strong>The radio is synthesized in the browser.</strong></summary><p>Original loops and sound cues are generated using Web Audio. Sound starts when you launch the garage. Mute it any time under Sound; your choice is remembered. The radio uses no microphone, streaming, or audio downloads.</p></details>
 </div>
 <p class="garage-credit">Creative reference: <a href="https://bruno-simon.com/" target="_blank" rel="noopener noreferrer">Bruno Simon’s portfolio</a> and <a href="https://github.com/brunosimon/folio-2025" target="_blank" rel="noopener noreferrer">published source</a>. The Night Shift world and audio are original.</p>
 </section>
@@ -426,7 +427,7 @@
       <button id="chat-close" class="chat-button" type="button">Close</button>
     </header>
     <div class="chat-body" id="chat-body">
-      <p id="chat-privacy">For questions about Yejju Sathya Sai’s public work. Questions may be sent to Google Gemini. Don’t include personal or sensitive information. This site doesn’t save your chat.</p>
+      <p id="chat-privacy">For questions about Yejju Sathya Sai’s public work. Suggested questions have prewritten answers. Other questions may be sent to Google Gemini. Don’t include personal or sensitive information. This site doesn’t save your chat.</p>
       <div class="chat-prompts" role="group" aria-label="Suggested questions">
         <button class="chat-button" type="button" data-question="What is StudyHub, and what did Yejju Sathya Sai contribute?">StudyHub</button>
         <button class="chat-button" type="button" data-question="How was Night Shift built?">Night Shift</button>
