@@ -135,3 +135,22 @@ if(portrait && /^assets\/[a-z0-9._-]+\.(avif|webp|png|jpe?g)$/i.test(photoPath))
     ],{duration:640,easing:"ease-out"});
   });
 }
+
+// A nod to the first portfolio. Only the tab title changes: hashes are reserved
+// for the map and station links, and the signal-bars favicon never changes.
+{
+  const title=document.title, reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  const moods=["🙂","😊","😃","😆","😁","😐","😕","🙁","🫤","😢","🥹","😏","😮","😐"];
+  let frame=0,timer;
+  const step=()=>{const mood=moods[frame++%moods.length];document.title=mood+" "+title+" "+mood;};
+  function sync(){
+    clearInterval(timer);
+    if(document.hidden||reduced.matches){document.title=title;return;}
+    step();timer=setInterval(step,900);
+  }
+  reduced.addEventListener?.("change",sync);
+  document.addEventListener("visibilitychange",sync);
+  addEventListener("pagehide",()=>clearInterval(timer));
+  addEventListener("pageshow",sync);
+  sync();
+}

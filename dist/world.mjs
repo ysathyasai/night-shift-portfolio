@@ -1,3 +1,4 @@
+import {addCity} from "./city.mjs";
 import {renderResolution} from "./quality.mjs";
 import * as T from "./vendor/three.module.min.js";
 import {SOCIAL,placeSocial,socialAt} from "./social.mjs";
@@ -78,17 +79,7 @@ async function createWorld(){
   function anchor(name,coords){anchors[name]=new T.Vector3(...coords);}
   let seed=6237;
   function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  // Figurative night skyline and warm city windows. No third-party models.
-  const city=[m(0x243942),m(0x2e4148),m(0x344a4d),m(0x3b5354)];
-  for(let x=-26;x<=27;x+=lowDetail?3.55:2.05){
-    const w=1.1+rnd()*.82,d=1.25+rnd(),h=1.85+rnd()*4.9,z=-13-rnd()*3.0;
-    box(scene,[w,h,d],[x,h*.5-2.35,z],city[Math.floor(rnd()*city.length)],-21);
-    for(let j=0;j<Math.min(lowDetail?2:4,h/.75);j++) {
-      const row=rnd()>.52?palette.amber:flat(0x758f7c);
-      for(let i=0;i<2;i++)if(rnd()>.32)box(scene,[.15,.12,.016],[x+(i-.5)*w*.44,-1.65+j*.72,z+d*.5+.015],row,-20);
-    }
-    if(rnd()>.78)cyl(scene,.022,.035,.62,[x,h-2.08,z],palette.edge,-20,undefined,5);
-  }
+  const cityscape=addCity(T,scene,DRIVE_FLOORS,{light:lowDetail});
   const moon=mesh(scene,new T.SphereGeometry(1.42,20,12),[2.7,9.4,-23],flat(0xf4d69b),-25);
   moon.scale.y=1.02;
   const starMat=flat(0xbad1b0);
@@ -419,6 +410,8 @@ async function createWorld(){
       if(scene.fog)scene.fog.density=lowDetail?.025:.014;
     }
     cam.updateMatrixWorld();
+    const cityFocus=roaming?pos:current.look;
+    cityscape.update(cityFocus.x,cityFocus.z,{overview:wideView||Boolean(arrival),motion:motion&&!reduced.matches,now:paintAt});
     world.dataset.overview=wideView?"full":"local";
     guide?.update(pos,current.az);
     display.render(scene,cam);
