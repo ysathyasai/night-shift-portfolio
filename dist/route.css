@@ -1,0 +1,25 @@
+/* Compact navigation shared across desktop, touch and the software renderer. */
+#route-picker{margin:.47rem 0 .65rem;border-block:1px solid #638073;padding:.53rem 0}
+#route-picker label{display:block;margin-bottom:.32rem}
+.route-picker-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.33rem}
+.route-picker-controls select{font:700 .85rem var(--mono);color:#f1ead1;background:#172b32;border:1px solid #7d988b;border-radius:.24rem;padding:.36rem;width:100%;min-width:0}
+#route-picker p{margin:.34rem 0 0;color:#cbd8cb;font-size:.77rem;line-height:1.35}
+#route-picker #route-error{color:#ffd0a6}
+#guide-map-route{stroke:#ffe19a;stroke-width:1;stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-dasharray:1.35 1.05}
+#route-hud{position:fixed;right:var(--edge);top:5.45rem;z-index:3;display:flex;align-items:center;gap:.55rem;width:max-content;max-width:calc(100vw - 1.4rem);background:#172b33f5;color:#efe9d1;border:1px solid #bdab7e;border-radius:.4rem;padding:.38rem .42rem;box-shadow:0 .3rem .95rem #0004}
+#route-hud[hidden],#route-hud button[hidden],#guide-map-route[hidden]{display:none}
+#route-hud .label{font-size:.57rem;color:#ffe19a;letter-spacing:.1em;margin:0}
+#route-hud strong,#route-remaining{display:block;font:700 .84rem/1.25 var(--mono)}
+#route-remaining{font-weight:500;font-size:.68rem;color:#d7dbc4}
+#route-arrow{display:grid;place-items:center;color:#ffe19a;font:bold 1.55rem/1 sans-serif;margin:.12rem;width:1.65rem;height:1.65rem;flex:none}
+#route-hud[data-phase="arrived"] #route-arrow{font-size:0;transform:none!important}
+#route-hud[data-phase="arrived"] #route-arrow::after{content:"✓";font-size:1.35rem}
+#route-cancel{height:36px;min-width:36px;margin-left:.22rem;font-size:1.1rem}
+body:not([data-station="home"]) #route-hud,body.arriving #route-hud,body[data-racing="true"] #route-hud{display:none}
+@media(max-width:760px){
+  #route-hud{top:3.65rem;right:.65rem}
+  #route-cancel,#route-arrive,.route-picker-controls select,.route-picker-controls button{min-height:44px}
+  #route-cancel{min-width:44px}
+  #route-hud strong{font-size:.79rem}
+  #district-map svg{max-height:min(36vh,18rem)}
+}

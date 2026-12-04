@@ -261,6 +261,7 @@ async function createWorld(){
   const pos={...START}, velocity={x:0,z:0},driveSpeed=8.7;
   const pointerActions=new Map(),keyboardActions=new Map();
   const projected=new T.Vector3(),ray=new T.Raycaster(),cursor=new T.Vector2();
+  let guide=null,guideLoad=null,pendingRoute=0;
   const startDriving=document.querySelector("#start-driving"), endDriving=document.querySelector("#end-driving");
   const extra=document.querySelector("#drive-extra"), extraToggle=document.querySelector("#drive-options");
   function closeExtra(){extra.dataset.open="false";extraToggle.setAttribute("aria-expanded","false");}
@@ -273,7 +274,7 @@ async function createWorld(){
     pad[0].focus({preventScroll:true});
   });
   endDriving.addEventListener("click",()=>{
-    clearInput();setMap(false);choose("home");
+    clearInput();guide?.cancel();pendingRoute++;setMap(false);choose("home");
     startDriving.focus({preventScroll:true});
   });
   extraToggle.addEventListener("click",()=>{
@@ -281,7 +282,7 @@ async function createWorld(){
     extraToggle.setAttribute("aria-expanded",String(open));
   });
   extra.addEventListener("click",e=>{
-    if(e.target.closest("button")){closeExtra();if(smallScreen.matches)extraToggle.focus({preventScroll:true});}
+    if(e.target.closest("button")){closeExtra();if(smallScreen.matches&&e.target.id!=="route-picker-open")extraToggle.focus({preventScroll:true});}
   });
   function setDriveCamera(){
     goal.el=.48;goal.dist=innerWidth<=760?21.3:17.7;
@@ -348,6 +349,7 @@ async function createWorld(){
     const horizontal=Math.cos(current.el)*current.dist;
     cam.position.set(current.look.x+Math.sin(current.az)*horizontal,current.look.y+Math.sin(current.el)*current.dist,current.look.z+Math.cos(current.az)*horizontal);
     cam.lookAt(current.look);cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    guide?.update(pos,current.az);
     display.render(scene,cam);
     if(lowDetail){
       const cost=performance.now()-paintAt;
@@ -485,6 +487,7 @@ async function createWorld(){
   else window.addEventListener("resize",resize,{passive:true});
   window.addEventListener("stationchange",event=>{
     clearInput();
+    if(event.detail!=="home"){pendingRoute++;guide?.cancel();}
     setMap(false);choose(event.detail);
   });
   function setMap(open){
@@ -494,11 +497,42 @@ async function createWorld(){
     reset.setAttribute("aria-expanded",String(open));
   }
   reset.addEventListener("click",()=>setMap(mapPanel.hidden));
+  const routeForm=document.querySelector("#route-picker"),routeSelect=document.querySelector("#route-destination"),
+    routeError=document.querySelector("#route-error"), routeContext=document.querySelector("#route-stop-context");
+  const descriptions={projects:"Try StudyHub and explore the featured projects.",writing:"Read the notes behind the builds.",about:"Meet the maker and open My Journey.",contact:"Send a message from the relay station.",links:"Find the real profile and contact links.",garage:"See how the cart and the 3D site work.",radio:"Pick one of the original tracks.",field:"Trace a linked list, one step at a time.",lookout:"Try the rooftop time trials.",pocket:"Replay the TinyLlama experiment on Android.",chess:"Play the terminal chess finish and export a PGN."};
+  for(const stop of STATIONS){const option=new Option(stop.name,stop.id);routeSelect.add(option);}
+  routeSelect.value="pocket";
+  function describeRoute(){routeContext.textContent=descriptions[routeSelect.value];routeError.hidden=true;}
+  describeRoute();routeSelect.addEventListener("change",describeRoute);
+  document.querySelector("#route-picker-open").addEventListener("click",()=>{
+    setMap(true);routeSelect.focus();
+  });
+  routeForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(race?.active()){routeError.textContent="Exit the time trial before setting a driving route.";routeError.hidden=false;return;}
+    const target=STATIONS.find(stop=>stop.id===routeSelect.value);if(!target)return;
+    const request=++pendingRoute;
+    const submit=routeForm.querySelector("button");submit.disabled=true;routeError.hidden=true;
+    try{
+      guideLoad??=import("./route-guide.mjs");
+      const mod=await guideLoad;
+      if(request!==pendingRoute)return;
+      guide??=mod.createRouteGuide({T,scene,mesh,flat,schedule,openStation:id=>{location.hash=id;}});
+      if(!guide.set(target,pos))throw Error("No route from this position.");
+      finishArrival(false);setRoaming(true);setDriveCamera();setMap(false);
+      (smallScreen.matches?pad[0]:reset).focus({preventScroll:true});
+    }catch(e){
+      guideLoad=null;routeError.hidden=false;
+      routeError.textContent="Couldn’t set a route here. Try moving onto a main lane first.";
+    }finally{submit.disabled=false;}
+  });
   function resetCart(){
     if(race?.active()){setMap(false);race.restart();window.dispatchEvent(new Event("cartreset"));return;}
     clearInput();finishArrival(false);Object.assign(pos,START);cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);cart.rotation.set(0,0,0);cartYaw=0;steer=0;
     world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);
-    updateMap();setMap(false);choose("home");window.dispatchEvent(new Event("cartreset"));
+    updateMap();setMap(false);choose("home");
+    if(guide?.active()){setRoaming(true);setDriveCamera();schedule();}
+    window.dispatchEvent(new Event("cartreset"));
   }
   document.querySelector("#overview-action").addEventListener("click",resetCart);
   document.querySelector("#cart-reset").addEventListener("click",resetCart);
@@ -632,7 +666,7 @@ async function createWorld(){
   window.addEventListener("keyup",e=>{keyboardActions.delete(e.key.toLowerCase());});
   world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);
   function placeRaceCart(point,{az=Math.PI}={}){
-    clearInput();finishArrival(false);setMap(false);
+    clearInput();pendingRoute++;guide?.cancel();finishArrival(false);setMap(false);
     Object.assign(pos,{x:point.x,z:point.z});
     cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);
     goal.az=az;cartYaw=az;cart.rotation.set(0,az,0);steer=0;

@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css">
 <link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="route.css">
 <script src="config.js" defer></script><script src="app.js" defer></script>
 <script type="module" src="world.mjs"></script>
 <script type="module" src="workbench.mjs"></script>
@@ -58,7 +59,7 @@
 </div>
 <div class="world-controls" aria-label="Workshop controls">
 <button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
-<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="end-driving" class="utility" type="button">Back to welcome</button></div>
+<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button><button id="end-driving" class="utility" type="button">Back to welcome</button></div>
 <div class="drive-bar">
 <div class="dpad" aria-label="Move the cart">
 <button data-drive="forward" type="button" aria-label="Move forward">↑</button>
@@ -77,13 +78,26 @@
 <g class="schematic-roofs"><rect x="-4" y="-45" width="14" height="17" rx=".8"/><rect x="20" y="-45" width="15" height="17" rx=".8"/><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
 <g class="schematic-labels"><text x="-31" y="-3">FIELD LAB</text><text x="-24" y="-31">RACE</text><text x="-15" y="-1">ABOUT</text><text x="0" y="-1">WORKSHOP</text><text x="0" y="16">LINK YARD</text><text x="16" y="-1">CONTACT</text><text x="17" y="-14">GARAGE</text><text x="29" y="-1">RADIO</text></g>
 <g class="schematic-labels maker-labels"><text x="3" y="-41">POCKET LAB</text><text x="27.5" y="-41">CHESS</text></g>
-<polyline id="race-map-route" points="" hidden/><circle id="race-map-target" cx="0" cy="0" r="1.8" hidden/><circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
+<polyline id="guide-map-route" points="" hidden/><polyline id="race-map-route" points="" hidden/><circle id="race-map-target" cx="0" cy="0" r="1.8" hidden/><circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
 </svg>
+<form id="route-picker" aria-label="Set a driving route">
+<label class="label" for="route-destination">Drive to a stop</label>
+<div class="route-picker-controls"><select id="route-destination" aria-describedby="route-stop-context"></select><button type="submit" class="utility">Set route</button></div>
+<p id="route-stop-context">Follow gold arrows through the rooftops.</p>
+<p id="route-error" role="status" hidden></p>
+</form>
 <nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Signal Run</a><a href="#pocket">Pocket Lab</a><a href="#chess">Chess Arcade</a></nav>
 <button class="utility" id="overview-action" type="button">Back to the starting point</button>
 </section>
 <p class="world-hint"><span class="hint-desktop">WASD or arrows · Drag to look · E to enter · R to reset</span><span class="hint-mobile">Hold arrows to move · Drag to look</span></p>
 <div id="world-status" class="visually-hidden" role="status"></div>
+<div id="route-announcement" class="visually-hidden" role="status"></div>
+<section id="route-hud" aria-label="Driving directions" hidden>
+ <span id="route-arrow" aria-hidden="true">↑</span>
+ <div><p class="label">Wayfinder</p><strong></strong><span id="route-remaining"></span></div>
+ <button type="button" class="utility" id="route-arrive" hidden>Open stop</button>
+ <button type="button" class="utility" id="route-cancel" aria-label="Clear driving route">×</button>
+</section>
 <section id="race-hud" class="race-hud" aria-label="Signal Run controls and timing" hidden>
  <div class="race-hud-top"><p class="label" id="race-hud-mode">SIGNAL RUN</p><strong id="race-gate-count"></strong></div>
  <div class="race-hud-row"><strong id="race-clock" class="race-clock">0:00.00</strong><span id="race-turn" class="race-turn" aria-hidden="true"><b>↑</b></span></div>
