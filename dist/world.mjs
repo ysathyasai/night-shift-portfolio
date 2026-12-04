@@ -1,3 +1,4 @@
+import {renderResolution} from "./quality.mjs";
 import * as T from "./vendor/three.module.min.js";
 import {SOCIAL,placeSocial,socialAt} from "./social.mjs";
 import {createRaceOverlay} from "./race-overlay.mjs";
@@ -21,8 +22,9 @@ async function createWorld(){
   if(!display){const {createCanvasRenderer}=await import("./paint.mjs");display=createCanvasRenderer(T);software=true;}
   const smallScreen=matchMedia("(max-width:760px), (pointer:coarse)");
   const lowDetail=software||smallScreen.matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
-  let renderScale=Math.min(devicePixelRatio||1,lowDetail?(software?.9:1.10):1.55);
-  display.setPixelRatio(renderScale);
+  const resolution=renderResolution({dpr:devicePixelRatio||1,software,compact:smallScreen.matches});
+  display.setPixelRatio(resolution.scale);
+  world.dataset.renderScale=resolution.scale.toFixed(2);
   world.dataset.displayQuality=lowDetail?"light":"full";
   display.outputColorSpace=T.SRGBColorSpace;
   const surface=display.domElement;view.append(surface);world.dataset.renderer=software?"canvas3d":"webgl2";
@@ -256,7 +258,7 @@ async function createWorld(){
   };
   const current={az:.65,el:.49,dist:40.5,look:new T.Vector3()},goal={az:0,el:0,dist:0,look:new T.Vector3()};
   let station=document.body.dataset.station||"home", sizeW=0,sizeH=0, frame=0, firstFrame=true, moved=false, drag=null;
-  let arrival=null,drivingSound=0,cartYaw=0,steer=0,race,slowPaints=0;
+  let arrival=null,drivingSound=0,cartYaw=0,steer=0,race;
   let roaming=false, motion=!reduced.matches, ticks=0, lastTick=0, lastPaint=0, tourNumber=-1, wheelSum=0, wheelAt=0;
   const pos={...START}, velocity={x:0,z:0},driveSpeed=8.7;
   const pointerActions=new Map(),keyboardActions=new Map();
@@ -285,8 +287,10 @@ async function createWorld(){
     if(e.target.closest("button")){closeExtra();if(smallScreen.matches&&e.target.id!=="route-picker-open")extraToggle.focus({preventScroll:true});}
   });
   function setDriveCamera(){
-    goal.el=.48;goal.dist=innerWidth<=760?21.3:17.7;
-    goal.look.set(pos.x,innerWidth<=760?-.4:.45,pos.z-.85);
+    const narrow=innerWidth<=760;
+    goal.el=narrow?.52:.48;
+    goal.dist=narrow?(innerWidth<=350?18.5:19.7):17.7;
+    goal.look.set(pos.x,narrow?-.6:.45,pos.z-(narrow?1.28:.85));
   }
   function choose(name,immediate=false) {
     station=profiles[name]?name:"home";
@@ -351,13 +355,12 @@ async function createWorld(){
     cam.lookAt(current.look);cam.updateProjectionMatrix();cam.updateMatrixWorld();
     guide?.update(pos,current.az);
     display.render(scene,cam);
-    if(lowDetail){
-      const cost=performance.now()-paintAt;
-      slowPaints=cost>28?slowPaints+1:Math.max(0,slowPaints-1);
-      if(slowPaints>=5&&renderScale>.72){
-        slowPaints=0;renderScale=Math.max(.72,renderScale-.12);
-        display.setPixelRatio(renderScale);display.setSize(width,height,false);
-      }
+    const changed=resolution.sample(performance.now()-paintAt,roaming||Boolean(arrival));
+    if(changed){
+      display.setPixelRatio(resolution.scale);display.setSize(width,height,false);
+      world.dataset.renderScale=resolution.scale.toFixed(2);
+      // Changing the backing size clears it. Repaint even if idle.
+      display.render(scene,cam);
     }
     const labels=[];const closest=height&&width<=760&&roaming?(nearestStation(pos,4.2)?.id||""):null;
     for(const link of markers){

@@ -27,6 +27,7 @@ export function createCanvasRenderer(T) {
     render(scene,camera){
       scene.updateMatrixWorld(true);
       ctx.setTransform(scale,0,0,scale,0,0);
+      ctx.imageSmoothingQuality="high";
       const sky=ctx.createLinearGradient(0,0,0,height);sky.addColorStop(0,"#101b28");sky.addColorStop(.62,"#2f5756");sky.addColorStop(1,"#1b3738");ctx.fillStyle=sky;ctx.fillRect(0,0,width,height);
       const tris=[];
       viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);

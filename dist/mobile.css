@@ -8,7 +8,13 @@
   .hero p{max-width:none;font-size:.84rem;line-height:1.4;margin:0 0 .58rem}
   .hero-links{gap:.35rem;flex-wrap:nowrap;font-size:.72rem}
   .hero-links a:first-child,#start-driving{display:inline-flex;justify-content:center;align-items:center;text-align:center;min-height:44px;padding:.52rem .58rem;white-space:normal}
-  .hero-links .hero-mile{display:none}
+  .hero-links{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+  .hero-links .hero-mile{order:3;grid-column:1/-1;padding:.22rem 0;min-height:32px;display:flex;align-items:center;color:#dce6ba}
+  .hero-links .hero-mile::after{content:" ↗";padding-left:.32rem}
+  .hero-links a:first-child,#start-driving{width:100%}
+  #start-driving{justify-content:center}
+  #world canvas{image-rendering:auto}
+  #drawer-body .destination-page>p:not(.label){font-size:1rem;line-height:1.55}
   #start-driving{pointer-events:auto;color:#e3ead6;background:#223941;border-color:#7a9286}
   body[data-station="home"]:not([data-roaming="true"]) .world-controls,body[data-station="home"]:not([data-roaming="true"]) .world-hint{display:none}
   body[data-station="home"][data-roaming="true"] .hero{display:none}
