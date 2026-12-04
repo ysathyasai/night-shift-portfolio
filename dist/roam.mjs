@@ -116,26 +116,29 @@ export const NITRO_PROPS=[
 ];
 export const NITRO_WINDOW=410, NITRO_TIME=940;
 export function createNitro() {
- let press=null, tap=null, until=-Infinity, lockedUntil=-Infinity;
+ let press=null, tap=null, burst=0, lockedUntil=-Infinity;
  return {
   press(id,kind,now) {
    if(press || !Number.isFinite(now))return false;
    press={id,kind,at:now};
    const pair=tap && tap.kind===kind && now-tap.at<=NITRO_WINDOW && now>=tap.released;
    tap=null;
-   if(!pair||now<lockedUntil)return false;
-   press.fired=true;until=now+NITRO_TIME;lockedUntil=until+430;return true;
+   if(!pair||burst>0||now<lockedUntil)return false;
+   press.fired=true;burst=NITRO_TIME;lockedUntil=now+NITRO_TIME+430;return true;
   },
   release(id,now,cancelled=false) {
    if(press?.id!==id)return;
-   if(cancelled && press.fired)until=-Infinity;
+   if(cancelled && press.fired)burst=0;
    tap=!cancelled&&!press.fired&&now-press.at<=260&&now>=press.at
      ? {kind:press.kind,at:press.at,released:now} : null;
    press=null;
   },
-  active(now){return now<until;},
-  cancel(){press=tap=null;until=-Infinity;},
-  reset(){press=tap=null;until=lockedUntil=-Infinity;}
+  // Count drive simulation time, not wall time: a backed-up GPU must not
+  // consume the burst before the truck has had a chance to move.
+  advance(ms){if(Number.isFinite(ms)&&ms>0)burst=Math.max(0,burst-ms);},
+  active(){return burst>0;},
+  cancel(){press=tap=null;burst=0;},
+  reset(){press=tap=null;burst=0;lockedUntil=-Infinity;}
  };
 }
 

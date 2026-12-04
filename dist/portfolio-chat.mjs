@@ -17,6 +17,8 @@ let openedBy;
 let pending;
 let staticOnly = false;
 let atStation = false;
+// Cycle the delivery style without storing messages or sending chat history.
+let nextReplyStyle = 0;
 const isOpen = () => dialog.open || atStation;
 const quickLabel = "Quick answer · prewritten";
 
@@ -83,12 +85,13 @@ async function ask(raw) {
   let label = "Gemini · AI";
   try {
     if (staticOnly || !/^https?:$/.test(location.protocol)) throw new Error("Static site");
+    const replyStyle = (nextReplyStyle++ % 4).toString();
     const response = await fetch("/api/portfolio-chat", {
       method: "POST",
       mode: "same-origin",
       credentials: "omit",
       cache: "no-store",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Portfolio-Reply-Style": replyStyle },
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(20000)]),
       body: JSON.stringify({ question }),
     });

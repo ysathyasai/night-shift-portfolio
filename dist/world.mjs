@@ -3,7 +3,7 @@ import * as T from "./vendor/three.module.min.js";
 import {SOCIAL,placeSocial,socialAt} from "./social.mjs?v=profiles2";
 import {updateLocality} from "./locality.mjs";
 import {addDistrict} from "./district.mjs?v=garage2";
-import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation, createNitro, stepBoost, NITRO_PROPS, hitsLooseProp} from "./roam.mjs?v=nitro1";
+import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation, createNitro, stepBoost, NITRO_PROPS, hitsLooseProp} from "./roam.mjs?v=nitro2";
 const view=document.querySelector("#viewport"),world=document.querySelector("#world");
 const status=document.querySelector("#world-status"), markers=[...document.querySelectorAll("[data-marker]")];
 const reset=document.querySelector("#orbit-reset"),mapPanel=document.querySelector("#district-map"),use=document.querySelector("#world-use"),motionButton=document.querySelector("#motion-control");
@@ -681,7 +681,7 @@ async function createWorld(){
   }
   function advanceCart(actions,seconds,nudge=false,now=performance.now()){
     if(crash)return 0;
-    const boosted=nitro.active(now)&&!race?.active()&&!actions.has("back");
+    const boosted=nitro.active()&&!race?.active()&&!actions.has("back");
     if(boosted&&!actions.has("forward"))actions.add("forward");
     syncNitro(boosted);
     const desired=moveVector(actions,goal.az), pressed=desired.x!==0||desired.z!==0;
@@ -746,7 +746,7 @@ async function createWorld(){
     const dt=lastTick?Math.min((now-lastTick)/1e3,.085):1/60;lastTick=now;
     const canPaint=!lowDetail||ticks===0||now-lastPaint>=32;
     const seconds=now/1000, actions=effectiveActions();
-    const launched=nitro.active(now);
+    const launched=nitro.active();
     syncNitro(launched);
     const driving=station==="home"&&mapPanel.hidden&&!crash&&(actions.size>0||launched||Math.hypot(velocity.x,velocity.z)>=.12);
     const wasSpeed=Number(world.dataset.cartSpeed);
@@ -754,6 +754,7 @@ async function createWorld(){
     let moved=0;
     if(driving){
       moved=Math.min(1,advanceCart(actions,dt,false,now)/Math.max(.005,driveSpeed*dt));
+      if(launched){nitro.advance(dt*1000);syncNitro(nitro.active());}
     }
     const crashFrame=animateCrash(now);
     const propFrame=updateProps(now);
@@ -945,7 +946,7 @@ async function createWorld(){
     function release(e){
       if(!pointerActions.delete(e.pointerId))return;
       nitro.release(`pointer:${e.pointerId}`,performance.now(),e.type!=="pointerup");
-      syncNitro(nitro.active(performance.now()));
+      syncNitro(nitro.active());
       if(![...pointerActions.values()].includes(button.dataset.drive))delete button.dataset.held;
     }
     button.addEventListener("pointerup",release);button.addEventListener("pointercancel",release);button.addEventListener("lostpointercapture",release);
