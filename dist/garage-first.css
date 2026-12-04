@@ -6,8 +6,7 @@ body:not([data-roaming="true"]) .mast.retro-ready {
   padding-block: .35rem;
   align-items: center;
 }
-body[data-home-view="garage"] .mast,
-body:not([data-station="home"]) .mast { background: #111f24f5; border-bottom: 1px solid #506459; }
+body[data-home-view="portfolio"]:not([data-station="home"]) .mast { background: #111f24f5; border-bottom: 1px solid #506459; }
 body[data-station="home"][data-home-view="garage"] { overflow: hidden; min-height: 100dvh; }
 body[data-station="home"][data-home-view="garage"] #world { visibility: visible; }
 body[data-station="home"][data-home-view="garage"] .folio,
@@ -69,9 +68,7 @@ body[data-home-view="garage"] #drawer { top: 4.1rem; }
 
 body[data-home-view="garage"][data-station="home"][data-roaming="true"][data-racing="true"] .garage-welcome { display: none; }
 
-/* The compact header shows only the wordmark and one clearly labeled Menu. */
-
-/* The Menu button is part of the header row, not positioned past its edge. */
+/* The static portfolio keeps its masthead. */
 .mast.retro-ready { padding-top: max(.4rem,env(safe-area-inset-top)); padding-bottom:.4rem; }
 .mast.retro-ready .retro-dock { position:relative; inset:auto; flex:0 0 auto; margin-inline-start:auto; }
 body[data-garage-reveal] :is(.world-controls,.world-hint,#markers) { visibility:hidden!important; }
@@ -80,3 +77,24 @@ body[data-garage-reveal] :is(.world-controls,.world-hint,#markers) { visibility:
 .mast.retro-ready .wordmark > span:nth-child(2) { display:inline; }
 
 body[data-station="home"][data-drive-requested="false"] #viewport canvas { visibility:hidden; }
+
+/* The garage gets the full screen. Keep just the corner Menu in the 3D view. */
+body[data-home-view="garage"] .mast {
+  position: fixed;
+  top: max(.58rem, env(safe-area-inset-top));
+  inset-inline: auto max(var(--edge), env(safe-area-inset-right));
+  width: max-content;
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+body[data-home-view="garage"] .mast > .wordmark { display: none; }
+body[data-home-view="garage"] .mast .retro-dock {
+  position: relative;
+  inset: auto;
+  margin: 0;
+}
+@media (max-width:760px) {
+  body[data-home-view="garage"] .mast { inset-inline-end: max(.72rem, env(safe-area-inset-right)); }
+}
