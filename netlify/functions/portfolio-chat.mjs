@@ -55,6 +55,11 @@ const fail = (status, code, extra) => json({ code }, status, extra);
 const scopeReply = { answer: "I can answer questions about Sathya’s public portfolio, but I don’t have a source for that. Try asking about a project, his writing, or how to reach him.", sourceIds: ["projects", "writing", "contact"] };
 
 export function createHandler({ env = process.env, fetcher = globalThis.fetch, timeoutMs = 6500 } = {}) {
+  const unavailable = (stage, upstreamStatus) => {
+    // Log only a fixed failure category and a numeric upstream status.
+    console.warn("[portfolio-chat]", stage, upstreamStatus ?? "");
+    return fail(503, "unavailable");
+  };
   return async function portfolioChat(request) {
     if (request.method !== "POST") return fail(405, "method", { Allow: "POST" });
     // Same-origin browser submissions only. This is not authentication; edge rate limits apply to all clients.
@@ -91,11 +96,11 @@ export function createHandler({ env = process.env, fetcher = globalThis.fetch, t
       });
       if (!response.ok) {
         void response.body?.cancel().catch(() => {});
-        return fail(503, "unavailable");
+        return unavailable("provider-http", response.status);
       }
       const data = await readJson(response.body, 24_576);
       const candidate = data.candidates?.[0];
-      if (candidate?.finishReason !== "STOP" || !Array.isArray(candidate.content?.parts)) return fail(503, "unavailable");
+      if (candidate?.finishReason !== "STOP" || !Array.isArray(candidate.content?.parts)) return unavailable("incomplete-response");
       const reply = JSON.parse(candidate.content.parts.filter((part) => part.thought !== true && typeof part.text === "string").map((part) => part.text).join(""));
       const ids = sourceIds(reply?.sourceIds);
       if (typeof reply?.answer !== "string" || !reply.answer.trim() || reply.answer.length > answerLimit) return fail(503, "unavailable");
@@ -103,9 +108,8 @@ export function createHandler({ env = process.env, fetcher = globalThis.fetch, t
       if (!ids.length) return json(scopeReply);
       if (hasContactDetails(reply.answer) || /(?:https?:\/\/|www\.|mailto:)/i.test(reply.answer)) return fail(503, "unavailable");
       return json({ answer: reply.answer.trim(), sourceIds: ids });
-    } catch {
-      // Do not log prompts, provider errors, or credentials.
-      return fail(503, "unavailable");
+    } catch (error) {
+      return unavailable(error?.name === "TimeoutError" || error?.name === "AbortError" ? "deadline" : error instanceof SyntaxError ? "reply-json" : "transport-or-format");
     }
   };
 }
