@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import { config, createHandler } from "../netlify/functions/portfolio-chat.mjs";
-import { guideReply, portfolioSources, sourceIds } from "../dist/portfolio-guide.mjs";
+import { guideReply, portfolioSources, quickReply, sourceIds } from "../dist/portfolio-guide.mjs";
 
 const host = "https://portfolio.example";
 const fakeKey = "mock-credential-not-real";
@@ -104,18 +105,74 @@ test("valid configurable model with timeout, and reject unsafe override", async 
   assert.equal((await invalid(request(sample))).status, 503);
 });
 
-test("destinations are portfolio fragments and general questions get a useful guide", async () => {
+test("destinations are portfolio fragments and the offline guide links useful sections", () => {
   assert.deepEqual(sourceIds(["studyhub", "__proto__", "studyhub", "nightshift", "dsa", "about"]), ["studyhub", "nightshift", "dsa"]);
   for (const source of Object.values(portfolioSources)) assert.match(source.href, /^#[a-z-]+(?:\/[a-z-]+)?$/);
   assert.deepEqual(guideReply("How did StudyHub and Night Shift work?").sourceIds, ["studyhub", "nightshift"]);
   assert.ok(guideReply("Where can I contact Sathya about internships?").sourceIds.includes("contact"));
   assert.deepEqual(guideReply("What is the capital of France?").sourceIds, ["projects", "about", "contact"]);
+  assert.deepEqual(config.rateLimit, {windowLimit: 6, windowSize: 60, aggregateBy: ["ip", "domain"]});
+});
+
+test("the four exact HTML suggestions have prewritten answers and never call Gemini", async () => {
+  const html = readFileSync(new URL("../dist/index.html", import.meta.url), "utf8");
+  const suggestions = [...html.matchAll(/data-question="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(suggestions.length, 4);
+  const handle = createHandler({env: {}, fetcher: () => assert.fail("quick answers do not use Gemini")});
+  assert.equal(quickReply(sample.question), undefined);
+  for (const [index, text] of suggestions.entries()) {
+    const local = quickReply(text);
+    assert.ok(local.answer);
+    assert.deepEqual(local.sourceIds, [["studyhub"], ["nightshift"], ["dsa"], ["contact"]][index]);
+    const result = await handle(request({question: " " + text + " "}));
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), {...local, mode: "prewritten"});
+  }
+});
+
+test("greetings, unclear input and unrelated questions retain distinct Gemini replies without citations", async () => {
+  const responses = new Map([
+    ["Hi!", "Hey! Ask me about Yejju Sathya Sai’s projects or writing."],
+    ["xzxzxzzz", "I couldn’t make out that question. Did you mean something about the portfolio?"],
+    ["What is the capital of France?", "I don’t cover geography here, but I can point you to the featured projects."],
+    ["What was StudyHub's download count?", "I don’t have a download count in the public portfolio."],
+  ]);
+  let calls = 0;
   const handle = createHandler({
     env: {GEMINI_API_KEY: fakeKey},
-    fetcher: async () => envelope({answer: "unrelated generated content", sourceIds: []}),
+    fetcher: async (_url, options) => {
+      calls++;
+      const payload = JSON.parse(options.body);
+      assert.match(payload.systemInstruction.parts[0].text, /without answering the unrelated request/);
+      const question = payload.contents[0].parts[0].text;
+      return envelope({answer: responses.get(question), sourceIds: []});
+    },
   });
-  assert.match((await (await handle(request(sample))).json()).answer, /don’t have a source/);
-  assert.deepEqual(config.rateLimit, {windowLimit: 6, windowSize: 60, aggregateBy: ["ip", "domain"]});
+  const answers = [];
+  for (const [question, answer] of responses) {
+    const result = await handle(request({question}));
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), {answer, sourceIds: []});
+    answers.push(answer);
+  }
+  assert.equal(calls, responses.size);
+  assert.equal(new Set(answers).size, responses.size);
+});
+
+test("uncited replies still reject private contact, links, markup, length and fabricated sources", async () => {
+  for (const reply of [
+    {answer: "Try hello@hidden.example", sourceIds: []},
+    {answer: "Try https://hidden.example", sourceIds: []},
+    {answer: "<img src=x>", sourceIds: []},
+    {answer: "I".repeat(301), sourceIds: []},
+    {answer: "Unverified sources", sourceIds: ["totally-real", "__proto__"]},
+    {answer: "Missing list"},
+  ]) {
+    const handler = createHandler({env: {GEMINI_API_KEY: fakeKey}, fetcher: async () => envelope(reply)});
+    const result = await handler(request({question: "hello"}));
+    assert.equal(result.status, 503);
+    assert.deepEqual(await result.json(), {code: "unavailable"});
+  }
 });
 
 test("retries a temporary Gemini 503 once on the same deadline", async () => {
