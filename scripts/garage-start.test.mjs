@@ -7,12 +7,12 @@ const source = readFileSync(new URL("../dist/garage-start.js", import.meta.url),
 const harnessSource = source.replace(/import\("\.\/world\.mjs[^"]*"\)/, "loadWorld()");
 assert.notEqual(harnessSource, source, "capture the real dynamic import boundary");
 
-function fixture({station = "home", homeView = "garage", reduced = false} = {}) {
+function fixture({station = "home", homeView = "garage", reduced = false, requested = homeView === "garage"} = {}) {
   const window = new EventTarget();
   const elements = new Map(), marks = [];
   const timers = new Map();
   let timer = 0, loads = 0, raceLoads = 0, starts = 0, observer, resolveWorld, rejectWorld;
-  const body = {dataset: {station, homeView}, classList: new Set()};
+  const body = {dataset: {station, homeView, driveRequested:String(requested)}, classList: new Set()};
   const document = {body,getElementById:id=>elements.get(id),querySelector:()=>null,querySelectorAll:()=>[]};
   body.classList.contains = body.classList.has;
   body.classList.remove = body.classList.delete;
@@ -40,8 +40,8 @@ function fixture({station = "home", homeView = "garage", reduced = false} = {}) 
   const flush = () => new Promise(resolve=>setImmediate(resolve));
   return {
     window,body,marks,element:id=>elements.get(id),loads:()=>loads,raceLoads:()=>raceLoads,starts:()=>starts,
-    go(next,view=body.dataset.homeView){
-      body.dataset.station=next;body.dataset.homeView=view;
+    go(next,view=body.dataset.homeView,drive=view==="garage"){
+      body.dataset.station=next;body.dataset.homeView=view;body.dataset.driveRequested=String(drive);
       if(next!=="home"||view!=="garage")body.dataset.roaming="false";
       window.dispatchEvent(new Event("nightshift:viewchange"));
     },
@@ -60,9 +60,12 @@ function fixture({station = "home", homeView = "garage", reduced = false} = {}) 
   };
 }
 
-test("the eligible default garage starts automatically after the static navigation",async()=>{
-  const f=fixture();
+test("welcome loads no engine; Start engine opts into the reveal",async()=>{
+  const f=fixture({requested:false});
+  await f.paint();
   assert.equal(f.loads(),0);
+  assert.equal(f.element("arrival-film").hidden,true);
+  f.go("home","garage",true);
   assert.equal(f.element("garage-welcome-status").hidden,false);
   assert.deepEqual(f.marks,["nightshift:projects-usable"]);
   await f.paint();
@@ -126,7 +129,7 @@ test("direct race link loads the engine and its optional course module only on r
   assert.equal(f.starts(),0);
 });
 
-test("cold startup restores the shutter reveal and delays identity until it clears",async()=>{
+test("an explicit engine start restores the shutter reveal",async()=>{
   const f=fixture();
   assert.equal(f.element("arrival-film").dataset.phase,"loading");
   await f.paint();await f.ready();

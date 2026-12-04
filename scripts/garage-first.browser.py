@@ -26,8 +26,11 @@ with sync_playwright() as p:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("request", lambda r: sent.append(r.url))
         page.goto(base, wait_until="domcontentloaded")
+        expect(page.locator(".garage-welcome")).to_be_visible()
+        assert not any("three.module" in url or "world.mjs" in url for url in sent), sent
+        page.get_by_role("button", name="Start engine", exact=True).click()
         ready(page)
-        assert page.evaluate("document.activeElement === document.body")
+        expect(page.locator(".garage-welcome")).to_be_hidden()
         assert page.locator('#world').get_attribute("data-camera") == "middle"
         assert page.locator("#world").get_attribute("data-overview") == "local"
         assert "Sound off" in page.locator("#sound-toggle").text_content()
@@ -137,7 +140,7 @@ with sync_playwright() as p:
         page.go_back(wait_until="domcontentloaded")
         ready(page)
         assert not errors, errors
-        print(f"{width}×{height}: auto garage, input, three cameras, single menu, case study, AI Terminal and history passed", flush=True)
+        print(f"{width}×{height}: welcome → garage, input, three cameras, single menu, case study, AI Terminal and history passed", flush=True)
         page.close()
 
     page = browser.new_page(viewport={"width":390,"height":780})
@@ -193,6 +196,8 @@ with sync_playwright() as p:
         if protector == "blocked engine":
             page.route("**/world.mjs?*", lambda route: route.abort())
         page.goto(base)
+        if protector in ["missing WebGL", "blocked engine"]:
+            page.get_by_role("button", name="Start engine", exact=True).click()
         page.locator("#home").wait_for()
         page.get_by_role("link",name="Read the StudyHub case study").wait_for()
         if protector in ["reduced motion", "Save-Data", "reduced data"]:

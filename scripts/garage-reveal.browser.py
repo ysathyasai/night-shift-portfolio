@@ -16,6 +16,8 @@ with sync_playwright() as p:
         pending = []
         page.route("**/world.mjs?*", lambda route: pending.append(route))
         page.goto(base, wait_until="domcontentloaded")
+        expect(page.locator(".garage-welcome")).to_be_visible()
+        page.get_by_role("button", name="Start engine", exact=True).click()
         film = page.locator("#arrival-film")
         expect(film).to_have_attribute("data-phase", "loading")
         expect(film).to_be_visible()
@@ -39,7 +41,7 @@ with sync_playwright() as p:
         page.get_by_role("link", name="Close station").click()
         expect(page.locator("body")).to_have_attribute("data-roaming", "true", timeout=15000)
         expect(film).to_be_hidden()
-        expect(page.locator(".garage-welcome")).to_be_visible()
+        expect(page.locator(".garage-welcome")).to_be_hidden()
         page.close()
 
     for skip in (True, False):
@@ -47,6 +49,8 @@ with sync_playwright() as p:
         pending = []
         page.route("**/world.mjs?*", lambda route: pending.append(route))
         page.goto(base, wait_until="domcontentloaded")
+        expect(page.locator(".garage-welcome")).to_be_visible()
+        page.get_by_role("button", name="Start engine", exact=True).click()
         film = page.locator("#arrival-film")
         expect(film).to_have_attribute("data-phase", "loading")
         if skip:
@@ -59,6 +63,6 @@ with sync_playwright() as p:
         if not skip and film.is_visible():
             expect(page.locator(".garage-welcome")).to_be_hidden()
         expect(film).to_be_hidden()
-        expect(page.locator(".garage-welcome")).to_be_visible()
+        expect(page.locator(".garage-welcome")).to_be_hidden()
         page.close()
     print("Original reveal: natural finish, immediate skip, delayed-engine navigation and Menu bounds pass.")
