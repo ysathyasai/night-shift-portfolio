@@ -23,8 +23,9 @@ function fixture({station = "home", homeView = "garage", reduced = false, reques
     setAttribute(name, value) { this.attributes.set(name, value); }
     getAttribute(name) { return this.attributes.get(name); }
     click() { this.dispatchEvent(new Event("click", {cancelable:true})); }
+    focus() { document.activeElement=this; }
   }
-  for (const id of ["arrival-film","arrival-skip","garage-signal-text","garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status"])
+  for (const id of ["arrival-film","arrival-skip","garage-signal-text","garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status","wreck-recover","cart-reset","content"])
     elements.set(id,new Element());
   elements.get("arrival-film").hidden=true;
   window.addEventListener("nightshift:start-drive",()=>{starts++;body.dataset.roaming="true";});
@@ -39,7 +40,7 @@ function fixture({station = "home", homeView = "garage", reduced = false, reques
   });
   const flush = () => new Promise(resolve=>setImmediate(resolve));
   return {
-    window,body,marks,element:id=>elements.get(id),loads:()=>loads,raceLoads:()=>raceLoads,starts:()=>starts,
+    window,body,document,marks,element:id=>elements.get(id),loads:()=>loads,raceLoads:()=>raceLoads,starts:()=>starts,
     go(next,view=body.dataset.homeView,drive=view==="garage"){
       body.dataset.station=next;body.dataset.homeView=view;body.dataset.driveRequested=String(drive);
       if(next!=="home"||view!=="garage")body.dataset.roaming="false";
@@ -157,4 +158,14 @@ test("skip, reduced motion, and leaving for a station never block navigation",as
   const left=fixture();
   left.go("projects");
   assert.equal(left.element("arrival-film").hidden,true);
+});
+
+test("Recover truck invokes the existing manual reset and moves focus off the hidden notice", () => {
+  const f=fixture({requested:false});
+  let resets=0;
+  f.element("cart-reset").addEventListener("click",()=>{resets++;});
+  f.element("wreck-recover").focus();
+  f.element("wreck-recover").click();
+  assert.equal(resets,1);
+  assert.equal(f.document.activeElement,f.element("content"));
 });

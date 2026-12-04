@@ -1,10 +1,12 @@
 """Serve dist, then run with Python Playwright: python scripts/nitro.browser.py http://localhost:4173"""
 import argparse
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser()
 parser.add_argument("url")
 parser.add_argument("--chromium")
+parser.add_argument("--screenshots", type=Path)
 args = parser.parse_args()
 base = args.url.rstrip("/") + "/"
 
@@ -19,7 +21,7 @@ with sync_playwright() as p:
             is_mobile=touch,has_touch=touch,
         )
         page.add_init_script("""window.record=[];
-          for(const t of ['nitroboost','cratebreak','cartcrash','cartrespawn'])
+          for(const t of ['nitroboost','cratebreak','cartcrash','cartrespawn','cartreset'])
             addEventListener(t,e=>record.push([e.type,e.detail?.kind||null]));
           window.peak=0;
           addEventListener('DOMContentLoaded',()=>{
@@ -55,13 +57,31 @@ with sync_playwright() as p:
     event(page, "nitroboost")
     event(page, "cratebreak")
     assert event(page, "cartcrash")[1] == "impact"
-    event(page, "cartrespawn")
-    assert page.locator("#world").get_attribute("data-cart-z") == "4.45"
-    assert page.locator("#world").get_attribute("data-cart-state") == "driving"
+    world=page.locator("#world")
+    stopped_at=(world.get_attribute("data-cart-x"),world.get_attribute("data-cart-z"))
+    assert world.get_attribute("data-cart-state") == "crashed"
+    resets=page.evaluate("record.filter(e=>e[0]==='cartreset').length")
+    page.keyboard.down("d")
+    page.wait_for_timeout(1450)
+    page.keyboard.up("d")
+    assert world.get_attribute("data-cart-state") == "crashed"
+    assert (world.get_attribute("data-cart-x"),world.get_attribute("data-cart-z")) == stopped_at
+    assert not page.evaluate("record.some(e=>e[0]==='cartrespawn')")
+    if args.screenshots:
+        args.screenshots.mkdir(exist_ok=True,parents=True)
+        page.screenshot(path=str(args.screenshots / "desktop-wreck.png"))
+    page.locator('a[data-marker="projects"]').click()
+    page.get_by_role("link",name="Close station").click()
+    page.locator('body[data-roaming=true]').wait_for(state="attached")
+    assert world.get_attribute("data-cart-state") == "crashed"
+    page.keyboard.press("r")
+    page.wait_for_function("(n)=>record.filter(e=>e[0]==='cartreset').length===n+1",arg=resets)
+    assert world.get_attribute("data-cart-z") == "4.45"
+    assert world.get_attribute("data-cart-state") == "driving"
     assert page.evaluate("peak") > 8.7
     assert not errors, errors
     page.close()
-    print("Keyboard: held repeats ignored; W×2 boosts > normal pace, smashes crate, hits solid bench, respawns", flush=True)
+    print("Keyboard: W×2 boosts and breaks a crate. Impact stays wrecked and immobilized after 1.45s and across panels; R restores", flush=True)
 
     page = drive()
     # Sweep the camera a quarter turn so forward faces the open west lip.
@@ -77,7 +97,9 @@ with sync_playwright() as p:
     assert float(page.locator("#world").get_attribute("data-cart-x")) >= -7.65
     double_keyboard(page, "ArrowUp")
     assert event(page,"cartcrash")[1] == "fall"
+    assert page.locator("#world").get_attribute("data-cart-state") == "falling"
     event(page,"cartrespawn")
+    assert not page.evaluate("record.some(e=>e[0]==='cartreset')")
     assert page.locator("#world").get_attribute("data-cart-x") == "-0.40"
     page.close()
     print("Edge: normal drive stays on roof; Up×2 launches off open edge, falls, and respawns", flush=True)
@@ -98,9 +120,17 @@ with sync_playwright() as p:
     event(page, "nitroboost")
     event(page, "cratebreak")
     assert event(page,"cartcrash")[1]=="impact"
-    event(page,"cartrespawn")
+    page.wait_for_timeout(1450)
+    assert page.locator("#world").get_attribute("data-cart-state") == "crashed"
+    assert not page.evaluate("record.some(e=>e[0]==='cartrespawn')")
+    if args.screenshots:
+        page.screenshot(path=str(args.screenshots / "touch-wreck.png"))
+    page.get_by_role("button",name="Recover truck",exact=True).tap()
+    event(page,"cartreset")
+    assert page.locator("#world").get_attribute("data-cart-z") == "4.45"
+    assert page.locator("#world").get_attribute("data-cart-state") == "driving"
     page.close()
-    print("Touch: cancel doesn't count; two real Up taps launch, smash crate, crash and respawn", flush=True)
+    print("Touch: cancellation is ignored, two real Up taps boost, impact stays wrecked; Recover truck restores", flush=True)
 
     page = drive(route="#lookout")
     page.get_by_role("button",name="Load race courses").click()
