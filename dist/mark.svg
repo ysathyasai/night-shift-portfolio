@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2" y="2" width="60" height="60" rx="13" fill="#182722" stroke="#d9fca3" stroke-width="3"/>
-  <path fill="#d9fca3" d="M17 17h32v8L29 39h20v8H15v-8l20-14H17z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#d9fca3"/><text x="32" y="40" text-anchor="middle" fill="#172017" font-weight="700" font-size="26" font-family="system-ui,sans-serif">YS</text></svg>
