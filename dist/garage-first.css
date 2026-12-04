@@ -79,7 +79,7 @@ body[data-garage-reveal] :is(.world-controls,.world-hint,#markers) { visibility:
 body[data-station="home"][data-drive-requested="false"] #viewport canvas { visibility:hidden; }
 
 /* The garage gets the full screen. Keep just the corner Menu in the 3D view. */
-body[data-home-view="garage"] .mast {
+body[data-home-view="garage"] .mast.retro-ready {
   position: fixed;
   top: max(.58rem, env(safe-area-inset-top));
   inset-inline: auto max(var(--edge), env(safe-area-inset-right));
@@ -93,8 +93,9 @@ body[data-home-view="garage"] .mast > .wordmark { display: none; }
 body[data-home-view="garage"] .mast .retro-dock {
   position: relative;
   inset: auto;
+  min-width: 0;
   margin: 0;
 }
 @media (max-width:760px) {
-  body[data-home-view="garage"] .mast { inset-inline-end: max(.72rem, env(safe-area-inset-right)); }
+  body[data-home-view="garage"] .mast.retro-ready { inset-inline-end: max(.72rem, env(safe-area-inset-right)); }
 }
