@@ -3,6 +3,26 @@ const pages = new Map([...document.querySelectorAll("[data-page]")].map(p => [p.
 const nav = [...document.querySelectorAll("[data-nav]")];
 const main = document.querySelector("main");
 let activePage = "";
+let returnTarget = null;
+const isKeyboard = () => document.body.classList.contains("keyboard");
+document.addEventListener("click",event=>{
+  const link=event.target.closest?.('a[href^="#"]');
+  const dest=link?.getAttribute("href")?.slice(1).split("/")[0];
+  if(activePage!=="home" || !dest || dest==="home" || !pages.has(dest)) return;
+  returnTarget=link.closest(".retro-rail") ? document.querySelector(".retro-menu") : link;
+},true);
+function focusStation(name) {
+  if (name !== "home") {
+    document.querySelector("#station-id").focus({preventScroll:true});
+    return;
+  }
+  const roaming = document.body.dataset.roaming==="true";
+  const fallback = roaming ? document.querySelector("#orbit-reset") : document.querySelector("#start-driving");
+  const usable = target => target?.isConnected && !target.closest("[inert],[hidden]") &&
+    target.getClientRects().length && getComputedStyle(target).visibility==="visible";
+  const focus = usable(returnTarget) ? returnTarget : usable(fallback) ? fallback : main;
+  focus.focus({preventScroll:true});
+}
 const drawer = document.querySelector("#drawer");
 const drawerBody = document.querySelector("#drawer-body");
 const stationLabels = {projects:"01 / WORKBENCH",writing:"02 / BOOKSHELF",about:"03 / OBSERVATORY",contact:"04 / CONTACT",links:"05 / LINK YARD",garage:"06 / BUILD GARAGE",radio:"07 / RADIO BOOTH",field:"08 / FIELD LAB",lookout:"09 / SIGNAL RUN",pocket:"10 / POCKET LAB",chess:"11 / CHESS ARCADE",journey:"PERSONAL LOG / MY JOURNEY"};
@@ -19,11 +39,10 @@ function route(focus = true) {
     if (link.dataset.nav === name) link.setAttribute("aria-current","page");
     else link.removeAttribute("aria-current");
   }
-  if (name === "projects" && !document.documentElement.classList.contains("workbench-archive-lazy")) loadRepos();
   if (changed) {
     if (name !== "home") drawerBody.scrollTop = 0;
-    const keyboard = document.body.classList.contains("keyboard");
-    if (focus && keyboard) (name === "home" ? main : drawerBody).focus({preventScroll:true});
+    if (focus && isKeyboard()) focusStation(name);
+    if (name === "home") returnTarget = null;
     window.dispatchEvent(new CustomEvent("stationchange",{detail:name}));
   }
   activePage = name;
@@ -35,7 +54,9 @@ function route(focus = true) {
 }
 window.addEventListener("keydown",event=>{
   if(event.key==="Tab")document.body.classList.add("keyboard");
-  if(event.key==="Escape" && !drawer.hidden)location.hash="home";
+  if(event.key==="Escape" && !drawer.hidden && !event.defaultPrevented){
+    event.preventDefault();location.hash="home";
+  }
 });
 window.addEventListener("pointerdown",()=>document.body.classList.remove("keyboard"));
 const ghUser = "ysathyasai";
