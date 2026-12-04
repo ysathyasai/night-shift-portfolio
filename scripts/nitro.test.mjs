@@ -7,12 +7,15 @@ test("nitro requires a distinct released tap and cannot be refreshed by held rep
  assert.equal(n.press("w","keyboard",0),false);
  assert.equal(n.press("w","keyboard",70),false);
  assert.equal(n.press("arrow","keyboard",80),false);
- assert.equal(n.active(100),false);
+ assert.equal(n.active(),false);
  n.release("w",120);
  assert.equal(n.press("arrow","keyboard",195),true);
  n.release("arrow",202);
- assert.equal(n.active(400),true);
- assert.equal(n.active(195+NITRO_TIME),false);
+ assert.equal(n.active(),true);
+ n.advance(NITRO_TIME-1);
+ assert.equal(n.active(),true);
+ n.advance(1);
+ assert.equal(n.active(),false);
  assert.equal(n.press("w","keyboard",400),false);
  n.release("w",425);
  assert.equal(n.press("arrow","keyboard",470),false);
@@ -31,7 +34,7 @@ test("long holds, late and mixed taps, and canceled pointers do not boost",()=>{
  n.release("pointer:1",60);
  assert.equal(n.press("pointer:2","touch",140),true);
  n.release("pointer:2",155,true);
- assert.equal(n.active(165),false);
+ assert.equal(n.active(),false);
  n.reset();
  n.press("pointer:3","touch",220);
  n.release("pointer:3",241);

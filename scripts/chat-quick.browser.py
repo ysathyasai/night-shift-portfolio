@@ -15,7 +15,7 @@ with sync_playwright() as playwright:
         page = browser.new_page(
             viewport={"width": width, "height": height}, has_touch=touch, is_mobile=touch,
         )
-        questions, errors = [], []
+        questions, styles, errors = [], [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
         replies = {
             "qzxxwx": "Could you clarify what you’d like to know about the portfolio?",
@@ -25,6 +25,7 @@ with sync_playwright() as playwright:
         def route_chat(route):
             question = route.request.post_data_json["question"]
             questions.append(question)
+            styles.append(route.request.headers.get("x-portfolio-reply-style"))
             if question in replies:
                 route.fulfill(json={"answer": replies[question], "sourceIds": []})
             else:
@@ -53,6 +54,7 @@ with sync_playwright() as playwright:
         expect(station.get_by_text("Computer Science and Engineering", exact=False)).to_be_visible()
         expect(station.get_by_text("Portfolio guide · not AI", exact=True)).to_have_count(1)
         assert questions == [*replies, "What college does the owner attend?"]
+        assert styles == ["0", "1", "2"], styles
 
         page.goto(base + "#portfolio")
         page.locator("#home").get_by_role("button", name="Ask the portfolio").click()
