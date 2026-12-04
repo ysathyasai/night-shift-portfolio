@@ -20,6 +20,30 @@ export const portfolioSources = Object.freeze({
   play: { title: "Play Night Shift", href: "#play", fact: "Night Shift opens on a lightweight garage illustration. Choose Start engine to drive on supported devices, or use Menu for the static portfolio. Use WASD or the arrow keys on a keyboard, or the on-screen controls on a phone. You can visit stations through the menu or map without driving to them." },
 });
 
+// These exact suggestions stay local, with public portfolio links as evidence.
+const quickAnswers = new Map([
+  ["What is StudyHub, and what did Yejju Sathya Sai contribute?", {
+    answer: "StudyHub is a team capstone app for student notes, deadlines, and class schedules. Yejju Sathya Sai contributed substantially to the Flutter app and wrote the Flutter/Firebase setup, Android build instructions, and guides for using the app.",
+    sourceIds: ["studyhub"],
+  }],
+  ["How was Night Shift built?", {
+    answer: "Night Shift is a rooftop driving portfolio built with JavaScript, Three.js, and WebGL. It supports keyboard and touch, and the route finder uses the same road and collision map as the truck. The regular portfolio works without loading the 3D city.",
+    sourceIds: ["nightshift"],
+  }],
+  ["What is Yejju Sathya Sai learning now?", {
+    answer: "Yejju Sathya Sai is practicing data structures and algorithms in C++ for interviews and competitive programming. The field note explains where he started.",
+    sourceIds: ["dsa"],
+  }],
+  ["How can I contact Yejju Sathya Sai about an internship?", {
+    answer: "Use the Contact page to email Yejju Sathya Sai or find his LinkedIn profile. He’s open to internships and collaborations. This chat doesn’t send him messages.",
+    sourceIds: ["contact"],
+  }],
+]);
+
+export function quickReply(question) {
+  return quickAnswers.get(question.trim());
+}
+
 const matchers = [
   ["studyhub", /\b(?:study\s?hub|capstone|flutter|firebase|timetable)\b/i],
   ["nightshift", /\b(?:night\s?shift|three\.?(?:js)?|canvas|webgl2?|render(?:er|ing)?)\b/i],

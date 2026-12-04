@@ -1,4 +1,4 @@
-import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs?v=intro-name1";
+import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, quickReply, sourceIds } from "./portfolio-guide.mjs?v=boost1";
 
 const dialog = document.querySelector("#portfolio-chat");
 const launchers = [...document.querySelectorAll("[data-chat-launch]")];
@@ -18,6 +18,7 @@ let pending;
 let staticOnly = false;
 let atStation = false;
 const isOpen = () => dialog.open || atStation;
+const quickLabel = "Quick answer · prewritten";
 
 function updateBusy(value) {
   // aria-disabled keeps the currently focused button reachable.
@@ -68,7 +69,13 @@ async function ask(raw) {
     return;
   }
   input.value = "";
+  status.textContent = "";
   addMessage("You", question);
+  const quick = quickReply(question);
+  if (quick) {
+    addMessage(quickLabel, quick.answer, quick.sourceIds);
+    return;
+  }
   const request = new AbortController();
   pending = request;
   updateBusy(true);
@@ -95,6 +102,7 @@ async function ask(raw) {
     const answer = await response.json();
     if (typeof answer.answer !== "string" || !answer.answer.trim() || answer.answer.length > answerLimit) throw new Error("Invalid answer");
     reply = answer;
+    if (answer.mode === "prewritten") label = quickLabel;
   } catch {
     if (request.signal.aborted) return;
     reply = guideReply(question);
