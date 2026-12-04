@@ -8,7 +8,9 @@ export const STATIONS=[
  {id:"garage",name:"Build Garage",x:15.2,z:-10.15},
  {id:"radio",name:"Radio Booth",x:27.6,z:2.65},
  {id:"field",name:"Field Lab",x:-30.2,z:2.65},
- {id:"lookout",name:"Signal Run",x:-24.7,z:-27}
+ {id:"lookout",name:"Signal Run",x:-24.7,z:-27},
+ {id:"pocket",name:"Pocket Lab",x:3,z:-34.3},
+ {id:"chess",name:"Chess Arcade",x:27.5,z:-34.3}
 ];
 export const DRIVE_FLOORS=[
  // Workshop, originally shipped west/east bridges, and the adjoining roofs.
@@ -26,7 +28,11 @@ export const DRIVE_FLOORS=[
  [-24.52,-19.38,.81,4.28],[-38.58,-24.41,-8.41,6.78],
  [-32.01,-27.54,-20.53,-8.19],[-33.58,-14.42,-36.57,-20.40],
  // Outer cross-town loop: Signal Run to the Garage north gate.
- [-14.62,14.10,-23.79,-20.05],[10.54,14.13,-20.22,-18.46]
+ [-14.62,14.10,-23.79,-20.05],[10.54,14.13,-20.22,-18.46],
+ // Maker Mile: a northbound loop between the Skyway and Radio approach.
+ [.62,5.38,-28.65,-23.55],[-3.62,9.62,-44.62,-28.35],
+ [9.46,20.64,-38.38,-33.62],[20.38,34.62,-44.62,-28.35],
+ [27.05,30.35,-28.55,-12.86]
 ];
 export const DRIVE_OBSTACLES=[
  [-2.45,3.3,-1.78,1.28],[-6.36,-3.55,-2.36,-.79],[-4.48,-2.95,.81,2.32],
@@ -58,7 +64,9 @@ export const DRIVE_OBSTACLES=[
  [-30.65,-28.78,-32.23,-30.74],[-25.39,-23.52,-34.64,-33.22],
  [-20.25,-18.38,-32.23,-30.74],[-32.71,-32.20,-28.73,-28.22],
  [-17.41,-16.90,-28.73,-28.22],[-19.29,-18.91,.32,.76],
- [2.15,2.56,8.22,8.64],[-32.08,-31.59,-13.17,-12.72]
+ [2.15,2.56,8.22,8.64],[-32.08,-31.59,-13.17,-12.72],
+ [.48,5.52,-41.30,-39.52],[24.98,30.02,-41.30,-39.52],
+ [.32,1.40,-39.45,-38.31],[24.90,25.86,-39.34,-38.33],[29.14,30.09,-39.34,-38.33]
 ];
 const contains=(r,x,z)=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3];
 export function canDrive(x,z) {

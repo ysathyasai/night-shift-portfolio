@@ -243,6 +243,8 @@ function createWorld(){
     radio:{az:.46,el:.37,dist:22.6,look:[31.1,1.9,-.15]},
     field:{az:.34,el:.38,dist:24,look:[-30.2,1.6,-2.2]},
     lookout:{az:.19,el:.42,dist:31,look:[-24,1.9,-29.4]},
+    pocket:{az:.05,el:.39,dist:23,look:[5.2,1.65,-38.6]},
+    chess:{az:.12,el:.39,dist:23,look:[29.1,1.65,-38.6]},
     journey:{az:.49,el:.40,dist:17.6,look:[-12.6,1.2,-3.4]}
   };
   const current={az:.65,el:.49,dist:40.5,look:new T.Vector3()},goal={az:0,el:0,dist:0,look:new T.Vector3()};

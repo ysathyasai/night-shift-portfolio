@@ -1,0 +1,32 @@
+.maker-page {--maker-accent:#bfcaff}
+.maker-page.maker-chess {--maker-accent:#d9efaa}
+.maker-page .station-jump,.maker-crosslinks {margin:.45rem 0 .8rem}
+.maker-panel {border:1px solid #687880;background:#101e26;padding:clamp(.65rem,3vw,1.2rem);border-radius:.35rem}
+.maker-panel h3{margin:.65rem 0 .25rem;color:var(--maker-accent)}
+.maker-panel .label{color:var(--maker-accent)}
+.maker-panel output,.maker-panel code {font:600 .85rem/1.55 var(--mono);overflow-wrap:anywhere}
+.maker-panel .maker-command{display:block;padding:.8rem;background:#0a151c;border-left:2px solid var(--maker-accent);margin:.8rem 0;color:var(--maker-accent)}
+.maker-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.maker-panel button,.maker-panel input {min-height:44px}
+.maker-panel [aria-pressed=true]{border-color:var(--maker-accent);background:#293747;color:#fff}
+.maker-crosslinks{display:flex;flex-wrap:wrap;gap:.55rem 1.2rem}
+.chess-board{border-collapse:separate;border-spacing:0;margin:.45rem auto .85rem;text-align:center;font-family:system-ui;width:min(100%,21rem);table-layout:fixed}
+.chess-board th{color:#d1ddcc;font:600 .71rem var(--mono);height:1.25rem}
+.chess-board tbody th,.chess-board thead th:first-child{width:1.25rem}
+.chess-board td{height:clamp(1.62rem,8vw,2.46rem);line-height:1;font-size:clamp(1.05rem,6vw,1.67rem);color:#12222a;background:#c9cfa9;text-shadow:0 1px #fff7}
+.chess-board td[data-shade="1"]{background:#899e88}
+.chess-board td.last-move{background:#e7b56c}
+.chess-board td[aria-label*="white"]{color:#fff8db;text-shadow:0 1px 2px #000,0 0 2px #000}
+#chess-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem}
+#chess-entry label{grid-column:1/-1}
+#chess-san{min-width:0;border:1px solid #718578;background:#0a151c;color:#fff;padding:.45rem;font:inherit}
+.chess-actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:.65rem 0}
+#chess-status{margin:.65rem 0}
+.pocket-marker i{background:#bac7ff}.chess-marker i{background:#d9efaa}
+#district-map svg .maker-roads path{stroke:#bbc4f1;stroke-width:2.35}
+#district-map svg .schematic-road:not(.maker-roads) path{stroke-width:2.35}
+#district-map svg .schematic-labels text{font-size:2.25px}
+#district-map svg .maker-labels text{fill:#edf4bf}
+#district-map #map-you{font-size:2.8px}
+#district-map #map-cart{stroke-width:.65}
+@media(max-height:670px){#district-map{max-height:calc(100dvh - 13.5rem);overflow:auto}}

@@ -401,7 +401,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   // Its L-turn uses a broad turning pad. No station meshes intersect its lanes.
   roof(26.775,-11.5,7.95,4.2,blueEm,lane);
   roof(28.84,-7.02,4.24,4.72,blueEm,lane);
-  railX(scene,22.86,30.89,-13.56);
+  railX(scene,22.86,26.66,-13.56);
   railX(scene,22.86,26.58,-9.42);
   railZ(scene,26.73,-9.39,-4.92);
   railZ(scene,30.89,-13.56,-4.92);
@@ -504,7 +504,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   span("z",-29.775,-14.425,5.25,11.75,blueEm);
   roof(.05,-21.9,28.80,4.40,blueEm,lane);
   roof(12.325,-19.31,4.25,1.22,blueEm,lane);
-  railX(scene,-14.24,14.40,-24.03);
+  railX(scene,-14.24,.24,-24.03);railX(scene,5.76,14.40,-24.03);
   railX(scene,-14.24,10.11,-19.77);
   railZ(scene,14.42,-24.03,-18.82);
   railZ(scene,10.24,-19.72,-18.82);
@@ -565,6 +565,82 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   pool(scene,7.8,[-24.46,-.138,-30.76],0x95b6ff,.31);
   const skylineLight=point(0x9db8ff,22,10,[-24.2,3.1,-30.75]);
   anchor("lookout",[-24.3,4.3,-30.9]);
+
+  // Maker Mile: two original exhibits connected by a new traversable loop.
+  const iris=flat(0xb4b9ff), lime=flat(0xc9f287);
+  const routeDeck=m(0x414856), pocketDeck=m(0x3d5359), chessDeck=m(0x564b51);
+  roof(3,-26.22,5.54,5.60,iris,routeDeck);
+  roof(3,-36.5,14,17,iris,pocketDeck);
+  roof(15,-36,11.4,5.54,iris,routeDeck);
+  roof(27.5,-36.5,15,17,lime,chessDeck);
+  roof(28.7,-20.7,4.05,16.0,lime,routeDeck);
+  for(const z of [-26.3,-30.25,-33,-35.5]){
+    direction(3,z,Math.PI/2,iris,.76);
+  }
+  for(const x of [7.1,11.5,14.9,18.4,22.5]){
+    direction(x,-36,0,iris,.76);
+  }
+  for(const z of [-31,-26.8,-23.5,-20.2,-16.8]){
+    direction(28.7,z,-Math.PI/2,lime,.76);
+  }
+  function borders(cx,cz,w,d,northGap=null,southGap=null,westGap=null,eastGap=null){
+    const x=cx-w/2,X=cx+w/2,z=cz-d/2,Z=cz+d/2;
+    const broken=(fn,a,b,line,gap)=>{
+      if(!gap)fn(a,b,line);
+      else{fn(a,gap[0],line);fn(gap[1],b,line);}
+    };
+    broken(railAcross,x,X,z,northGap);broken(railAcross,x,X,Z,southGap);
+    const along=(a,b,line)=>railZ(scene,line,a,b);
+    broken(along,z,Z,x,westGap);broken(along,z,Z,X,eastGap);
+  }
+  // railX receives the parent first.
+  function railAcross(a,b,z){railX(scene,a,b,z);}
+  borders(3,-36.5,14,17,null,[.24,5.76],null,[-38.77,-33.23]);
+  borders(27.5,-36.5,15,17,null,[26.71,30.68],[-38.77,-33.23]);
+  for(const x of [.28,5.72])railZ(scene,x,-28,-24);
+  for(const z of [-38.73,-33.27])railX(scene,10,20,z);
+  for(const x of [26.71,30.69])railZ(scene,x,-28,-13.25);
+  waypost("MAKER MILE",.34,-23.75,1.76,"#dadaff");
+  waypost("CHESS ARCADE",13.4,-38.64,1.76,"#e5ffc3");
+  waypost("RADIO / RETURN",30.65,-16,1.76,"#e5ffc3");
+  for(const [id,x,accent,ink,displayTitle,displayDetail] of [
+    ["pocket",3,iris,"#c7d4ff","POCKET LAB","TINY LLAMA"],
+    ["chess",27.5,lime,"#e6f7b7","CHESS ARCADE","PYTHON / PGN"]
+  ]){
+    const g=group([x,0,-40.45]);
+    const frame=m(id==="pocket"?0x515d81:0x815b4e);
+    box(g,[5.02,.16,1.83],[0,-.076,0],palette.dark,0,id);
+    box(g,[4.84,.094,.14],[0,-.03,.93],accent,1,id);
+    for(const p of [-2.01,2.01])box(g,[.16,2.9,.18],[p,1.25,-.40],frame,2,id);
+    box(g,[4.54,.65,.27],[0,2.75,-.39],frame,2,id);
+    box(g,[4.25,.46,.025],[0,2.76,-.245],sign([displayTitle],"#253344",ink,670,92,65),3,id);
+    box(g,[3.25,1.44,.35],[0,1.44,-.40],frame,2,id);
+    box(g,[3.03,1.21,.023],[0,1.44,-.213],sign(id==="pocket"?["TERMUX  >  DEBIAN","OLLAMA  >  TINY LLAMA"]:["1. f3     e5","2. g4     ?"],"#172733",ink,590,230,49),4,id);
+    box(g,[3.64,.11,.68],[0,.72,.19],frame,2,id);
+    badge(g,displayDetail,[0,.47,.545],2.78,ink,3,id);
+    if(id==="chess"){
+      for(let i=0;i<64;i++){
+        const row=Math.floor(i/8),col=i%8;
+        if((col+row)%2===0)mark(g,.34,.34,[-1.24+col*.355,-.149,1.18+row*.355],accent);
+      }
+      const base=frame, height=1.03;
+      for(const cx of [-2.12,2.12]){
+        cyl(g,.30,.40,.16,[cx,-.07,1.65],base,1,id,8);
+        cyl(g,.18,.25,.63,[cx,.31,1.65],base,1,id,8);
+        cyl(g,.28,.19,.21,[cx,.72,1.65],accent,2,id,8);
+        if(cx<0){box(g,[.1,.24,.10],[cx,height,1.65],accent,3,id);box(g,[.28,.09,.10],[cx,height,1.65],accent,3,id);}
+        else{const top=mesh(g,new T.OctahedronGeometry(.155),[cx,.94,1.65],accent,3,id);top.rotation.y=.3;}
+      }
+    }else{
+      for(const px of [-1.38,1.38])box(g,[.16,.61,.027],[px,1.37,-.188],accent,5,id);
+      const phone=new T.Group();g.add(phone);phone.position.set(-2.14,.95,1.55);phone.rotation.set(-.22,.21,-.085);
+      box(phone,[.84,1.58,.18],[0,0,0],frame,3,id);
+      box(phone,[.71,1.28,.02],[0,0,.10],sign(["> DEBIAN","  TINY LLAMA"],"#182638",ink,240,420,30),4,id);
+      box(phone,[.24,.04,.03],[0,-.72,.104],accent,5,id);
+      for(let i=0;i<4;i++)mark(g,.16,1.7,[.72+i*.38,-.148,2],accent);
+    }
+    anchor(id,[x,3.45,-40.20]);
+  }
 
   // A distant second skyline lies beyond the new roof; no collisions or personal claims.
   const slit=new T.PlaneGeometry(1.24,.08);

@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="workbench.css">
 <link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css">
 <script src="config.js" defer></script><script src="app.js" defer></script>
@@ -20,6 +21,7 @@
 <script type="module" src="station-audio.mjs"></script>
 <script type="module" src="places.mjs"></script>
 <script type="module" src="journey.mjs"></script>
+<script type="module" src="maker.mjs"></script>
 <script type="module" src="retro-nav.mjs"></script>
 </head>
 <body>
@@ -27,7 +29,7 @@
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Night Shift home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>NIGHT SHIFT<small>YS / PORTFOLIO</small></span></a>
 <nav aria-label="World stations">
-<a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a><a href="#lookout" data-nav="lookout">Race</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
+<a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a><a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
 </nav>
 </header>
 <main id="content" tabindex="-1">
@@ -43,6 +45,8 @@
 <a class="marker garage-marker" href="#garage" data-marker="garage"><i></i><span>06&nbsp; Build garage</span></a>
 <a class="marker radio-marker" href="#radio" data-marker="radio"><i></i><span>07&nbsp; Radio booth</span></a>
 <a class="marker field-marker" href="#field" data-marker="field"><i></i><span>08&nbsp; Field lab</span></a>
+<a class="marker pocket-marker" href="#pocket" data-marker="pocket"><i></i><span>10&nbsp; Pocket Lab</span></a>
+<a class="marker chess-marker" href="#chess" data-marker="chess"><i></i><span>11&nbsp; Chess Arcade</span></a>
 <a class="marker lookout-marker" href="#lookout" data-marker="lookout"><i></i><span>09&nbsp; Signal Run</span></a>
 </div>
 </section>
@@ -50,7 +54,7 @@
 <div class="hero-kicker"><span></span> Hyderabad, IN</div>
 <h1>Yejju<br><em>Sathya Sai.</em></h1>
 <p>Second-year CSM student at VNRVJIET. I build student tools, experiment with Linux on a phone, and write about what I learn.</p>
-<div class="hero-links"><a href="#projects">View my work</a><a href="https://github.com/ysathyasai">GitHub</a></div>
+<div class="hero-links"><a href="#projects">View my work</a><a href="#pocket">Explore Maker Mile</a></div>
 </div>
 <div class="world-controls" aria-label="Workshop controls">
 <div class="control-meta"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button></div>
@@ -66,13 +70,15 @@
 </div>
 <section id="district-map" aria-label="District map" hidden>
 <div><p class="label">Night Shift / District map</p><button type="button" aria-label="Close map">×</button></div>
-<svg viewBox="-43 -40 83 65" role="img" aria-label="District map with nine stations and a moving cart marker">
+<svg viewBox="-43 -48 83 73" role="img" aria-label="District map with eleven stations and a moving cart marker">
 <g class="schematic-road"><path d="M-31 2H29M0 4v10m15-12v-14M-30 2v-29m1 0h40q1 0 1 1v13m5 2h12v13"/></g>
-<g class="schematic-roofs"><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
+<g class="schematic-road maker-roads"><path d="M3 -22v-14h25.7v24"/></g>
+<g class="schematic-roofs"><rect x="-4" y="-45" width="14" height="17" rx=".8"/><rect x="20" y="-45" width="15" height="17" rx=".8"/><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
 <g class="schematic-labels"><text x="-31" y="-3">FIELD LAB</text><text x="-24" y="-31">RACE</text><text x="-15" y="-1">ABOUT</text><text x="0" y="-1">WORKSHOP</text><text x="0" y="16">LINK YARD</text><text x="16" y="-1">CONTACT</text><text x="17" y="-14">GARAGE</text><text x="29" y="-1">RADIO</text></g>
+<g class="schematic-labels maker-labels"><text x="3" y="-41">POCKET LAB</text><text x="27.5" y="-41">CHESS</text></g>
 <polyline id="race-map-route" points="" hidden/><circle id="race-map-target" cx="0" cy="0" r="1.8" hidden/><circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
 </svg>
-<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Signal Run</a></nav>
+<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Signal Run</a><a href="#pocket">Pocket Lab</a><a href="#chess">Chess Arcade</a></nav>
 <button class="utility" id="overview-action" type="button">Back to the starting point</button>
 </section>
 <p class="world-hint"><span class="hint-desktop">WASD or arrows · Drag to look · E to enter · R to reset</span><span class="hint-mobile">Hold arrows to move · Drag to look</span></p>
@@ -125,8 +131,8 @@
 <section class="writing-page page" id="writing" data-page="writing" aria-labelledby="writing-title">
 <div class="heading"><div><p class="label">Medium / DEV</p><h2 id="writing-title">Field notes</h2></div><p>Experiments and the things I learned along the way. These are condensed versions of the original posts.</p></div>
 <div class="notes">
-<details id="note-local-ai"><summary><span class="label">Medium · May 2025</span><strong>Local AI on an Android phone</strong><span class="summary-copy">A Tiny LLaMA experiment with Termux, Debian, and Ollama.</span></summary><div class="note-body"><p>The challenge was to run inference on the phone itself instead of sending prompts to a remote API. The experiment used Termux with a Debian user-space environment and Ollama to load Tiny LLaMA.</p><p>It worked as a proof of concept. Heat and responsiveness were the real constraint: running a small model was possible, but that isn’t the same as a comfortable everyday workflow.</p><a class="project-link" href="https://medium.com/@ysathyasai/my-phone-was-melting-oh-wait-its-just-tiny-llama-running-in-termux-22b632e88efd">Read the original on Medium</a></div></details>
-<details id="note-chess"><summary><span class="label">Medium · April 2025</span><strong>Building terminal chess in Python</strong><span class="summary-copy">What it takes to make a keyboard-only game feel complete.</span></summary><div class="note-body"><p>The game accepts standard algebraic notation, shows the current position in the terminal, and relies on python-chess to validate moves. Undo, promotion, and PGN exports make it practical to play a full game and review it later.</p><p>The part that surprised me was the interface. With no mouse or menus, clear prompts, readable errors, and an easy way to undo matter as much as drawing the board.</p><a class="project-link" href="https://medium.com/@ysathyasai/i-built-a-fully-functional-terminal-chess-game-in-python-because-why-not-b309b1b05b6c">Read the original on Medium</a></div></details>
+<details id="note-local-ai"><summary><span class="label">Medium · May 2025</span><strong>Local AI on an Android phone</strong><span class="summary-copy">A Tiny LLaMA experiment with Termux, Debian, and Ollama.</span></summary><div class="note-body"><p>The challenge was to run inference on the phone itself instead of sending prompts to a remote API. The experiment used Termux with a Debian user-space environment and Ollama to load Tiny LLaMA.</p><p>It worked as a proof of concept. Heat and responsiveness were the real constraint: running a small model was possible, but that isn’t the same as a comfortable everyday workflow.</p><a class="project-link" href="https://medium.com/@ysathyasai/my-phone-was-melting-oh-wait-its-just-tiny-llama-running-in-termux-22b632e88efd">Read the original on Medium</a> · <a class="project-link" href="#pocket">Try the Pocket Lab replay</a></div></details>
+<details id="note-chess"><summary><span class="label">Medium · April 2025</span><strong>Building terminal chess in Python</strong><span class="summary-copy">What it takes to make a keyboard-only game feel complete.</span></summary><div class="note-body"><p>The game accepts standard algebraic notation, shows the current position in the terminal, and relies on python-chess to validate moves. Undo, promotion, and PGN exports make it practical to play a full game and review it later.</p><p>The part that surprised me was the interface. With no mouse or menus, clear prompts, readable errors, and an easy way to undo matter as much as drawing the board.</p><a class="project-link" href="https://medium.com/@ysathyasai/i-built-a-fully-functional-terminal-chess-game-in-python-because-why-not-b309b1b05b6c">Read the original on Medium</a> · <a class="project-link" href="#chess">Play the documented finish</a></div></details>
 <details id="note-dsa"><summary><span class="label">DEV Community</span><strong>Starting my DSA journey</strong><span class="summary-copy">A day-zero note on committing to practice.</span></summary><div class="note-body"><p>This was my starting point for learning data structures and algorithms for interviews and competitive programming. The article’s title says Java, but the roadmap in the post is in C++. I’m currently working on data structures in C++.</p><a class="project-link" href="https://dev.to/ysathyasai/day-0-starting-my-dsa-journey-with-java-time-to-level-up-b7o">Read the original on DEV</a></div></details>
 </div><div class="actions"><a class="button secondary" href="https://medium.com/@ysathyasai">Medium profile</a><a class="button secondary" href="https://dev.to/ysathyasai">DEV profile</a></div>
 </section>
@@ -207,7 +213,7 @@
 <details><summary>1. Environment</summary><p>Use the terminal to install the tools and launch the Linux user space.</p></details>
 <details><summary>2. Inference</summary><p>Load the model on the phone and send a prompt through the local process.</p></details>
 <details><summary>3. Tradeoff</summary><p>Heat and responsiveness limited how useful it was in everyday use, even though it worked as a proof of concept.</p></details>
-<a class="project-link" href="#writing/local-ai">Read the field note</a></div>
+<a class="project-link" href="#pocket">Run the interactive replay at Pocket Lab</a></div>
 </section>
 <section class="page destination-page race-page" id="lookout" data-page="lookout" aria-labelledby="race-title">
  <p class="label">North deck / Rooftop time trial</p><h2 id="race-title">Signal Run.</h2>
@@ -216,6 +222,36 @@
  <div class="race-guide"><p class="label">Quick controls</p><p><strong>WASD / arrows</strong> to drive, <strong>drag</strong> to look, <strong>R</strong> to restart. On a phone, hold the direction buttons. The timer starts when the cart moves and keeps running while the map is open. Each lit gate points you toward the next turn.</p></div>
  <p class="race-last" id="race-last" role="status" hidden></p>
  <button class="utility station-jump" type="button" data-drive-start="lookout">Free drive from the start</button>
+</section>
+<section class="page destination-page maker-page" id="pocket" data-page="pocket" aria-labelledby="pocket-title">
+<p class="label">Maker Mile / Pocket Lab / May 2025</p><h2 id="pocket-title">A model in my pocket.</h2>
+<p>Could I make an Android phone answer a prompt without sending it to a remote API? Here’s how I got it running, and why I wouldn’t use the setup every day.</p>
+<button class="utility station-jump" type="button" data-drive-start="pocket">Drive from Pocket Lab</button>
+<div class="maker-panel" id="pocket-replay">
+<p class="label">Interactive replay · No live AI</p>
+<div class="maker-steps" role="group" aria-label="Experiment stages">
+<button class="utility" type="button" data-pocket-step="0">01 · Termux</button>
+<button class="utility" type="button" data-pocket-step="1">02 · Load TinyLlama</button>
+<button class="utility" type="button" data-pocket-step="2">03 · Run locally</button>
+<button class="utility" type="button" data-pocket-step="3">04 · What happened</button>
+</div>
+<div aria-live="polite"><code class="maker-command">proot-distro login debian</code><h3>Android stays in control.</h3><p class="maker-explanation">Termux opened a Debian user space on Android.</p></div>
+</div>
+<nav class="maker-crosslinks" aria-label="Continue from Pocket Lab"><a class="project-link" href="#writing/local-ai">Read the field note and original source</a><a class="project-link" href="#chess">Next on Maker Mile: Chess Arcade</a></nav>
+</section>
+<section class="page destination-page maker-page maker-chess" id="chess" data-page="chess" aria-labelledby="chess-title">
+<p class="label">Maker Mile / Chess Arcade / April 2025</p><h2 id="chess-title">Checkmate, no mouse.</h2>
+<p>I built a Python terminal chess game with typed moves, undo and PGN export. This browser replay uses the finish from my write-up. It’s a single recorded game, not a full chess engine.</p>
+<button class="utility station-jump" type="button" data-drive-start="chess">Drive from Chess Arcade</button>
+<div class="maker-panel">
+<p class="label">Replay / Find the recorded move</p>
+<table class="chess-board" aria-label="Chess position, white pieces at the bottom"><thead><tr><th scope="col" aria-label="Rank"></th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">d</th><th scope="col">e</th><th scope="col">f</th><th scope="col">g</th><th scope="col">h</th></tr></thead><tbody id="chess-board"></tbody></table>
+<form id="chess-entry"><label for="chess-san">Type the move in chess notation</label><input id="chess-san" maxlength="12" spellcheck="false" autocapitalize="off" autocomplete="off" required><button class="button" type="submit">Play</button></form>
+<p id="chess-status" role="status">Black to move. Find checkmate in one.</p>
+<div class="chess-actions"><button class="utility" id="chess-hint" type="button">Hint</button><button class="utility" id="chess-undo" type="button">Undo</button><button class="utility" id="chess-reset" type="button">Reset puzzle</button><button class="utility" id="chess-export" type="button">Download PGN</button></div>
+<p>Move record: <code id="chess-pgn">1. f3 e5 2. g4 *</code></p>
+</div>
+<nav class="maker-crosslinks" aria-label="Continue from Chess Arcade"><a class="project-link" href="#writing/chess">Read the field note and original source</a><a class="project-link" href="#garage">Next: Build Garage</a></nav>
 </section>
 <section class="page destination-page journey-page" id="journey" data-page="journey" aria-labelledby="journey-heading">
  <p class="label">Personal log / Verified milestones</p><h2 id="journey-heading">My Journey.</h2>
