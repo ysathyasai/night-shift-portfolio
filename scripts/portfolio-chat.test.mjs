@@ -35,7 +35,7 @@ test("sends public facts and one question to Gemini, returns only allowed source
   const result = await handle(request(sample));
   assert.equal(result.status, 200);
   assert.equal(result.headers.get("cache-control"), "no-store");
-  assert.deepEqual(await result.json(), { answer: "Sathya Sai contributed to app development and documentation.", sourceIds: ["studyhub"] });
+  assert.deepEqual(await result.json(), { answer: "Yejju Sathya Sai contributed to app development and documentation.", sourceIds: ["studyhub"] });
 });
 
 test("requires a same-origin JSON POST and limits the payload", async () => {
@@ -134,9 +134,9 @@ test("retries a temporary Gemini 503 once on the same deadline", async () => {
 
 test("the guide and Gemini response use the preferred public display name", async () => {
   const handle = createHandler({env:{GEMINI_API_KEY:fakeKey},
-    fetcher:async()=>envelope({answer:"Sathya’s work is on Yejju Sathya Sai’s portfolio.",sourceIds:["projects"]})
+    fetcher:async()=>envelope({answer:"Sathya’s work is on Sathya Sai’s portfolio. Yejju Sathya Sai uses @ysathyasai and Y_Sathya_Sai.",sourceIds:["projects"]})
   });
-  assert.equal((await (await handle(request(sample))).json()).answer, "Sathya Sai’s work is on Sathya Sai’s portfolio.");
-  assert.match(guideReply("Who built StudyHub?").answer,/Sathya Sai contributed/);
+  assert.equal((await (await handle(request(sample))).json()).answer, "Yejju Sathya Sai’s work is on Yejju Sathya Sai’s portfolio. Yejju Sathya Sai uses @ysathyasai and Y_Sathya_Sai.");
+  assert.match(guideReply("Who built StudyHub?").answer,/Yejju Sathya Sai contributed/);
   assert.match(portfolioSources.links.fact,/Y_Sathya_Sai/);
 });

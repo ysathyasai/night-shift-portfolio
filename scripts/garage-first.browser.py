@@ -27,6 +27,10 @@ with sync_playwright() as p:
         page.on("request", lambda r: sent.append(r.url))
         page.goto(base, wait_until="domcontentloaded")
         expect(page.locator(".garage-welcome")).to_be_visible()
+        expect(page.get_by_role("heading", name="Yejju Sathya Sai", exact=True)).to_be_visible()
+        work_cta = page.locator(".garage-welcome").get_by_role("link", name="View my work")
+        expect(work_cta).to_have_css("text-shadow", "none")
+        assert work_cta.bounding_box()["y"] + work_cta.bounding_box()["height"] <= height - 12
         assert not any("three.module" in url or "world.mjs" in url for url in sent), sent
         page.get_by_role("button", name="Start engine", exact=True).click()
         ready(page)
