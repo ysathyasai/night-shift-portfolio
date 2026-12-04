@@ -245,6 +245,7 @@ with sync_playwright() as p:
             ready(page)
         else:
             assert page.locator("#garage-load-status").is_visible()
+            expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "false")
             page.get_by_role("button",name="Menu",exact=True).click()
             assert not page.locator("#garage-view-link").is_visible()
             page.get_by_role("link",name="Read the StudyHub case study").click()
