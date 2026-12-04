@@ -1,7 +1,7 @@
 """Optional Playwright smoke test: serve dist, then pass its URL and Chromium binary."""
 import argparse
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 parser = argparse.ArgumentParser()
 parser.add_argument("url", help="Page URL for the served dist entry point")
@@ -32,17 +32,40 @@ with sync_playwright() as p:
         assert "Sound off" in page.locator("#sound-toggle").text_content()
         assert not any(any(dep in url for dep in ("city.mjs", "shore.mjs", "race-overlay.mjs", "workbench.mjs", "studyhub-tools", "chess-engine")) for url in sent), sent
 
-        nav = page.get_by_role("navigation", name="Portfolio", exact=True)
-        for label in ["Projects", "About", "Contact", "Portfolio view"]:
-            assert nav.get_by_role("link", name=label, exact=True).is_visible()
-        switch = page.locator("#view-switch")
-        dock = page.get_by_role("button", name="Station menu")
-        switch_box, dock_box = switch.bounding_box(), dock.bounding_box()
-        assert switch_box["x"] + switch_box["width"] <= dock_box["x"] + .5, (switch_box, dock_box)
+        nav = page.locator(".retro-rail")
+        dock = page.get_by_role("button", name="Menu", exact=True)
+        expect(dock).to_have_attribute("aria-expanded", "false")
+        expect(nav).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if args.screenshots:
             args.screenshots.mkdir(exist_ok=True, parents=True)
             page.screenshot(path=str(args.screenshots / f"garage-{width}.png"), timeout=15000)
+        if touch:
+            dock.tap()
+        else:
+            dock.hover()
+        expect(dock).to_have_attribute("aria-expanded", "true")
+        expect(nav).to_be_visible()
+        for label in ["Projects", "About", "Contact", "Portfolio view", "3D garage"]:
+            assert nav.get_by_role("link", name=label, exact=True).is_visible()
+        assert nav.get_by_role("link", name="3D garage", exact=True).get_attribute("aria-current") == "true"
+        panel = nav.bounding_box()
+        assert panel["x"] >= 0 and panel["x"] + panel["width"] <= width + 1
+        assert panel["y"] + panel["height"] <= height + 1
+        heights = [(a.inner_text(),a.bounding_box()["height"]) for a in nav.get_by_role("link").all()]
+        assert all(h >= 43.9 for _, h in heights), heights
+        if args.screenshots:
+            page.screenshot(path=str(args.screenshots / f"menu-{width}.png"), timeout=15000)
+        if touch:
+            dock.tap()
+        else:
+            page.mouse.move(10, 200)
+        expect(dock).to_have_attribute("aria-expanded", "false")
+
+        def open_menu():
+            if dock.get_attribute("aria-expanded") != "true":
+                dock.tap() if touch else dock.click()
+            expect(nav).to_be_visible()
 
         drive = page.locator("#world")
         before = float(drive.get_attribute("data-cart-z"))
@@ -64,7 +87,8 @@ with sync_playwright() as p:
             page.keyboard.press("c")
             assert drive.get_attribute("data-camera") == "high"
 
-        launch = page.locator(".garage-welcome").get_by_role("button", name="Ask the portfolio")
+        open_menu()
+        launch = nav.get_by_role("button", name="Ask the portfolio")
         launch.click()
         dialog = page.get_by_role("dialog", name="Ask the portfolio")
         assert dialog.is_visible() and page.evaluate("document.activeElement.id") == "chat-close"
@@ -72,9 +96,10 @@ with sync_playwright() as p:
         assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height
         dialog.get_by_role("button", name="Close", exact=True).click()
         assert not dialog.is_visible()
-        assert page.evaluate("document.activeElement.matches('[data-chat-launch]')")
+        assert page.evaluate("document.activeElement.matches('.retro-menu')")
 
-        page.get_by_role("link", name="StudyHub case study").click()
+        open_menu()
+        nav.get_by_role("link", name="StudyHub", exact=True).click()
         drawer = page.locator("#drawer")
         drawer.get_by_role("heading", name="StudyHub", exact=True).wait_for()
         drawer.locator(".wb-casefile#project-studyhub").wait_for()
@@ -89,15 +114,33 @@ with sync_playwright() as p:
         ready(page)
         assert page.url.endswith("#play")
         assert float(drive.get_attribute("data-cart-z")) < before
-        switch.click()
+        open_menu()
+        nav.get_by_role("link", name="Portfolio view", exact=True).click()
         page.locator('#home').wait_for()
         assert page.url.endswith("#portfolio")
         assert not page.locator('#world').is_visible()
         page.go_back(wait_until="domcontentloaded")
         ready(page)
         assert not errors, errors
-        print(f"{width}×{height}: auto garage, input, high camera, one-tap case study, modal and history passed", flush=True)
+        print(f"{width}×{height}: auto garage, input, high camera, single menu, case study, modal and history passed", flush=True)
         page.close()
+
+    page = browser.new_page(viewport={"width":390,"height":780})
+    page.goto(base+"#portfolio")
+    trigger = page.get_by_role("button",name="Menu",exact=True)
+    for _ in range(6):
+        if page.evaluate("document.activeElement.matches('.retro-menu')"):
+            break
+        page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.matches('.retro-menu')")
+    expect(trigger).to_have_attribute("aria-expanded","true")
+    page.keyboard.press("Tab")
+    assert page.evaluate("document.activeElement.id === 'garage-view-link'")
+    page.keyboard.press("Escape")
+    expect(trigger).to_have_attribute("aria-expanded","false")
+    assert page.evaluate("document.activeElement.matches('.retro-menu')")
+    page.close()
+    print("Keyboard menu focus, Tab navigation, and Escape return passed",flush=True)
 
     for suffix in ["#projects/studyhub", "#about", "#contact", "#lookout", "#portfolio"]:
         page = browser.new_page()
@@ -139,11 +182,13 @@ with sync_playwright() as p:
         page.get_by_role("link",name="Read the StudyHub case study").wait_for()
         if protector in ["reduced motion", "Save-Data", "reduced data"]:
             assert not any("world.mjs" in u for u in sent)
-            page.locator("#view-switch").click()
+            page.get_by_role("button",name="Menu",exact=True).click()
+            page.get_by_role("link",name="3D garage",exact=True).click()
             ready(page)
         else:
             assert page.locator("#garage-load-status").is_visible()
-            assert not page.locator("#view-switch").is_visible()
+            page.get_by_role("button",name="Menu",exact=True).click()
+            assert not page.locator("#garage-view-link").is_visible()
             page.get_by_role("link",name="Read the StudyHub case study").click()
             page.locator("#drawer .wb-casefile#project-studyhub").wait_for()
         print(f"{protector}: fallback + links passed", flush=True)

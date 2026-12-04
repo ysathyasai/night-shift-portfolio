@@ -23,7 +23,7 @@ function fixture({station = "home", homeView = "garage"} = {}) {
     getAttribute(name) { return this.attributes.get(name); }
     click() { this.dispatchEvent(new Event("click", {cancelable:true})); }
   }
-  for (const id of ["start-driving","garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status"])
+  for (const id of ["garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status"])
     elements.set(id,new Element());
   window.addEventListener("nightshift:start-drive",()=>{starts++;body.dataset.roaming="true";});
   runInNewContext(harnessSource, {
@@ -104,7 +104,7 @@ test("failed launch leaves the portfolio accessible and the 3D launch disabled",
   await f.fail();
   assert.equal(f.starts(),0);
   assert.equal(f.body.dataset.engineUnavailable,"true");
-  assert.equal(f.element("start-driving").hidden,true);
+  assert.equal(f.element("race-load").disabled,true);
   assert.match(f.element("garage-load-status").textContent,/projects and contact details are still accessible/);
 });
 
