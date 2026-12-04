@@ -187,7 +187,9 @@ body:not(.world-ready) .world-hint{visibility:hidden}
 
 /* Driving stays edge-to-edge. Give the road, not the HUD, the center of the screen. */
 body[data-roaming="true"] #world::after{background:linear-gradient(0deg,#0a151e62,transparent 19%)}
-#drive-camera{white-space:nowrap}
+.camera-choice{display:flex;align-items:center;gap:.32rem;min-width:0;color:#dcead6;font:700 .72rem/1.2 var(--mono)}
+#drive-camera{min-width:0;min-height:2rem;padding:.28rem .23rem;color:var(--paper);background:#183033;border:1px solid #789588;border-radius:.21rem;font:inherit}
+@media (max-width:760px),(pointer:coarse){#drive-camera{width:100%;min-height:44px}.camera-choice{font-size:.67rem}}
 @media (max-width:760px) and (max-height:535px) and (orientation:landscape){
   body[data-roaming="true"] #drive-extra[data-open="true"]{
     left:auto;right:0;width:min(25rem,100%);max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));

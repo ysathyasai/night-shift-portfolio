@@ -47,7 +47,7 @@
       }
       wait.observe(state, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:renderer-failed", failed, {once:true});
-      import("./world.mjs?v=unified1").catch(failed);
+      import("./world.mjs?v=camera3").catch(failed);
     });
   }
   window.addEventListener("nightshift:renderer-failed", unavailable);

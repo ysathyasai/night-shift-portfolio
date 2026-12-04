@@ -23,7 +23,7 @@
 <meta name="twitter:image:alt" content="Sathya Sai’s Night Shift portfolio, featuring an orange pickup inside the 3D rooftop workshop.">
 <title>Sathya Sai · Developer Portfolio</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
-<link rel="stylesheet" href="style.css?v=drive5">
+<link rel="stylesheet" href="style.css?v=camera3">
 <link rel="stylesheet" href="workbench.css?v=work3">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
@@ -35,9 +35,9 @@
 <link rel="stylesheet" href="portfolio.css?v=unified1">
 <link rel="stylesheet" href="portfolio-chat.css">
 <link rel="stylesheet" href="garage-first.css?v=unified1">
-<script type="module" src="portfolio-chat.mjs?v=unified1"></script>
+<script type="module" src="portfolio-chat.mjs?v=camera3"></script>
 <script src="config.js" defer></script><script src="app.js?v=unified1" defer></script>
-<script src="garage-start.js?v=unified1" defer></script>
+<script src="garage-start.js?v=camera3" defer></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
@@ -57,7 +57,7 @@
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Portfolio home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>SATHYA SAI</span></a>
 <nav class="site-menu-links" aria-label="Portfolio navigation">
-<a id="garage-view-link" href="#play" class="menu-view">3D garage</a><a id="portfolio-view-link" href="#portfolio" class="menu-view">Portfolio view</a>
+<a id="garage-view-link" href="#play" class="menu-view">3D garage</a><a id="portfolio-view-link" href="#portfolio" class="menu-view">Static portfolio</a>
 <a href="#projects" data-nav="projects">Projects</a><a href="#projects/studyhub">StudyHub</a>
 <a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
 <a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a>
@@ -133,7 +133,7 @@
 </div>
 <div class="world-controls" aria-label="Workshop controls">
 <button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
-<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button><button id="end-driving" class="utility" type="button">Portfolio view</button></div>
+<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button></div>
 <div class="drive-bar">
 <div class="dpad" aria-label="Move the cart">
 <button data-drive="forward" type="button" aria-label="Move forward">↑</button>
@@ -217,7 +217,7 @@
 <dl><div><dt>Stack</dt><dd>JavaScript, Three.js, WebGL</dd></div><div><dt>Scope</dt><dd>11 stations, keyboard and touch</dd></div></dl>
 <ul class="build-decisions">
 <li><strong>Use the actual roads.</strong> The tour plans routes against the same collision map the truck uses. Make a wrong turn and it can recalculate.</li>
-<li><strong>Open in the garage without blocking the work.</strong> The garage starts with lightweight artwork while the renderer loads. Direct station links and Portfolio view don’t need it.</li>
+<li><strong>Open in the garage without blocking the work.</strong> The garage starts with lightweight artwork while the renderer loads. Direct station links and the static portfolio don’t need it.</li>
 <li><strong>Scale down the rendering work.</strong> The lighter mode caps render resolution, keeps distant roads visible with simple shapes, and pauses unnecessary redraws. The readable portfolio stays available if WebGL2 is unavailable.</li>
 </ul>
 <a class="project-link" href="https://github.com/ysathyasai/night-shift-portfolio">Read the Night Shift source</a>
