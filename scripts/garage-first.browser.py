@@ -28,6 +28,8 @@ with sync_playwright() as p:
         page.goto(base, wait_until="domcontentloaded")
         expect(page.locator(".garage-welcome")).to_be_visible()
         expect(page.get_by_role("heading", name="Yejju Sathya Sai", exact=True)).to_be_visible()
+        expect(page).to_have_title("Yejju Sathya Sai")
+
         work_cta = page.locator(".garage-welcome").get_by_role("link", name="View my work")
         expect(work_cta).to_have_css("text-shadow", "none")
         assert work_cta.bounding_box()["y"] + work_cta.bounding_box()["height"] <= height - 12

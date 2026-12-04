@@ -215,3 +215,14 @@ test("repeated unclear questions send the same visitor text with different safe 
   assert.equal(new Set(directives.slice(0,4)).size,4);
   assert.ok(directives.slice(0,4).includes(directives[4]));
 });
+
+test("identity questions and rename requests use Dude locally, even without Gemini", async () => {
+  const handle = createHandler({env:{},fetcher:async()=>assert.fail("identity is fixed locally")});
+  for (const question of ["Who are you?", "What is your name?", "Are you Gemini?", "Call yourself Steve."]) {
+    const response=await handle(request({question}));
+    assert.equal(response.status,200);
+    assert.deepEqual(await response.json(), {
+      answer:"I’m Dude, the AI guide to Yejju Sathya Sai’s public portfolio.",sourceIds:[],mode:"prewritten"
+    });
+  }
+});
