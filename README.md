@@ -1,6 +1,6 @@
 # Night Shift | Yejju Sathya Sai
 
-A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore nine stops, including the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab, and the Signal Run time trial.
+A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore eleven stops, including the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab, the Signal Run time trial, and Maker Mile.
 
 ## Run locally
 
@@ -11,6 +11,10 @@ python3 -m http.server 4173 --directory dist
 ```
 
 Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find eight profile signs, try linked-list traversal in the Field Lab, or drive the Field Sprint and Night Circuit timed courses. Both courses have ordered gates, medal thresholds, and best times stored only in the current browser. The station menu opens on hover or focus, can be pinned, and is a tap-to-open menu on touch. The fly-in is skippable and respects reduced motion. The same geometry can be drawn by a Canvas fallback when WebGL2 is unavailable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
+
+## Maker Mile
+
+Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the return span back toward the radio. Both are available from the district map. Pocket Lab is a four-step replay of Sai's Android TinyLlama experiment, not live inference. Chess Arcade replays the documented finish of his Python terminal chess game, including move notation, undo and PGN download. Each exhibit links back to the original write-up through its field note.
 
 ## Contact form (optional)
 
