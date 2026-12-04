@@ -1,6 +1,6 @@
 # Night Shift | Sathya Sai
 
-A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore eleven stops, including the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab, the Signal Run time trial, and Maker Mile.
+A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore twelve stops, including the AI Terminal, the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab, the Signal Run time trial, and Maker Mile.
 
 ## Run locally
 
@@ -12,11 +12,11 @@ python3 -m http.server 4173 --directory dist
 
 Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find ten profile signs, try linked-list traversal in the Field Lab, or drive the Field Sprint and Night Circuit timed courses. Both courses have ordered gates, medal thresholds, and best times stored only in the current browser. Menu opens on hover on desktop, on keyboard focus, or on tap. Reduced motion and data-saving settings open the lightweight portfolio by default. If WebGL2 is unavailable, the portfolio stays usable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
 
-The home page opens in the driveable 3D garage with a middle camera and a single Menu for Projects, StudyHub, About, Contact, the view switch, and the chat. **Static portfolio** (#portfolio) and direct station links don’t start 3D. Use **3D garage** (#play) to opt in from there. On phones, open **Options → View** for High, Middle, and Close. On desktop use the View picker or **C**. Nearby districts are built as you approach, cached for return visits, and removed from the render scene when you leave. The lighter renderer limits pixel density, lowers decorative detail and stops ambient redraws while idle. Chess and Journey load only when you visit or preview their links.
+The home page plays a skippable garage shutter and headlight reveal, then opens in the driveable 3D garage with a middle camera and a single Menu for Projects, StudyHub, About, Contact, the view switch, and the chat. **Static portfolio** (#portfolio) and direct station links don’t start 3D. Use **3D garage** (#play) to opt in from there. On phones, open **Options → View** for High, Middle, and Close. On desktop use the View picker or **C**. Nearby districts are built as you approach, cached for return visits, and removed from the render scene when you leave. The lighter renderer limits pixel density, lowers decorative detail and stops ambient redraws while idle. Chess and Journey load only when you visit or preview their links.
 
 ## Wayfinder
 
-Open **Map**, select one of the eleven stops, and choose **Set route**. Gold arrows mark the drivable route; the HUD shows remaining distance and updates if you take a different road. **Open stop** appears on arrival. The route planner uses the same collision map as the cart, loads only when requested, and does not use an external maps API.
+Open **Map**, select one of the twelve stops, and choose **Set route**. Gold arrows mark the drivable route; the HUD shows remaining distance and updates if you take a different road. **Open stop** appears on arrival. The route planner uses the same collision map as the cart, loads only when requested, and does not use an external maps API.
 
 ## Maker Mile
 
@@ -24,7 +24,7 @@ Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the
 
 ## Portfolio chat (optional)
 
-The **Ask the portfolio** button opens a public, single-question guide. On Netlify, it can answer with Google Gemini using only the facts in `dist/portfolio-guide.mjs`. The browser links only to the portfolio pages listed there. If the function or Gemini is unavailable, the guide shows curated portfolio excerpts labeled **Portfolio guide · not AI**. The site does not save chats or send previous turns to Gemini, but Google processes the current question on enabled deployments. Don’t use the chat for private information or for contacting Sathya Sai. See [Google's Gemini API terms](https://ai.google.dev/gemini-api/terms) for provider data use.
+Visit **AI Terminal** beside the opening workshop, choose it from the map, or use **Ask the portfolio** in the menu or static homepage. The guide answers one question at a time. On Netlify, it can answer with Google Gemini using only the facts in `dist/portfolio-guide.mjs`. The browser links only to the portfolio pages listed there. If the function or Gemini is unavailable, the guide shows curated portfolio excerpts labeled **Portfolio guide · not AI**. The site does not save chats or send previous turns to Gemini, but Google processes the current question on enabled deployments. Don’t use the chat for private information or for contacting Sathya Sai. See [Google's Gemini API terms](https://ai.google.dev/gemini-api/terms) for provider data use.
 
 To enable Gemini on the Git-connected Netlify project:
 
