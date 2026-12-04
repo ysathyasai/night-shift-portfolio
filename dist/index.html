@@ -24,10 +24,38 @@
 <title>Yejju Sathya Sai</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
 <link rel="stylesheet" href="style.css?v=camera3">
+<noscript>
 <link rel="stylesheet" href="workbench.css?v=studyhub-role1">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="chess-play.css">
+</noscript>
+<script id="exhibit-style-slot">
+  (() => {
+    const slot = document.currentScript;
+    const files = {
+      projects: ["workbench.css?v=studyhub-role1"],
+      journey: ["journey.css"],
+      pocket: ["maker.css"],
+      chess: ["maker.css", "chess-play.css"],
+    };
+    const order = ["workbench.css?v=studyhub-role1", "journey.css", "maker.css", "chess-play.css"];
+    const links = new Map();
+    window.nightShiftExhibitStyles = page => {
+      for (const href of Object.hasOwn(files, page) ? files[page] : []) {
+        if (links.has(href)) continue;
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.addEventListener("error", () => { links.delete(href); link.remove(); }, {once:true});
+        const later = order.slice(order.indexOf(href) + 1).map(name => links.get(name)).find(Boolean);
+        links.set(href, link);
+        (later || slot).before(link);
+      }
+    };
+    window.nightShiftExhibitStyles(location.hash.slice(1).split("/")[0]);
+  })();
+</script>
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css?v=arrival4">
 <link rel="stylesheet" href="mobile.css?v=focus1">
@@ -36,8 +64,8 @@
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
 <script type="module" src="portfolio-chat.mjs?v=dude1"></script>
-<script src="config.js" defer></script><script src="app.js?v=title1" defer></script>
-<script src="garage-start.js?v=wreck1" defer></script>
+<script src="config.js" defer></script><script src="app.js?v=exhibit-styles1" defer></script>
+<script src="garage-start.js?v=frame-pass1" defer></script>
 <script type="module" src="station-audio.mjs?v=boost1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>

@@ -58,6 +58,7 @@ function openProject(note) {
 function route(focus = true) {
   const [hash, note] = location.hash.slice(1).split("/");
   const name = pages.has(hash) ? hash : "home";
+  window.nightShiftExhibitStyles?.(name);
   const from = activePage;
   const changed = name !== from;
   const priorView = homeView;
