@@ -12,7 +12,7 @@ python3 -m http.server 4173 --directory dist
 
 Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find eight profile signs, try linked-list traversal in the Field Lab, or drive the Field Sprint and Night Circuit timed courses. Both courses have ordered gates, medal thresholds, and best times stored only in the current browser. The station menu opens on hover or focus, can be pinned, and is a tap-to-open menu on touch. The fly-in is skippable and respects reduced motion. The same geometry can be drawn by a Canvas fallback when WebGL2 is unavailable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
 
-On phones, tap **Drive the rooftops** to reveal the cart controls; the Options button keeps sound, race and tour out of the way until you need them. Nearby districts are built as you approach, cached for return visits, and removed from the render scene when you leave. The lighter renderer limits pixel density, lowers decorative detail and stops ambient redraws while idle. Chess and Journey load only when you visit or preview their links.
+The welcome and Projects views do not load the 3D engine. Tap **Start engine** to open the garage and load the city, or use **View my work** to go straight to Projects. On phones, the Options button keeps sound, race and tour out of the way until you need them. Nearby districts are built as you approach, cached for return visits, and removed from the render scene when you leave. The lighter renderer limits pixel density, lowers decorative detail and stops ambient redraws while idle. Chess and Journey load only when you visit or preview their links.
 
 ## Wayfinder
 
@@ -54,6 +54,6 @@ Creative reference: [Bruno Simon’s portfolio](https://bruno-simon.com/) and it
 - `dist/paint.mjs`: Canvas renderer. Vendored Three.js and its MIT license are in `dist/vendor/`.
 - `dist/social.mjs` and `dist/places.mjs`: verified outbound profiles, branded 3D signs and interactive stations. Brand silhouettes are from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0, trademarks remain their owners’) and [Bootstrap Icons](https://github.com/twbs/icons) (MIT, LinkedIn glyph).
 - `dist/radio.mjs` and `dist/station-audio.mjs`: procedural radio, cues and UI.
-- `dist/workbench.mjs` and `dist/workbench.css`: reconstructed featured walkthroughs and live GitHub archive controls.
+- `dist/workbench.mjs` and `dist/workbench.css`: featured case studies, reconstructed walkthroughs, and live GitHub archive controls. StudyHub screenshot crops come from the capstone report linked in the public StudyHub README.
 - `dist/index.html`, `style.css`, and `app.js`: portfolio content, layout, contact form, and public GitHub repository feed.
 - `scripts/prepare-site.mjs`: optional self-host output and Formspree configuration. Run all checks with `node --test scripts/*.test.mjs`.
