@@ -164,3 +164,38 @@ test("lazy scenes build only nearby props, and detach them without rebuilding on
   for(const layer of district.layers.values())district.setActive(layer,true);
   assert.ok(startupMeshes<countNodes(scene)*.36,"less than 36% of district meshes at spawn");
 });
+
+test("spatial grid matches a full scan at every sample, including camera cuts and low-detail changes",async()=>{
+  const {indexDistricts,updateLocality}=await import("../dist/locality.mjs");
+  const {district}=buildDistrict(true,null,true);
+  const layers=[...district.layers.values()];
+  const makeDistrict=()=>({
+    layers:new Map(layers.map(layer=>[layer.id,{id:layer.id,bounds:layer.bounds,active:false}])),
+    setActive(layer,on){if(layer.active===on)return false;layer.active=on;return true;}
+  });
+  const actual=makeDistrict(),expected=makeDistrict();
+  const scan=(a,b,r,m)=>{
+    let changed=false;
+    for(const l of expected.layers.values()){
+      const [left,right,north,south]=l.bounds;
+      const distance=({x,z})=>Math.hypot(Math.max(left-x,0,x-right),Math.max(north-z,0,z-south));
+      changed=expected.setActive(l,Math.min(distance(a),distance(b))<=r+(l.active?m:0))||changed;
+    }
+    return changed;
+  };
+  const ids=d=>[...d.layers.values()].filter(l=>l.active).map(l=>l.id);
+  let scans=0,candidates=0;
+  for(const radius of [7.3,12]){
+    const near=indexDistricts(layers,radius+4);
+    for(let z=21;z>=-48;z-=.75){
+      for(let x=-43;x<=36;x+=1.5){
+        const a={x,z},b={x:x+3*Math.sin(z),z:z+3*Math.cos(x)};
+        assert.equal(updateLocality(actual,a,b,{radius,margin:4}),scan(a,b,radius,4));
+        assert.deepEqual(ids(actual),ids(expected));
+        candidates+=new Set([...near(a.x,a.z),...near(b.x,b.z)]).size;
+        scans+=layers.length;
+      }
+    }
+  }
+  assert.ok(candidates<scans*.5,`Checked ${candidates} potential districts instead of ${scans}`);
+});
