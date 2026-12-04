@@ -20,7 +20,7 @@ Open **Map**, select one of the eleven stops, and choose **Set route**. Gold arr
 
 ## Maker Mile
 
-Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the return span back toward the radio. Both are available from the district map. Pocket Lab is a four-step replay of Sai's Android TinyLlama experiment, not live inference. Chess Arcade replays the documented finish of his Python terminal chess game, including move notation, undo and PGN download. Each exhibit links back to the original write-up through its field note.
+Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the return span back toward the radio. Both are available from the district map. Pocket Lab is a four-step replay of Sai's Android TinyLlama experiment, not live inference. Chess Arcade hosts a full, same-device two-player game with see-and-tap moves, typed notation, local resume and PGN download. The documented finish of his Python terminal chess game is still available as a separate puzzle. The browser loads the BSD-licensed chess.js 1.4.0 rules engine only at Chess Arcade. Each exhibit links back to the original write-up through its field note.
 
 ## Contact form (optional)
 
