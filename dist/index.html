@@ -11,18 +11,23 @@
 <link rel="icon" type="image/svg+xml" href="mark.svg">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="workbench.css">
+<link rel="stylesheet" href="journey.css">
+<link rel="stylesheet" href="race.css">
+<link rel="stylesheet" href="retro-nav.css">
 <script src="config.js" defer></script><script src="app.js" defer></script>
 <script type="module" src="world.mjs"></script>
 <script type="module" src="workbench.mjs"></script>
 <script type="module" src="station-audio.mjs"></script>
 <script type="module" src="places.mjs"></script>
+<script type="module" src="journey.mjs"></script>
+<script type="module" src="retro-nav.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Night Shift home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>NIGHT SHIFT<small>YS / PORTFOLIO</small></span></a>
 <nav aria-label="World stations">
-<a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
+<a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a><a href="#lookout" data-nav="lookout">Race</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
 </nav>
 </header>
 <main id="content" tabindex="-1">
@@ -38,7 +43,7 @@
 <a class="marker garage-marker" href="#garage" data-marker="garage"><i></i><span>06&nbsp; Build garage</span></a>
 <a class="marker radio-marker" href="#radio" data-marker="radio"><i></i><span>07&nbsp; Radio booth</span></a>
 <a class="marker field-marker" href="#field" data-marker="field"><i></i><span>08&nbsp; Field lab</span></a>
-<a class="marker lookout-marker" href="#lookout" data-marker="lookout"><i></i><span>09&nbsp; Lookout</span></a>
+<a class="marker lookout-marker" href="#lookout" data-marker="lookout"><i></i><span>09&nbsp; Signal Run</span></a>
 </div>
 </section>
 <div class="hero" id="home" data-page="home">
@@ -48,7 +53,7 @@
 <div class="hero-links"><a href="#projects">View my work</a><a href="https://github.com/ysathyasai">GitHub</a></div>
 </div>
 <div class="world-controls" aria-label="Workshop controls">
-<div class="control-meta"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button></div>
+<div class="control-meta"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button></div>
 <div class="drive-bar">
 <div class="dpad" aria-label="Move the cart">
 <button data-drive="forward" type="button" aria-label="Move forward">↑</button>
@@ -64,14 +69,22 @@
 <svg viewBox="-43 -40 83 65" role="img" aria-label="District map with nine stations and a moving cart marker">
 <g class="schematic-road"><path d="M-31 2H29M0 4v10m15-12v-14M-30 2v-29m1 0h40q1 0 1 1v13m5 2h12v13"/></g>
 <g class="schematic-roofs"><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
-<g class="schematic-labels"><text x="-31" y="-3">FIELD LAB</text><text x="-24" y="-31">LOOKOUT</text><text x="-15" y="-1">ABOUT</text><text x="0" y="-1">WORKSHOP</text><text x="0" y="16">LINK YARD</text><text x="16" y="-1">CONTACT</text><text x="17" y="-14">GARAGE</text><text x="29" y="-1">RADIO</text></g>
-<circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
+<g class="schematic-labels"><text x="-31" y="-3">FIELD LAB</text><text x="-24" y="-31">RACE</text><text x="-15" y="-1">ABOUT</text><text x="0" y="-1">WORKSHOP</text><text x="0" y="16">LINK YARD</text><text x="16" y="-1">CONTACT</text><text x="17" y="-14">GARAGE</text><text x="29" y="-1">RADIO</text></g>
+<polyline id="race-map-route" points="" hidden/><circle id="race-map-target" cx="0" cy="0" r="1.8" hidden/><circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
 </svg>
-<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Lookout</a></nav>
+<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Signal Run</a></nav>
 <button class="utility" id="overview-action" type="button">Back to the starting point</button>
 </section>
 <p class="world-hint"><span class="hint-desktop">WASD or arrows · Drag to look · E to enter · R to reset</span><span class="hint-mobile">Hold arrows to move · Drag to look</span></p>
 <div id="world-status" class="visually-hidden" role="status"></div>
+<section id="race-hud" class="race-hud" aria-label="Signal Run controls and timing" hidden>
+ <div class="race-hud-top"><p class="label" id="race-hud-mode">SIGNAL RUN</p><strong id="race-gate-count"></strong></div>
+ <div class="race-hud-row"><strong id="race-clock" class="race-clock">0:00.00</strong><span id="race-turn" class="race-turn" aria-hidden="true"><b>↑</b></span></div>
+ <p id="race-hud-status" class="race-hud-status"></p>
+ <p id="race-hud-detail" class="race-hud-detail"></p>
+ <div class="race-hud-buttons"><button class="utility" id="race-retry" type="button">Restart run</button><button class="utility" id="race-quit" type="button">Exit to race board</button></div>
+ <div class="visually-hidden" id="race-announcer" role="status"></div>
+</section>
 <aside id="drawer" aria-label="Station details" hidden>
 <div class="drawer-header"><div><p id="station-id" class="label">Night Shift</p></div><div class="drawer-tools"><button id="tour-next" type="button" class="utility">Next stop</button><a class="close" href="#home" aria-label="Close station">Close <span aria-hidden="true">×</span></a></div></div>
 <div id="drawer-body" tabindex="-1">
@@ -124,6 +137,7 @@
 <div><p class="label">How I work</p><h3>Build it, then document it.</h3><p>StudyHub is where I worked on a real team capstone. My Termux guide grew out of turning an Android phone into a Linux lab. Writing down the setup is what makes the experiment useful to someone besides me.</p></div>
 <div><p class="label">What’s next</p><h3>Software internships</h3><p>I want to contribute to a team that ships useful software and get better at the decisions behind it. If that sounds like your team, <a class="project-link" href="#contact">reach out</a>.</p></div></div>
 <div class="skills"><p class="label">Tools I’ve used</p><ul class="skill-list"><li>Flutter / Dart</li><li>Python</li><li>C++</li><li>TypeScript / React</li><li>Linux / Shell</li><li>Git</li><li>Firebase</li><li>Solidity</li></ul></div>
+<div class="writing"><p class="label">Where it started</p><a class="project-link" href="#journey">Read my journey</a></div>
 <div class="writing"><p class="label">Outside the editor</p><p>I play chess, try Linux distros, and see how far I can push a phone with a terminal.</p></div></div>
 </section>
 <section class="page contact-page" id="contact" data-page="contact" aria-labelledby="contact-title">
@@ -195,16 +209,19 @@
 <details><summary>3. Tradeoff</summary><p>Heat and responsiveness limited how useful it was in everyday use, even though it worked as a proof of concept.</p></details>
 <a class="project-link" href="#writing/local-ai">Read the field note</a></div>
 </section>
-<section class="page destination-page" id="lookout" data-page="lookout" aria-labelledby="lookout-title">
-<p class="label">Skyline lookout / Observation deck</p><h2 id="lookout-title">Look over the district.</h2>
-<p>Set the camera to a view of the real 3D world, or follow the outer bridges to explore it yourself.</p>
-<button class="utility station-jump" type="button" data-drive-start="lookout">Drive from the lookout</button>
-<div class="lookout-views" role="group" aria-label="Choose a skyline view">
-<button type="button" class="utility" data-view="west" aria-pressed="false"><strong>West roofs</strong><span>Observatory and field lab</span></button>
-<button type="button" class="utility" data-view="city" aria-pressed="false"><strong>City lights</strong><span>Towers and the moon</span></button>
-<button type="button" class="utility" data-view="loop" aria-pressed="false"><strong>Outer skyway</strong><span>Follow the bridges toward the garage</span></button>
-</div>
-<p class="label">Suggested drive</p><p>Workshop → Observatory → Field Lab → Lookout → Build Garage → Radio Booth. Open the map anytime to find your cart.</p>
+<section class="page destination-page race-page" id="lookout" data-page="lookout" aria-labelledby="race-title">
+ <p class="label">North deck / Rooftop time trial</p><h2 id="race-title">Signal Run.</h2>
+ <p>Drive through the illuminated gates in order. Follow the next-gate arrow or open the map. Beat your own time; best runs stay in this browser.</p>
+ <div class="race-options" id="race-options" aria-label="Choose a course"></div>
+ <div class="race-guide"><p class="label">Quick controls</p><p><strong>WASD / arrows</strong> to drive, <strong>drag</strong> to look, <strong>R</strong> to restart. On a phone, hold the direction buttons. The timer starts when the cart moves and keeps running while the map is open. Each lit gate points you toward the next turn.</p></div>
+ <p class="race-last" id="race-last" role="status" hidden></p>
+ <button class="utility station-jump" type="button" data-drive-start="lookout">Free drive from the start</button>
+</section>
+<section class="page destination-page journey-page" id="journey" data-page="journey" aria-labelledby="journey-heading">
+ <p class="label">Personal log / Verified milestones</p><h2 id="journey-heading">My Journey.</h2>
+ <p>Projects, experiments, and the work I’m doing now.</p>
+ <div id="journey-mount"></div>
+ <noscript><p>Explore the <a href="#writing">field notes</a> and <a href="#projects">featured projects</a>.</p></noscript>
 </section>
 
 </div>

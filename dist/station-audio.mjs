@@ -28,3 +28,5 @@ window.addEventListener("stationchange",e=>{if(e.detail!=="home")radio.cue("stat
 window.addEventListener("cartmotion",e=>radio.setDriving(e.detail));
 window.addEventListener("cartreset",()=>radio.cue("reset"));
 window.addEventListener("worldinteraction",()=>radio.cue("interaction"));
+
+window.addEventListener("racecue",e=>radio.cue(e.detail==="finish"?"race-finish":"race-gate"));

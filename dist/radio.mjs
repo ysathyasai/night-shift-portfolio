@@ -222,6 +222,11 @@ export function createRadio({onChange}={}) {
     } else if (kind==="reset"){
       tone(72,time,{duration:.26,type:"triangle",glide:-12,amp:.09,isSong:false});
       tone(62,time+.14,{duration:.18,type:"sine",amp:.047,isSong:false,pan:-.11});
+    } else if (kind==="race-finish"){
+      for(const [i,n] of [68,72,75,80].entries())tone(n,time+i*.075,{duration:.26,type:"triangle",amp:.079,isSong:false,pan:(i-1.5)*.12});
+    } else if (kind==="race-gate"){
+      tone(77,time,{duration:.085,type:"triangle",amp:.075,isSong:false});
+      tone(84,time+.048,{duration:.11,type:"sine",amp:.064,isSong:false});
     } else if (kind==="station"){
       tone(69,time,{duration:.19,type:"sine",amp:.09,isSong:false,pan:-.14});
       tone(76,time+.083,{duration:.36,type:"sine",amp:.09,isSong:false,pan:.11});

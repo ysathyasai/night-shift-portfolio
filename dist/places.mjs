@@ -26,16 +26,3 @@ next.addEventListener("click",()=>{
   log.textContent=found?`Found ${value} after visiting ${cursor+1} ${cursor===0?"node":"nodes"}.`:end?`Reached null. ${target.value} is not in this list.`:`At ${value}. Not a match. Follow its next pointer.`;
   if(found||end)next.disabled=true;
 });
-const views=[...document.querySelectorAll("[data-view]")];
-let view;
-try{view=sessionStorage.getItem("night-shift-lookout");}catch{}
-function selectView(id){
-  if(!views.some(el=>el.dataset.view===id))return;
-  view=id;for(const el of views)el.setAttribute("aria-pressed",String(el.dataset.view===id));
-  try{sessionStorage.setItem("night-shift-lookout",id);}catch{}
-  window.dispatchEvent(new CustomEvent("lookoutview",{detail:id}));
-}
-views.forEach(el=>el.addEventListener("click",()=>selectView(el.dataset.view)));
-window.addEventListener("selectlookout",e=>selectView(e.detail));
-window.addEventListener("stationchange",e=>{if(e.detail==="lookout"&&view)selectView(view);});
-if(document.body.dataset.station==="lookout"&&view)selectView(view);

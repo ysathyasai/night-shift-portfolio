@@ -1,0 +1,26 @@
+/* A CRT-inspired checkpoint board and compact heads-up display. */
+.race-options{display:grid;gap:.64rem;margin:1.2rem 0}
+.race-course{border:1px solid #6f927d;background:linear-gradient(140deg,#1e3a39,#14272e);border-radius:.27rem;padding:.72rem .84rem;display:grid;gap:.37rem}
+.race-course strong{font-size:clamp(1.13rem,4vw,1.6rem);color:#eeefc7;line-height:1.1}
+.race-course p{margin:0;color:#cedbd0;font-size:.92rem}
+.race-course .race-course-meta{font:700 .72rem/1.35 var(--mono);letter-spacing:.05em;color:#bed399}
+.race-course button{justify-self:start;margin-top:.34rem}.race-guide{border-top:1px solid #577b71;padding-top:.82rem}
+.race-last{padding:.62rem .68rem;color:#e5f1af;background:#243d36;border-left:3px solid #cade83}
+.race-hud{pointer-events:none;position:fixed;z-index:4;left:var(--edge);top:clamp(5.4rem,13vh,8.4rem);width:min(17.5rem,calc(100vw - 2rem));background:#11272cf2;color:#f3f0c8;padding:.62rem .72rem;border:1px solid #9fb98d;border-radius:.25rem;box-shadow:0 .42rem 1.7rem #0005}
+.race-hud-top,.race-hud-row,.race-hud-buttons{display:flex;align-items:center;justify-content:space-between;gap:.48rem}
+.race-hud-top p,.race-hud-status,.race-hud-detail{margin:.05rem 0}
+.race-hud-top strong,.race-hud-detail{color:#b8cec1;font:700 .69rem/1.34 var(--mono)}
+.race-hud-row{margin:.32rem 0}.race-clock{font:700 clamp(1.55rem,5vw,2.35rem)/1.08 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.08em;color:#e8f29d}
+.race-turn{width:2rem;height:2rem;display:grid;place-items:center;border:1px dashed #8f9f6d;border-radius:50%;flex:none;color:#e9efad}.race-turn b{display:block;transform:rotate(var(--race-turn,0deg));font:700 1.13rem/1 var(--mono)}
+.race-hud-status{font:700 .8rem/1.18 var(--mono)}.race-hud-detail{margin:.38rem 0}
+.race-hud-buttons{justify-content:flex-start;margin-top:.5rem;flex-wrap:wrap}.race-hud-buttons button{pointer-events:auto;min-height:2rem}
+body[data-racing="true"] .hero{display:none}
+#district-map #race-map-route{fill:none;stroke:#b8f391;stroke-width:.9;stroke-dasharray:1.2 .65;stroke-linecap:round;opacity:.72}
+#district-map #race-map-target{fill:#ffbf75;stroke:#17292b;stroke-width:.5}
+#race-map-route[hidden],#race-map-target[hidden],.race-turn[hidden]{display:none}
+@media(max-width:760px){.race-hud{top:5.1rem;width:min(15rem,calc(100vw - 1.5rem));padding:.48rem .55rem}.race-hud-buttons button{font-size:.66rem;min-height:1.7rem}.race-hud-detail{font-size:.65rem}.race-clock{font-size:1.65rem}}
+@media(max-width:380px){.world-controls .control-meta{flex-wrap:wrap;justify-content:flex-end;max-width:15rem}.world-controls .control-meta button{white-space:nowrap}}
+@media(max-height:500px) and (orientation:landscape){.race-hud{top:3.65rem;max-width:14rem}}
+
+.race-course .race-targets{color:#b8c9bd;font:650 .69rem/1.5 var(--mono)}
+@media(max-width:760px){.race-hud-buttons button{min-height:2.75rem;padding-inline:.46rem}}

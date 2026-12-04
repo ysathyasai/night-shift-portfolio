@@ -438,7 +438,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   direction(28.83,-8.22,Math.PI*.5,guideBlue,.82);
   waypost("FIELD LAB",-19.1,.54,1.82,"#a5ede2",.20);
   waypost("LINKS YARD",2.36,8.43,1.76,"#ffd297");
-  waypost("SKYLINE / LOOP",12.83,-18.32,1.88,"#c5cdff",Math.PI);
+  waypost("SIGNAL RUN",12.83,-18.32,1.88,"#c5cdff",Math.PI);
   waypost("RADIO // 04",21.83,4.39,1.71,"#ffc1b5");
 
   // Field Lab: two open benches around a larger-than-life terminal phone.
@@ -497,7 +497,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   const labLight=point(0x6cefc6,21,9,[-31.45,2.52,-.82]);
   anchor("field",[-32.25,4,-2.1]);
 
-  // Skyline Lookout: a broad, quiet roof with three independent camera stations.
+  // Signal Run launch roof: a timing gantry, staging marks, and two course boards.
   // The northern skyway returns to the Garage, completing a long loop.
   const skyDeck=m(0x3e4556), skySteel=m(0x44526e), skyEdge=m(0x727c95);
   roof(-24,-28.5,20,17,blueEm,skyDeck);
@@ -519,11 +519,11 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
     if(x===-9.25||x===1||x===11.26)direction(x,-21.90,0,guideBlue,.86);
   }
   crosswalk(scene,"z",12.22,-20.65,8,guideBlue);
-  waypost("SKYLINE", -31.84,-12.95,1.75,"#ccddff",.05);
+  waypost("SIGNAL RUN", -31.84,-12.95,1.75,"#ccddff",.05);
   waypost("GARAGE ROUTE", -15.04,-23.92,1.79,"#d4ddff",0);
   direction(-28.52,-24.83,0,guideBlue,.83);
 
-  // Painted constellations continue outward from a raised backlit viewpoint arch.
+  // Track markings and a backlit, pre-race gantry. The whole station opens the race menu.
   const skyline=group([-24.46,0,-31.35],0,-.03,0);
   mark(scene,9.5,5.38,[-24.46,-.147,-31.35],m(0x495369));
   ring(skyline,2.69,2.75,[0,-.144,.46],blueEm,-8,"lookout");
@@ -534,21 +534,28 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
     box(skyline,[.071,3.46,.035],[x+.092,1.72,.265],blueEm,3,"lookout");
   }
   box(skyline,[5.09,.50,.32],[0,3.69,.14],skySteel,2,"lookout");
-  box(skyline,[4.65,.39,.029],[0,3.69,.318],sign(["SKYLINE LOOKOUT"],"#2b3651","#d2e4ff",620,86,64),3,"lookout");
-  box(skyline,[2.96,.034,.048],[0,3.36,.292],guideBlue,3,"lookout");
-  const lensRig=new T.Group();lensRig.position.set(0,1.98,-.1);skyline.add(lensRig);
-  const outerRing=mesh(lensRig,new T.TorusGeometry(1.09,.074,software?4:7,software?18:30),[0,0,0],blueEm,2,"lookout");
-  const innerRing=mesh(lensRig,new T.TorusGeometry(.73,.038,software?4:7,software?16:28),[0,0,0],guideCyan,3,"lookout");
-  innerRing.rotation.set(.64,.13,0);
-  const nightGlyph=mesh(lensRig,new T.IcosahedronGeometry(.44,0),[0,0,.02],guideBlue,4,"lookout");
-  nightGlyph.scale.set(.88,1.2,.77);
-  const views=[
-    [-29.72,-31.50,.22,"view:west","WEST ROOFS","#a8e8d9",mintEm],
-    [-24.46,-33.93,0,"view:city","CITY VIEW","#c4d7ff",blueEm],
-    [-19.32,-31.50,-.22,"view:loop","THE LONG LOOP","#ffd0ad",roseEm]
+  box(skyline,[4.65,.39,.029],[0,3.69,.318],sign(["SIGNAL RUN"],"#2b3651","#dafaec",620,86,64),3,"lookout");
+  box(skyline,[3.25,.072,.068],[0,3.36,.292],guideBlue,3,"lookout");
+  box(skyline,[2.90,.46,.24],[0,2.84,.14],skySteel,2,"lookout");
+  box(skyline,[1.44,.325,.025],[-.48,2.84,.277],sign(["TIME TRIAL"],"#263744","#d0f8ec",500,120,71),3,"lookout");
+  const timerLamps=[];
+  const timerColors=[roseEm,goldEm,mintEm];
+  for(const [i,x] of [.47,.79,1.11].entries()) {
+    const lit=box(skyline,[.18,.17,.034],[x,2.84,.277],timerColors[i],3,"lookout");
+    timerLamps.push(lit);
+  }
+  // Checkered staging stripe and lane chevrons use flat geometry to keep the track smooth.
+  for(let i=0;i<14;i++)for(let row=0;row<2;row++)
+    if((i+row)%2===0)mark(skyline,.21,.21,[-1.385+i*.21,-.145,3.75+row*.21],guideCyan);
+  for(const z of [-25.49,-24.65,-23.82])direction(-24.7,z,-Math.PI/2,guideCyan,.47);
+  const boards=[
+    [-29.72,-31.50,.22,"FIELD SPRINT","#a8e8d9",mintEm],
+    [-24.46,-33.93,0,"TIME TRIALS","#c4d7ff",blueEm],
+    [-19.32,-31.50,-.22,"NIGHT CIRCUIT","#ffd0ad",roseEm]
   ];
-  for(const [x,z,yaw,action,title,ink,accent] of views){
+  for(const [x,z,yaw,title,ink,accent] of boards){
     const console3D=group([x,0,z],0,yaw,0);
+    const action="lookout";
     box(console3D,[1.49,.13,1.09],[0,-.05,0],skySteel,0,action);
     box(console3D,[.42,1.01,.39],[0,.44,-.03],skySteel,1,action);
     box(console3D,[1.57,.71,.17],[0,1.21,-.035],accent,2,action);
@@ -595,9 +602,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
       meter.scale.y=gain;meter.position.y=1.27+h*gain/2;
     }
     ledSweep.position.y=motion?-.89+.32*Math.sin(t*1.09):-1.22;
-    innerRing.rotation.y=.13+(motion?Math.sin(t*.47)*.64:0);
-    innerRing.rotation.z=motion?t*.22%(Math.PI*2):0;
-    nightGlyph.rotation.y=motion?t*.53%(Math.PI*2):0;
+    for(const [i,led] of timerLamps.entries())led.scale.setScalar(motion?.94+Math.sin(t*.93+i*1.19)*.058:1);
     if(labLight)labLight.intensity=21+(motion?Math.sin(t*.7)*3:0);
     if(skylineLight)skylineLight.intensity=22+(motion?Math.cos(t*.55)*2.7:0);
     if(yardLight)yardLight.intensity=18+(motion?Math.sin(t*.9)*2.9:0);

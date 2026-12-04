@@ -1,0 +1,198 @@
+/* An original Night Shift hardware dock, inspired by the reference's reveal rather than its assets. */
+.mast.retro-ready {
+  --dock-edge: #84998a;
+  --dock-label: #ecf2be;
+  min-height: min(4.4rem, 13vw);
+  align-items: start;
+  background: none;
+}
+.retro-ready > .wordmark {
+  padding: .35rem .49rem;
+  margin: -.2rem 0 0 -.49rem;
+  background: linear-gradient(110deg,#101e23ec,#101e23d4 71%,#101e2340);
+  border-radius: .15rem;
+  text-shadow: 0 1px 2px #0a111b;
+}
+.retro-dock {
+  position: absolute;
+  top: max(.58rem,env(safe-area-inset-top));
+  right: var(--edge);
+  display: grid;
+  justify-items: end;
+  min-width: 6.1rem;
+  pointer-events: none;
+}
+.retro-menu {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: .62rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--dock-edge);
+  border-radius: .25rem .25rem .34rem .34rem;
+  padding: .53rem .78rem;
+  background: linear-gradient(#284641,#192f32);
+  color: var(--dock-label);
+  font: 800 .78rem/1 var(--mono);
+  letter-spacing: .10em;
+  text-transform: uppercase;
+  text-shadow: 0 1px #0d1b20;
+  box-shadow: 0 3px #101c229e, inset 0 1px #cfe3b637;
+  transition: background .16s linear, box-shadow .13s linear, transform .13s ease;
+}
+.retro-menu:hover, .retro-menu:focus-visible, .retro-dock[data-open="true"] .retro-menu {
+  color: #f4ffca;
+  background: linear-gradient(#37584b,#203a3b);
+  border-color: #a5be9b;
+}
+.retro-menu:active { transform: translateY(2px); box-shadow: 0 1px #101c22aa, inset 0 1px #cfe3b637; }
+.retro-menu-led {
+  width: .48rem;
+  height: .48rem;
+  transform: rotate(45deg);
+  background: #b9d598;
+  box-shadow: 0 0 0 2px #111e25, 0 0 .55rem #dbe69775;
+}
+.retro-dock[data-pinned="true"] .retro-menu-led {
+  background: #ffd391;
+  box-shadow: 0 0 0 2px #1b2026, 0 0 .6rem #ffd391bb;
+}
+.retro-menu-chevron {
+  width: .38rem;
+  height: .38rem;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-.07rem) rotate(45deg);
+  transition: transform .19s ease-out;
+}
+.retro-dock[data-open="true"] .retro-menu-chevron { transform: translateY(.07rem) rotate(225deg); }
+
+.mast .retro-rail {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  width: max-content;
+  max-width: min(35rem,calc(100vw - 2 * var(--edge)));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: start;
+  gap: .34rem;
+  padding: .51rem;
+  background: linear-gradient(155deg,#233d3af7,#14292ffb);
+  border: 1px solid var(--dock-edge);
+  border-radius: .24rem 0 .30rem .30rem;
+  box-shadow: 0 4px #101b22cc, 0 10px 26px #0b151b9c, inset 0 1px #cbe1b432;
+  opacity: 0;
+  transform: translateY(-.38rem);
+  transform-origin: top right;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform .19s ease-out, opacity .16s ease-out, visibility 0s linear .19s;
+}
+.mast .retro-dock[data-open="true"] .retro-rail {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+.mast .retro-rail a {
+  pointer-events: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.55rem;
+  padding: .33rem .60rem;
+  color: var(--paper);
+  background: #14272b;
+  border: 1px solid #527269;
+  border-radius: .17rem;
+  white-space: nowrap;
+  text-align: center;
+  box-shadow: inset 0 1px #c1d6a828;
+  font: 750 .76rem/1.25 var(--mono);
+  transition: background .13s ease-out, transform .13s ease-out;
+}
+.mast .retro-rail a:hover, .mast .retro-rail a:focus-visible {
+  color: #f3f6c5;
+  background: #365044;
+  border-color: #98b28f;
+}
+.mast .retro-rail a[aria-current="page"] {
+  background: #dfe9a2;
+  border-color: #e3efb3;
+  color: #172926;
+  box-shadow: inset 0 -2px #8f9e63;
+}
+.mast .retro-rail a:active { transform: translateY(1px); }
+.retro-pin {
+  min-height: 2.55rem;
+  padding: .33rem .65rem;
+  color: #e0ece0;
+  background: #25343d;
+  border: 1px solid #7c8c8e;
+  border-radius: .17rem;
+  font: 750 .70rem/1.2 var(--mono);
+}
+.retro-pin:hover, .retro-pin:focus-visible { background: #354a52; }
+.retro-pin[aria-pressed="true"] { border-color: #ddb77d; color: #ffd291; box-shadow: inset 0 -2px #c89253; }
+
+@media (max-width:760px) {
+  .retro-dock { top: max(.43rem,env(safe-area-inset-top)); right: max(.72rem,env(safe-area-inset-right)); }
+  .mast .retro-rail { max-width: calc(100vw - 2.1rem); }
+  .mast .retro-rail a, .retro-pin { min-height: 2.75rem; }
+}
+@media (max-width:525px) {
+  .mast .retro-rail {
+    width: min(18.2rem,calc(100vw - 1.44rem));
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: .38rem;
+  }
+  .mast .retro-rail a { white-space: normal; overflow-wrap: anywhere; }
+  .mast .retro-rail .retro-pin { grid-column: 1 / -1; }
+}
+@media (max-height:510px) and (orientation:landscape) {
+  .retro-dock { top: .38rem; }
+  .retro-menu { min-height: 2.48rem; }
+  .mast .retro-rail { max-height: 73vh; overflow: auto; }
+}
+
+/* Raised, tactile edges without changing layout or touch target dimensions. */
+.world-controls button:not(:disabled), .page button.utility:not(:disabled), .page .button, .hero-links a:first-child {
+  box-shadow: inset 0 1px #c6dabc59, 0 2px #101c22a6;
+  text-shadow: 0 1px #0e1c223d;
+}
+.world-controls button:not(:disabled):hover, .page button.utility:not(:disabled):hover {
+  border-color: #a8bb8c;
+  background: #334f45;
+  color: #f3f7d2;
+}
+.world-controls button:not(:disabled):active, .world-controls button:not(:disabled)[data-held="true"], .page button.utility:not(:disabled):active, .page .button:active, .hero-links a:first-child:active {
+  box-shadow: inset 0 1px 2px #0e1c22b0;
+}
+.world-controls button:not(:disabled)[data-held="true"] { background:#d9e997;color:#1b2f2a;border-color:#e8f4be; }
+
+/* Embedded original 1x pixel cursors. No global JS pointer tracking and no custom text caret. */
+@media (any-hover:hover) and (any-pointer:fine) {
+  body {
+    --retro-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' viewBox='0 0 25 25' shape-rendering='crispEdges'%3E%3Cpath fill='%23111e25' d='M2 1h3v2h2v2h2v2h2v2h2v2h2v2h2v2h-5v2h1v3h1v3H9v-3H8v-3H6v2H4v2H2z'/%3E%3Cpath fill='%23f2f3b7' d='M4 4h1v1h2v2h2v2h2v2h2v2h2v1h-5v3h1v3h1v1h-2v-3H9v-3H7v1H5v2H4z'/%3E%3Cpath fill='%23c3d69a' d='M4 8h1v9H4z'/%3E%3C/svg%3E") 3 2;
+    --retro-action: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='25' height='25' viewBox='0 0 25 25' shape-rendering='crispEdges'%3E%3Cpath fill='%23131e25' d='M9 2h7v7h7v7h-7v7H9v-7H2V9h7z'/%3E%3Cpath fill='%23f3efae' d='M11 4h3v7h7v3h-7v7h-3v-7H4v-3h7z'/%3E%3Cpath fill='%23f5bb7c' d='M11 11h3v3h-3z'/%3E%3C/svg%3E") 12 12;
+    --retro-pan: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath fill='%23142129' d='M3 3h7v4H7v3H3zm11 0h7v7h-4V7h-3zM3 14h4v3h3v4H3zm14 0h4v7h-7v-4h3z'/%3E%3Cpath fill='%23c0d9a2' d='M4 4h5v2H6v3H4zm11 0h5v5h-2V6h-3zM4 15h2v3h3v2H4zm14 0h2v5h-5v-2h3z'/%3E%3Cpath fill='%23f6d89b' d='M11 11h2v2h-2z'/%3E%3C/svg%3E") 12 12;
+    cursor: var(--retro-arrow), auto;
+  }
+  a[href], button:not(:disabled), summary, [role="button"] { cursor: var(--retro-action), pointer; }
+  #viewport canvas { cursor: var(--retro-pan), grab !important; }
+  #viewport canvas:active, #viewport canvas[style*="cursor: grabbing"] { cursor: var(--retro-pan), grabbing !important; }
+  #viewport canvas[style*="cursor: pointer"] { cursor: var(--retro-action), pointer !important; }
+  input:not([type]),input[type="text"],input[type="email"],input[type="search"],textarea,[contenteditable="true"] { cursor: text; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .retro-menu,.retro-menu-chevron,.mast .retro-rail,.mast .retro-rail a { transition:none; }
+}
+@media (forced-colors:active) {
+  body, a[href], button:not(:disabled), summary { cursor: auto; }
+  .retro-menu,.mast .retro-rail,.mast .retro-rail a,.retro-pin { border-color: ButtonText; }
+}

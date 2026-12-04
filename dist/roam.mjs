@@ -8,7 +8,7 @@ export const STATIONS=[
  {id:"garage",name:"Build Garage",x:15.2,z:-10.15},
  {id:"radio",name:"Radio Booth",x:27.6,z:2.65},
  {id:"field",name:"Field Lab",x:-30.2,z:2.65},
- {id:"lookout",name:"Skyline Lookout",x:-24.7,z:-27}
+ {id:"lookout",name:"Signal Run",x:-24.7,z:-27}
 ];
 export const DRIVE_FLOORS=[
  // Workshop, originally shipped west/east bridges, and the adjoining roofs.
@@ -22,10 +22,10 @@ export const DRIVE_FLOORS=[
  [19.45,23.46,.91,4.30],[23.38,34.58,-4.60,6.57],
  // Back roadway between Garage and Radio: an L-shaped loop.
  [22.40,30.46,-13.22,-9.79],[27.02,30.53,-10.10,-4.48],
- // West road to Field Lab, the northern ascent, and Skyline Lookout.
+ // West road to Field Lab, the northern ascent, and Signal Run.
  [-24.52,-19.38,.81,4.28],[-38.58,-24.41,-8.41,6.78],
  [-32.01,-27.54,-20.53,-8.19],[-33.58,-14.42,-36.57,-20.40],
- // Outer cross-town loop: Skyline to the Garage north gate.
+ // Outer cross-town loop: Signal Run to the Garage north gate.
  [-14.62,14.10,-23.79,-20.05],[10.54,14.13,-20.22,-18.46]
 ];
 export const DRIVE_OBSTACLES=[
@@ -53,7 +53,7 @@ export const DRIVE_OBSTACLES=[
  // Field Lab equipment. The phone plinth is low; the upright body cannot be driven through.
  [-33.39,-31.02,-2.92,-1.34],[-37.27,-34.54,-3.75,-2.18],
  [-29.61,-26.93,-3.78,-2.21],[-37.09,-36.61,2.41,2.89],[-25.99,-25.51,-5.91,-5.43],
- // Bench and camera stations on the lookout; the elevated arch is open at the center.
+ // Timing boards and gantry on the Signal Run roof; the elevated arch is open at the center.
  [-27.27,-26.52,-31.37,-30.63],[-22.40,-21.64,-31.49,-30.76],
  [-30.65,-28.78,-32.23,-30.74],[-25.39,-23.52,-34.64,-33.22],
  [-20.25,-18.38,-32.23,-30.74],[-32.71,-32.20,-28.73,-28.22],
