@@ -844,7 +844,7 @@ async function createWorld(){
   surface.addEventListener("lostpointercapture",cancelDrag);
   const driveKey={arrowup:"forward",w:"forward",arrowdown:"back",s:"back",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
   window.addEventListener("keydown",e=>{
-    if(!roaming||station!=="home"||document.querySelector("#portfolio-chat[open]")||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
+    if(!roaming||station!=="home"||document.querySelector("#portfolio-chat[open],.retro-dock[data-open=true]")||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
     const key=e.key.toLowerCase();
     if(key==="r"&&!e.repeat){resetCart();return;}
     if(key==="c"&&!e.repeat&&mapPanel.hidden){selectCamera(!highCamera);return;}

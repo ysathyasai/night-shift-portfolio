@@ -29,19 +29,19 @@
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="chess-play.css">
 <link rel="stylesheet" href="race.css">
-<link rel="stylesheet" href="retro-nav.css">
+<link rel="stylesheet" href="retro-nav.css?v=unified1">
 <link rel="stylesheet" href="mobile.css?v=focus1">
 <link rel="stylesheet" href="route.css">
-<link rel="stylesheet" href="portfolio.css?v=front1">
+<link rel="stylesheet" href="portfolio.css?v=unified1">
 <link rel="stylesheet" href="portfolio-chat.css">
-<link rel="stylesheet" href="garage-first.css">
-<script type="module" src="portfolio-chat.mjs?v=display-name1"></script>
-<script src="config.js" defer></script><script src="app.js?v=garage-first" defer></script>
-<script src="garage-start.js?v=share1" defer></script>
+<link rel="stylesheet" href="garage-first.css?v=unified1">
+<script type="module" src="portfolio-chat.mjs?v=unified1"></script>
+<script src="config.js" defer></script><script src="app.js?v=unified1" defer></script>
+<script src="garage-start.js?v=unified1" defer></script>
 <script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
-<script type="module" src="retro-nav.mjs"></script>
+<script type="module" src="retro-nav.mjs?v=unified1"></script>
 </head>
 <body data-station="home" data-home-view="portfolio">
 <script>
@@ -56,11 +56,13 @@
 <a class="skip" href="#projects">Skip to projects</a>
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Portfolio home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>SATHYA SAI</span></a>
-<div class="folio-nav" role="navigation" aria-label="Portfolio">
-<a href="#projects" data-nav="projects">Projects</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a><a id="view-switch" href="#play" class="folio-nav-play">3D garage</a>
-</div>
-<nav aria-label="World stations">
-<a href="#projects" data-nav="projects">Projects</a><a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a><a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a><a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
+<nav class="site-menu-links" aria-label="Portfolio navigation">
+<a id="garage-view-link" href="#play" class="menu-view">3D garage</a><a id="portfolio-view-link" href="#portfolio" class="menu-view">Portfolio view</a>
+<a href="#projects" data-nav="projects">Projects</a><a href="#projects/studyhub">StudyHub</a>
+<a href="#about" data-nav="about">About</a><a href="#contact" data-nav="contact">Contact</a>
+<a href="#writing" data-nav="writing">Writing</a><a href="#journey" data-nav="journey">My journey</a>
+<a href="#pocket" data-nav="pocket">Maker Mile</a><a href="#lookout" data-nav="lookout">Race</a>
+<a href="#links" data-nav="links">Profiles</a><button data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button>
 </nav>
 </header>
 <main id="content" tabindex="-1">
@@ -84,10 +86,6 @@
   <p class="label">Night Shift / Developer portfolio</p>
   <h1 id="garage-welcome-title">Sathya <em>Sai</em></h1>
   <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
-  <div class="garage-links">
-    <a class="garage-featured" href="#projects/studyhub">StudyHub case study <span aria-hidden="true">↗</span></a>
-    <button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button>
-  </div>
   <p class="garage-welcome-status" id="garage-welcome-status" role="status" hidden></p>
 </section>
 <div class="folio" id="home" data-page="home">
@@ -120,8 +118,8 @@
 </div>
 </section>
 <section id="play-promo" class="folio-play" aria-labelledby="folio-play-title">
-<div class="folio-play-copy"><p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2><p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess. Switch to the 3D garage whenever you want to drive.</p>
-<div class="folio-play-actions"><a id="start-driving" class="utility" href="#play">Open 3D garage <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#projects/night-shift">How I built it <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#chess">Play chess without 3D <span class="folio-arrow" aria-hidden="true"></span></a></div>
+<div class="folio-play-copy"><p class="label">Optional / Interactive project</p><h2 id="folio-play-title">Take the night shift.</h2><p>Drive a pickup through a rooftop district, race the clock, or stop for a game of chess. Choose 3D garage in the Menu whenever you want to drive.</p>
+<div class="folio-play-actions"><a class="folio-link" href="#projects/night-shift">How I built it <span class="folio-arrow" aria-hidden="true"></span></a><a class="folio-link" href="#chess">Play chess without 3D <span class="folio-arrow" aria-hidden="true"></span></a></div>
 <noscript><p>The game needs JavaScript; you can still read the portfolio below.</p></noscript>
 </div>
 <div class="folio-play-art" aria-hidden="true"></div>
@@ -389,7 +387,7 @@
 </div>
 <div class="chat-drawer-launch"><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
 </aside>
-<noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:1rem}#content{display:block}#world,.world-controls,.world-hint,.mast>nav,#start-driving,#view-switch{display:none}.mast{position:sticky}</style></noscript>
+<noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:1rem}#content{display:block}#world,.world-controls,.world-hint,.mast>nav{display:none}.mast{position:sticky}</style></noscript>
 </main>
 <dialog id="portfolio-chat" aria-labelledby="chat-title" aria-describedby="chat-privacy">
   <div class="chat-shell">

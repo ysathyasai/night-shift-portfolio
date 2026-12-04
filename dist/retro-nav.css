@@ -54,7 +54,7 @@
   background: #b9d598;
   box-shadow: 0 0 0 2px #111e25, 0 0 .55rem #dbe69775;
 }
-.retro-dock[data-pinned="true"] .retro-menu-led {
+.retro-dock[data-open="true"] .retro-menu-led {
   background: #ffd391;
   box-shadow: 0 0 0 2px #1b2026, 0 0 .6rem #ffd391bb;
 }
@@ -68,28 +68,29 @@
 }
 .retro-dock[data-open="true"] .retro-menu-chevron { transform: translateY(.07rem) rotate(225deg); }
 
+/* One compact panel. Keep touch targets large and scroll on short screens. */
 .mast .retro-rail {
   position: absolute;
   top: 100%;
   right: 0;
-  width: max-content;
-  max-width: min(35rem,calc(100vw - 2 * var(--edge)));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: start;
-  gap: .34rem;
-  padding: .51rem;
-  background: linear-gradient(155deg,#233d3af7,#14292ffb);
+  width: min(20rem,calc(100vw - 2 * var(--edge)));
+  max-height: calc(100dvh - 4.2rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .42rem;
+  padding: .65rem;
+  background: linear-gradient(155deg,#233d3a,#14292f);
   border: 1px solid var(--dock-edge);
-  border-radius: .24rem 0 .30rem .30rem;
-  box-shadow: 0 4px #101b22cc, 0 10px 26px #0b151b9c, inset 0 1px #cbe1b432;
+  border-radius: .4rem 0 .4rem .4rem;
+  box-shadow: 0 12px 28px #0b151bcc;
   opacity: 0;
-  transform: translateY(-.38rem);
+  transform: translateY(-.3rem);
   transform-origin: top right;
   visibility: hidden;
   pointer-events: none;
-  transition: transform .19s ease-out, opacity .16s ease-out, visibility 0s linear .19s;
+  transition: transform .15s ease-out,opacity .15s ease-out,visibility 0s linear .15s;
 }
 .mast .retro-dock[data-open="true"] .retro-rail {
   opacity: 1;
@@ -98,66 +99,39 @@
   pointer-events: auto;
   transition-delay: 0s;
 }
-.mast .retro-rail a {
+.mast .retro-rail :is(a,button) {
   pointer-events: inherit;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 2.55rem;
-  padding: .33rem .60rem;
+  min-height: 44px;
+  padding: .35rem .55rem;
   color: var(--paper);
   background: #14272b;
   border: 1px solid #527269;
-  border-radius: .17rem;
-  white-space: nowrap;
-  text-align: center;
-  box-shadow: inset 0 1px #c1d6a828;
+  border-radius: .24rem;
+  text-align: start;
+  white-space: normal;
   font: 750 .76rem/1.25 var(--mono);
-  transition: background .13s ease-out, transform .13s ease-out;
 }
-.mast .retro-rail a:hover, .mast .retro-rail a:focus-visible {
+.mast .retro-rail :is(a,button):is(:hover,:focus-visible) {
   color: #f3f6c5;
   background: #365044;
   border-color: #98b28f;
 }
-.mast .retro-rail a[aria-current="page"] {
+.mast .retro-rail [aria-current] {
   background: #dfe9a2;
   border-color: #e3efb3;
   color: #172926;
-  box-shadow: inset 0 -2px #8f9e63;
 }
-.mast .retro-rail a:active { transform: translateY(1px); }
-.retro-pin {
-  min-height: 2.55rem;
-  padding: .33rem .65rem;
-  color: #e0ece0;
-  background: #25343d;
-  border: 1px solid #7c8c8e;
-  border-radius: .17rem;
-  font: 750 .70rem/1.2 var(--mono);
+.mast .retro-rail .menu-view {
+  justify-content: center;
+  color: #f3d49a;
+  border-color: #948767;
 }
-.retro-pin:hover, .retro-pin:focus-visible { background: #354a52; }
-.retro-pin[aria-pressed="true"] { border-color: #ddb77d; color: #ffd291; box-shadow: inset 0 -2px #c89253; }
-
+.mast .retro-rail .menu-view[aria-current] { color: #172926; border-color: #e3efb3; }
 @media (max-width:760px) {
-  .retro-dock { top: max(.43rem,env(safe-area-inset-top)); right: max(.72rem,env(safe-area-inset-right)); }
-  .mast .retro-rail { max-width: calc(100vw - 2.1rem); }
-  .mast .retro-rail a, .retro-pin { min-height: 2.75rem; }
-}
-@media (max-width:525px) {
-  .mast .retro-rail {
-    width: min(18.2rem,calc(100vw - 1.44rem));
-    display: grid;
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    gap: .38rem;
-  }
-  .mast .retro-rail a { white-space: normal; overflow-wrap: anywhere; }
-  .mast .retro-rail .retro-pin { grid-column: 1 / -1; }
-}
-@media (max-height:510px) and (orientation:landscape) {
-  .retro-dock { top: .38rem; }
-  .retro-menu { min-height: 2.48rem; }
-  .mast .retro-rail { max-height: 73vh; overflow: auto; }
+  .retro-dock { right: max(.72rem,env(safe-area-inset-right)); }
+  .mast .retro-rail { width: min(20rem,calc(100vw - 1.5rem)); }
 }
 
 /* Raised, tactile edges without changing layout or touch target dimensions. */
@@ -194,5 +168,5 @@
 }
 @media (forced-colors:active) {
   body, a[href], button:not(:disabled), summary { cursor: auto; }
-  .retro-menu,.mast .retro-rail,.mast .retro-rail a,.retro-pin { border-color: ButtonText; }
+  .retro-menu,.mast .retro-rail,.mast .retro-rail :is(a,button) { border-color: ButtonText; }
 }

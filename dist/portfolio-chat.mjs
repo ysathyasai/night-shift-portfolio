@@ -113,7 +113,10 @@ function closeChat(restoreFocus = true) {
   log.replaceChildren();
   body.scrollTop = 0;
   dialog.close();
-  if (restoreFocus && openedBy?.getClientRects().length) openedBy.focus({preventScroll: true});
+  if (restoreFocus) {
+    const origin = openedBy?.closest("[inert]") ? document.querySelector(".retro-menu") : openedBy;
+    if (origin?.getClientRects().length) origin.focus({preventScroll: true});
+  }
 }
 
 if (typeof dialog.showModal === "function") {

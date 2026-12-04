@@ -1,7 +1,6 @@
 /* The garage enhances the page; routes and the portfolio never wait for the renderer. */
 (() => {
   const state = document.body;
-  const start = document.getElementById("start-driving");
   const indicator = document.getElementById("garage-load-status");
   const welcomeStatus = document.getElementById("garage-welcome-status");
   const mobileTour = document.getElementById("tour-mobile");
@@ -21,7 +20,6 @@
     welcomeStatus.hidden = true;
     indicator.textContent = "3D is unavailable here. All projects and contact details are still accessible.";
     indicator.hidden = false;
-    start.hidden = true;
     raceLoad.disabled = true;
     window.dispatchEvent(new Event("nightshift:world-unavailable"));
   }
@@ -49,7 +47,7 @@
       }
       wait.observe(state, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:renderer-failed", failed, {once:true});
-      import("./world.mjs?v=share1").catch(failed);
+      import("./world.mjs?v=unified1").catch(failed);
     });
   }
   window.addEventListener("nightshift:renderer-failed", unavailable);
