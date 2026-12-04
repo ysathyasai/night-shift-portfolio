@@ -2,12 +2,12 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createRadio,RADIO_TRACKS} from "../dist/radio.mjs";
 
-test("three original program choices work while muted without creating audio",()=>{
+test("five original program choices work while muted without creating audio",()=>{
   const radio=createRadio();
   assert.equal(radio.snapshot().enabled,false);
-  assert.equal(RADIO_TRACKS.length,3);
-  assert.equal(new Set(RADIO_TRACKS.map(t=>t.bpm)).size,3);
-  assert.equal(radio.previous().track.id,"first-light");
+  assert.equal(RADIO_TRACKS.length,5);
+  assert.equal(new Set(RADIO_TRACKS.map(t=>t.bpm)).size,5);
+  assert.equal(radio.previous().track.id,"roofline-relay");
   assert.equal(radio.next().track.id,"after-hours");
   assert.equal(radio.setTrack("signal-run").index,1);
   assert.equal(radio.setTrack("invalid").index,1);
@@ -70,8 +70,13 @@ test("user gesture enables synth; hidden page suspends and ignores cues",async()
     assert.equal(radio.snapshot().enabled,true);
     assert.equal(activeTimers.size,1);
     assert.ok(starts.length>3);
-    assert.equal(radio.next().track.id,"after-hours");
+    assert.equal(radio.next().track.id,"midnight-crossing");
     assert.equal(activeTimers.size,1);
+    const midnight=starts.length;
+    assert.equal(radio.next().track.id,"roofline-relay");
+    assert.ok(starts.length>midnight);
+    assert.equal(activeTimers.size,1);
+    assert.equal(radio.next().track.id,"after-hours");
     document.hidden=true;document.dispatchEvent(new Event("visibilitychange"));
     await Promise.resolve();
     assert.equal(activeTimers.size,0);
@@ -86,6 +91,11 @@ test("user gesture enables synth; hidden page suspends and ignores cues",async()
     await radio.toggle();
     assert.equal(radio.snapshot().enabled,false);
     assert.equal(activeTimers.size,0);
+    assert.equal(suspends,2); // muting suspends the processor, too
+    await radio.toggle();
+    assert.equal(created,1);
+    assert.equal(resumes,3);
+    assert.equal(activeTimers.size,1);
     assert.ok(updates.some(state=>state.pending));
   }finally{
     radio.destroy();
