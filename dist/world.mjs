@@ -446,6 +446,7 @@ async function createWorld(){
   const current={az:.65,el:.49,dist:40.5,look:new T.Vector3()},goal={az:0,el:0,dist:0,look:new T.Vector3()};
   let station=document.body.dataset.station||"home", sizeW=0,sizeH=0, frame=0, firstFrame=true, moved=false, drag=null;
   let drivingSound=0,cartYaw=0,steer=0,race,returnToDrive=false;
+  let hoverPoint=null,hoverFrame=0;
   let roaming=false, motion=!reduced.matches, ticks=0, lastTick=0, lastPaint=0, tourNumber=-1, wheelSum=0, wheelAt=0;
   const pos={...START}, velocity={x:0,z:0},driveSpeed=8.7;
   const pointerActions=new Map(),keyboardActions=new Map(),nitro=createNitro();
@@ -588,7 +589,8 @@ async function createWorld(){
     cam.updateMatrixWorld();
     const cityFocus=roaming?pos:current.look;
     cityscape?.update(cityFocus.x,cityFocus.z,{overview:wideView,motion:motion&&!reduced.matches,now:paintAt});
-    world.dataset.overview=wideView?"full":"local";
+    const overviewMode=wideView?"full":"local";
+    if(world.dataset.overview!==overviewMode)world.dataset.overview=overviewMode;
     guide?.update(pos,current.az);
     display.render(scene,cam);
     const changed=resolution.sample(performance.now()-paintAt,roaming);
@@ -604,13 +606,16 @@ async function createWorld(){
       const layer=ownsLayer[id], isNear=!layer||district.layers.get(layer)?.active;
       const previewLabel=wideView&&!compact&&!isNear;
       const set=previewLabel?previewAnchors[id]:anchors[id];
-      if(!set||(!isNear&&!previewLabel)||(width<=760&&(roaming?closest!==id:!["projects","writing","chat"].includes(id)))){link.hidden=true;continue;}
+      if(!set||(!isNear&&!previewLabel)||(width<=760&&(roaming?closest!==id:!["projects","writing","chat"].includes(id)))){
+        if(!link.hidden)link.hidden=true;
+        continue;
+      }
       projected.copy(set).project(cam);
       const x=(projected.x*.5+.5)*width,y=(.5-projected.y*.5)*height;
       const narrow=width<=760,pad=narrow?58:74;
       const labelTop=width<=345&&height>width?235:73;
       const shown=x>(narrow?-22:pad)&&x<width+(narrow?22:-pad)&&y>labelTop&&y<height-(narrow?roaming?125:190:47)&&projected.z<1;
-      link.hidden=!shown;
+      if(link.hidden===shown)link.hidden=!shown;
       if(shown)labels.push({link,x:T.MathUtils.clamp(x,pad,width-pad),y});
     }
     for(let i=0;i<labels.length;i++){
@@ -647,7 +652,7 @@ async function createWorld(){
     nitro.cancel();syncNitro(false);world.dataset.cartSpeed="0";
     if(drivingSound){drivingSound=0;window.dispatchEvent(new CustomEvent("cartmotion",{detail:0}));}
     for(const button of pad)delete button.dataset.held;
-    drag=null;surface.style.cursor="grab";
+    drag=null;hoverPoint=null;surface.style.cursor="grab";
   }
   function solidCrate(x,z){
     return looseProps.some(prop=>prop.brokenAt===null&&hitsLooseProp(prop,x,z,.43));
@@ -1036,13 +1041,31 @@ async function createWorld(){
     });
     return ray.intersectObjects(visibleHits,false)[0]?.object?.userData?.action;
   }
+  // Pointer devices can send many moves between paints. Only the latest
+  // hover needs a cursor hit test; a click still picks synchronously below.
+  function queueHover(e){
+    hoverPoint={clientX:e.clientX,clientY:e.clientY};
+    if(hoverFrame)return;
+    hoverFrame=requestAnimationFrame(()=>{
+      hoverFrame=0;
+      const point=hoverPoint;hoverPoint=null;
+      if(!point||drag||!roaming||station!=="home"||!mapPanel.hidden)return;
+      const next=readTarget(point)?"pointer":"grab";
+      if(surface.style.cursor!==next)surface.style.cursor=next;
+    });
+  }
+  surface.addEventListener("pointerleave",()=>{
+    hoverPoint=null;
+    if(!drag)surface.style.cursor="grab";
+  });
   surface.addEventListener("pointerdown",e=>{
+    hoverPoint=null;
     if(!roaming||!e.isPrimary||e.button!==0||station!=="home"||!mapPanel.hidden)return;
     drag={x:e.clientX,y:e.clientY,az:goal.az,el:goal.el,id:e.pointerId};moved=false;surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener("pointermove",e=>{
     if(!drag||drag.id!==e.pointerId){
-      if(station==="home" && e.pointerType==="mouse") surface.style.cursor=readTarget(e)?"pointer":"grab";
+      if(!drag&&roaming&&station==="home"&&mapPanel.hidden&&e.pointerType==="mouse")queueHover(e);
       return;
     }
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
