@@ -1,3 +1,4 @@
+import { setTimeout as pause } from "node:timers/promises";
 import { answerLimit, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "../../dist/portfolio-guide.mjs";
 
 export const config = {
@@ -81,10 +82,12 @@ export function createHandler({ env = process.env, fetcher = globalThis.fetch, t
     if (!/^gemini-[a-z0-9][a-z0-9.-]{0,70}$/.test(model)) return fail(503, "unavailable");
 
     try {
-      const response = await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+      const signal = AbortSignal.timeout(timeoutMs);
+      const init = {
         method: "POST",
         redirect: "error",
-        signal: AbortSignal.timeout(timeoutMs),
+        signal,
         headers: { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemInstruction }] },
@@ -93,7 +96,14 @@ export function createHandler({ env = process.env, fetcher = globalThis.fetch, t
             maxOutputTokens: 360, responseMimeType: "application/json", responseJsonSchema: resultSchema,
           },
         }),
-      });
+      };
+      let response = await fetcher(url, init);
+      if (response.status === 503 && !signal.aborted) {
+        // Retry a temporary provider outage once, within the original deadline.
+        void response.body?.cancel().catch(() => {});
+        await pause(550, undefined, { signal });
+        response = await fetcher(url, init);
+      }
       if (!response.ok) {
         void response.body?.cancel().catch(() => {});
         return unavailable("provider-http", response.status);
