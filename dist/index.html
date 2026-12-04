@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="mobile.css?v=focus1">
 <link rel="stylesheet" href="route.css">
 <link rel="stylesheet" href="portfolio.css?v=front1">
+<link rel="stylesheet" href="portfolio-chat.css">
+<script type="module" src="portfolio-chat.mjs"></script>
 <script src="config.js" defer></script><script src="app.js?v=front1" defer></script>
 <script src="garage-start.js?v=drive5" defer></script>
 <script type="module" src="workbench.mjs?v=focus1"></script>
@@ -64,7 +66,7 @@
 <h1 id="folio-title">Yejju<br><em>Sathya Sai.</em></h1>
 <p>I build student tools, turn Android phones into Linux labs, and write about what I learn.</p>
 <p class="folio-school">Computer Science (AI &amp; ML) student at VNRVJIET.</p>
-<div class="hero-links"><a href="#projects">View my work</a><a class="hero-contact" href="#contact">Contact me <span class="folio-arrow" aria-hidden="true"></span></a></div>
+<div class="hero-links"><a href="#projects">View my work</a><a class="hero-contact" href="#contact">Contact me <span class="folio-arrow" aria-hidden="true"></span></a><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
 </div>
 <article class="folio-feature">
 <div class="folio-feature-top"><span>Featured project</span><span>01 / 04</span></div>
@@ -353,8 +355,37 @@
 </section>
 
 </div>
+<div class="chat-drawer-launch"><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
 </aside>
 <noscript><style>body{overflow:auto}#drawer[hidden]{display:block!important;position:relative;inset:auto;width:auto;margin:1rem}#content{display:block}#world,.world-controls,.world-hint,.mast>nav,#start-driving{display:none}.mast{position:sticky}</style></noscript>
 </main>
+<dialog id="portfolio-chat" aria-labelledby="chat-title" aria-describedby="chat-privacy">
+  <div class="chat-shell">
+    <header class="chat-head">
+      <div><p class="label">Night Shift / Portfolio guide</p><h2 id="chat-title">Ask the portfolio</h2></div>
+      <button id="chat-close" class="chat-button" type="button">Close</button>
+    </header>
+    <div class="chat-body" id="chat-body">
+      <p id="chat-privacy">For questions about Sathya’s public work. Questions may be sent to Google Gemini. Don’t include personal or sensitive information. This site doesn’t save your chat.</p>
+      <div class="chat-prompts" role="group" aria-label="Suggested questions">
+        <button class="chat-button" type="button" data-question="What is StudyHub, and what did Sathya contribute?">StudyHub</button>
+        <button class="chat-button" type="button" data-question="How was Night Shift built?">Night Shift</button>
+        <button class="chat-button" type="button" data-question="What is Sathya learning now?">Current focus</button>
+        <button class="chat-button" type="button" data-question="How can I contact Sathya about an internship?">Internships</button>
+      </div>
+      <div id="chat-log" role="log" aria-label="Portfolio conversation"></div>
+      <p id="chat-status" role="status"></p>
+    </div>
+    <form id="chat-form">
+      <label for="chat-question">Your question</label>
+      <div class="chat-compose">
+        <input id="chat-question" name="question" type="text" maxlength="500" placeholder="Try: What did Sathya build?" required autocomplete="off">
+        <button id="chat-send" class="chat-button" type="submit">Ask</button>
+      </div>
+      <p class="chat-memory">Ask one question at a time. Closing clears the chat.</p>
+      <noscript><p>JavaScript is required for the chat. <a href="#projects">Browse projects instead.</a></p></noscript>
+    </form>
+  </div>
+</dialog>
 </body>
 </html>
