@@ -104,3 +104,18 @@ body[data-home-view="garage"] .mast .retro-dock {
 @media (max-width:760px) {
   .boost-option-tip { display:block; grid-column:1 / -1; margin:.15rem .16rem .05rem; font:650 .68rem/1.35 var(--mono); color:#d2e3bd; }
 }
+
+.wreck-notice { display:none; --wreck-edge:var(--edge); }
+body[data-roaming="true"][data-station="home"]:not([data-garage-reveal]):has(#world[data-cart-state="crashed"]) .wreck-notice {
+  position:fixed; z-index:4;
+  top:max(.58rem,env(safe-area-inset-top)); left:max(var(--wreck-edge),env(safe-area-inset-left));
+  display:flex; width:max-content; max-width:min(22rem,calc(100% - 7.7rem));
+  align-items:center; flex-wrap:wrap; gap:.42rem .65rem;
+  padding:.48rem .56rem; border:1px solid #c99968; border-radius:.38rem;
+  background:#17262df5; color:#f7e4bf; font:650 .78rem/1.35 var(--mono);
+}
+.wreck-notice span { display:block; font-size:.69rem; color:#e4d9c1; }
+.wreck-notice button { min-height:44px; padding:.4rem .56rem; }
+@media(max-width:760px){ .wreck-notice { --wreck-edge:.72rem; } }
+
+.mast .retro-rail a[data-nav="projects"] { grid-column:1 / -1; }
