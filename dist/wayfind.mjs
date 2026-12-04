@@ -1,4 +1,4 @@
-import {canDrive,DRIVE_FLOORS,DRIVE_OBSTACLES} from "./roam.mjs";
+import {canDrive,DRIVE_FLOORS,DRIVE_OBSTACLES} from "./roam.mjs?v=garage2";
 
 // A compact, lazily allocated navigation grid derived from the cart's actual
 // collision map. Drawn arrows and the map share the same ordered route.

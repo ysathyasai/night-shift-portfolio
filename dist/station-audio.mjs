@@ -1,4 +1,4 @@
-import {createRadio,RADIO_TRACKS} from "./radio.mjs";
+import {createRadio,RADIO_TRACKS} from "./radio.mjs?v=garage2";
 const sound=document.querySelector("#sound-toggle"), toggle=document.querySelector("#radio-toggle"),
   previous=document.querySelector("#radio-prev"), next=document.querySelector("#radio-next"),
   display=document.querySelector("#radio-track"), state=document.querySelector("#radio-state"),

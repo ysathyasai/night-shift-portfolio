@@ -1,26 +1,25 @@
-import {addCity} from "./city.mjs";
 import {renderResolution} from "./quality.mjs";
 import * as T from "./vendor/three.module.min.js";
 import {SOCIAL,placeSocial,socialAt} from "./social.mjs";
 import {createRaceOverlay} from "./race-overlay.mjs";
 import {updateLocality} from "./locality.mjs";
-import {addDistrict} from "./district.mjs";
-import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation} from "./roam.mjs";
+import {addDistrict} from "./district.mjs?v=garage2";
+import {START, STATIONS, DRIVE_FLOORS, stepCart, moveVector, nearestStation} from "./roam.mjs?v=garage2";
 const view=document.querySelector("#viewport"),world=document.querySelector("#world");
 const status=document.querySelector("#world-status"), markers=[...document.querySelectorAll("[data-marker]")];
 const reset=document.querySelector("#orbit-reset"),mapPanel=document.querySelector("#district-map"),use=document.querySelector("#world-use"),motionButton=document.querySelector("#motion-control");
-const film=document.querySelector("#arrival-film"),skipIntro=document.querySelector("#arrival-skip");
 const mapCart=document.querySelector("#map-cart"),mapYou=document.querySelector("#map-you");
 const tour=document.querySelector("#tour-control"),tourNext=document.querySelector("#tour-next"),pad=[...document.querySelectorAll("[data-drive]")];
 createWorld().catch(error=>{
   status.textContent="The workshop illustration is available. Use the navigation to visit each station.";
   console.warn("3D workshop could not start",error);
+  window.dispatchEvent(new Event("nightshift:world-unavailable"));
 });
 async function createWorld(){
   const canvas=document.createElement("canvas"), options={antialias:true,alpha:true,powerPreference:"low-power"};
   let display, software=false;
   try {const context=canvas.getContext("webgl2",options);if(context)display=new T.WebGLRenderer({...options,canvas,context});} catch {}
-  if(!display){const {createCanvasRenderer}=await import("./paint.mjs");display=createCanvasRenderer(T);software=true;}
+  if(!display){const {createCanvasRenderer}=await import("./paint.mjs?v=garage2");display=createCanvasRenderer(T);software=true;}
   const smallScreen=matchMedia("(max-width:760px), (pointer:coarse)");
   const lowDetail=software||smallScreen.matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
   const resolution=renderResolution({dpr:devicePixelRatio||1,software,compact:smallScreen.matches});
@@ -79,7 +78,20 @@ async function createWorld(){
   function anchor(name,coords){anchors[name]=new T.Vector3(...coords);}
   let seed=6237;
   function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
-  const cityscape=addCity(T,scene,DRIVE_FLOORS,{light:lowDetail});
+  let cityscape, shore, shoreTimer;
+  let surfaceSpeed=()=>1;
+  function loadShore(){
+    import("./shore.mjs?v=garage2").then(({createShore,shoreSpeed})=>{
+      shore=createShore({T,scene,box,mesh,flat,m,lowDetail});
+      surfaceSpeed=shoreSpeed;world.dataset.shore="ready";render();schedule();
+    }).catch(error=>console.warn("Optional lakeside scenery could not load",error));
+  }
+  function loadCity(){
+    import("./city.mjs?v=garage2").then(({addCity})=>{
+      cityscape=addCity(T,scene,DRIVE_FLOORS,{light:lowDetail});
+      world.dataset.city="ready";render();schedule();
+    }).catch(error=>console.warn("Optional city scenery could not load",error));
+  }
   const moon=mesh(scene,new T.SphereGeometry(1.42,20,12),[2.7,9.4,-23],flat(0xf4d69b),-25);
   moon.scale.y=1.02;
   const starMat=flat(0xbad1b0);
@@ -222,9 +234,9 @@ async function createWorld(){
   const stopDots=STATIONS.map(stop=>mesh(overview,new T.SphereGeometry(.51,8,6),
     [stop.x,.13,stop.z],stopPaint,-3));
   const previewAnchors=Object.fromEntries(STATIONS.map(stop=>[stop.id,new T.Vector3(stop.x,.35,stop.z)]));
-  const overviewLook=new T.Vector3(-2,1,-12);
+  const overviewLook=new T.Vector3(-1,1,-9);
   const extents=[];
-  for(const x of [-40,36])for(const y of [-1,6])for(const z of [-46,22]){
+  for(const x of [-40,42])for(const y of [-1,6])for(const z of [-46,29]){
     extents.push([x-overviewLook.x,y-overviewLook.y,z-overviewLook.z]);
   }
   function fitOverview(az,el,aspect,compact){
@@ -239,23 +251,37 @@ async function createWorld(){
     }
     return distance;
   }
-  // Hovering signal cart. The blue cabin and amber headlamps remain legible from the overhead camera.
-  const cart=group([START.x,0,START.z]);
-  const cartBody=box(cart,[.66,.23,.89],[0,.16,0],palette.orange,4);
-  box(cart,[.49,.21,.58],[0,.28,-.02],palette.ice,5);
-  box(cart,[.43,.17,.035],[0,.33,-.327],palette.dark,6);
-  box(cart,[.54,.08,.17],[0,.104,-.46],palette.dark,6);
-  for(const x of [-.211,.211]){
-    box(cart,[.095,.075,.023],[x,.145,-.554],palette.amber,6);
-    box(cart,[.087,.064,.023],[x,.167,.45],flat(0xe96949),6);
+  // Original night-maintenance pickup. Cosmetic body; the proven collision width is unchanged.
+  const cart=group([START.x,0,START.z]), lamps=[];
+  const truckPaint=m(0x355d58), steel=m(0x87a09a), glass=m(0x548f92), lampOff=flat(0x776a49);
+  box(cart,[.78,.20,1.12],[0,.17,.04],truckPaint,4);
+  box(cart,[.76,.12,.32],[0,.30,-.36],truckPaint,5);
+  box(cart,[.64,.38,.41],[0,.39,-.02],truckPaint,5);
+  box(cart,[.57,.20,.026],[0,.435,-.235],glass,6).rotation.x=-.13;
+  for(const x of [-.329,.329]){
+    box(cart,[.016,.17,.24],[x,.44,-.062],glass,6);
+    box(cart,[.088,.15,.52],[x,.31,.40],truckPaint,5);
+    box(cart,[.018,.052,.19],[x,.24,-.04],steel,6);
+  }
+  box(cart,[.67,.048,.50],[0,.239,.41],palette.dark,5);
+  box(cart,[.62,.10,.037],[0,.28,.66],truckPaint,6);
+  box(cart,[.64,.042,.089],[0,.594,-.035],steel,6);
+  box(cart,[.75,.074,.09],[0,.145,-.55],steel,6);
+  box(cart,[.75,.071,.075],[0,.145,.67],steel,6);
+  for(const x of [-.255,.255]){
+    lamps.push(box(cart,[.104,.078,.024],[x,.229,-.532],palette.amber,6));
+    box(cart,[.108,.063,.024],[x,.238,.69],flat(0xec764e),6);
   }
   const wheels=[];
-  for(const x of [-.352,.352])for(const z of [-.295,.295]){
-    const wheel=new T.Group();cart.add(wheel);wheel.position.set(x,.053,z);
-    const tire=cyl(wheel,.124,.124,.087,[0,0,0],palette.black,4,undefined,8);tire.rotation.z=Math.PI/2;
-    const hub=cyl(wheel,.052,.052,.090,[0,0,0],palette.dust,5,undefined,7);hub.rotation.z=Math.PI/2;
+  for(const x of [-.376,.376])for(const z of [-.35,.40]){
+    const wheel=new T.Group();cart.add(wheel);wheel.position.set(x,.028,z);
+    const tire=cyl(wheel,.17,.17,.124,[0,0,0],palette.black,4,undefined,10);tire.rotation.z=Math.PI/2;
+    const hub=cyl(wheel,.071,.071,.130,[0,0,0],steel,5,undefined,8);hub.rotation.z=Math.PI/2;
     wheels.push(wheel);
   }
+  // The painted start lane is on existing collision geometry and stays legible with lamps off.
+  const laneInk=flat(0xd5be81);
+  for(let i=0;i<5;i++)box(scene,[.096,.009,.23],[-.4,-.152,4.85-i*.31],laneInk,-7);
   function glowTexture(color){
     const c=document.createElement("canvas");c.width=c.height=96;
     const ctx=c.getContext("2d"), g=ctx.createRadialGradient(48,48,1,48,48,48);
@@ -272,7 +298,25 @@ async function createWorld(){
   const lantern=new T.PointLight(0xffad65,15,8,2);lantern.position.set(1.93,2.02,-.41);scene.add(lantern);
   const crtLight=new T.PointLight(0x8be5aa,8.0,5.8,2);crtLight.position.set(-.2,2.51,.34);scene.add(crtLight);
   const receiverLight=new T.PointLight(0x71d7c7,10.5,7,2);receiverLight.position.set(14.6,2,1.25);if(!lowDetail)scene.add(receiverLight);
-  const cartLight=new T.PointLight(0xffb96f,4.2,2.8,2);cartLight.position.set(0,.14,-.54);if(!lowDetail)cart.add(cartLight);
+  const cartLight=new T.PointLight(0xffc480,5.5,3.4,2);cartLight.position.set(0,.23,-.57);if(!lowDetail)cart.add(cartLight);
+  const beamStyle=new T.MeshBasicMaterial({map:orangeGlow,transparent:true,opacity:.66,depthWrite:false});
+  const beam=mesh(cart,new T.PlaneGeometry(1.75,3.5),[0,-.143,-2.02],beamStyle,-7);beam.rotation.x=-Math.PI/2;
+  beam.visible=false;
+  let lampsOn=true;
+  try{lampsOn=localStorage.getItem("night-shift-lamps")!=="off";}catch{}
+  const lampButton=document.createElement("button");lampButton.type="button";lampButton.id="headlights";lampButton.className="utility";
+  document.querySelector("#drive-extra").prepend(lampButton);
+  function setLamps(on){
+    lampsOn=on;lampButton.textContent=on?"Lights on":"Lights off";
+    lampButton.setAttribute("aria-label",on?"Turn headlights off":"Turn headlights on");
+    lampButton.setAttribute("aria-pressed",String(on));
+    for(const lamp of lamps)lamp.material=on?palette.amber:lampOff;
+    cartLight.visible=on;beam.visible=on&&roaming;
+    world.dataset.headlights=on?"on":"off";
+    try{localStorage.setItem("night-shift-lamps",on?"on":"off");}catch{}
+  }
+  lampButton.title="Toggle the pickup headlights (L)";
+  lampButton.addEventListener("click",()=>{setLamps(!lampsOn);schedule();});
   const beacon=group([-.42,.10,2.93]);
   const led=cyl(beacon,.05,.09,.07,[0,.08,0],palette.green,5,undefined,8);
   const rings=new T.Group();scene.add(rings);rings.position.set(START.x,-.144,START.z);
@@ -296,7 +340,7 @@ async function createWorld(){
   };
   const current={az:.65,el:.49,dist:40.5,look:new T.Vector3()},goal={az:0,el:0,dist:0,look:new T.Vector3()};
   let station=document.body.dataset.station||"home", sizeW=0,sizeH=0, frame=0, firstFrame=true, moved=false, drag=null;
-  let arrival=null,drivingSound=0,cartYaw=0,steer=0,race;
+  let drivingSound=0,cartYaw=0,steer=0,race;
   let roaming=false, motion=!reduced.matches, ticks=0, lastTick=0, lastPaint=0, tourNumber=-1, wheelSum=0, wheelAt=0;
   const pos={...START}, velocity={x:0,z:0},driveSpeed=8.7;
   const pointerActions=new Map(),keyboardActions=new Map();
@@ -306,12 +350,13 @@ async function createWorld(){
   const extra=document.querySelector("#drive-extra"), extraToggle=document.querySelector("#drive-options");
   function closeExtra(){extra.dataset.open="false";extraToggle.setAttribute("aria-expanded","false");}
   function setRoaming(value){
-    roaming=value;document.body.dataset.roaming=String(roaming);
+    roaming=value;document.body.dataset.roaming=String(roaming);beam.visible=lampsOn&&roaming;
     if(!value)closeExtra();
   }
-  startDriving.addEventListener("click",()=>{
-    finishArrival(false);setRoaming(true);setDriveCamera();schedule();
-    pad[0].focus({preventScroll:true});
+  window.addEventListener("nightshift:start-drive",()=>{
+    goal.az=0;setRoaming(true);setDriveCamera();
+    current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
+    schedule();(smallScreen.matches?pad[0]:reset).focus({preventScroll:true});
   });
   endDriving.addEventListener("click",()=>{
     clearInput();guide?.cancel();pendingRoute++;setMap(false);choose("home");
@@ -328,13 +373,12 @@ async function createWorld(){
     const narrow=innerWidth<=760;
     goal.el=narrow?.52:.48;
     goal.dist=narrow?(innerWidth<=350?18.5:19.7):17.7;
-    goal.look.set(pos.x,narrow?-.6:.45,pos.z-(narrow?1.28:.85));
+    goal.look.set(pos.x+velocity.x*.20,narrow?-.6:.45,pos.z-(narrow?1.28:.85)+velocity.z*.20);
   }
   function choose(name,immediate=false) {
     station=profiles[name]?name:"home";
     crtScreen.material=station==="projects"?crtOpen:crtIdle;
     setRoaming(false);
-    if(station!=="home")finishArrival(false);
     const profile=profiles[station], narrow=innerWidth<=760;
     goal.az=profile.az;goal.el=profile.el;goal.dist=profile.dist;
     goal.look.set(...profile.look);
@@ -347,36 +391,6 @@ async function createWorld(){
     if(immediate||reduced.matches||(lowDetail&&current.look.distanceTo(goal.look)>14)){current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);}
     updateNearest();schedule();
   }
-  function beginArrival(){
-    if(reduced.matches||location.hash&&location.hash!=="#home")return false;
-    try{if(sessionStorage.getItem("night-shift-arrival-v5"))return false;}catch{}
-    arrival={start:performance.now(),end:lowDetail?1800:3450};
-    document.body.classList.add("arriving");film.hidden=false;
-    return true;
-  }
-  function finishArrival(settle=true){
-    if(!arrival)return;
-    arrival=null;film.hidden=true;document.body.classList.remove("arriving");
-    try{sessionStorage.setItem("night-shift-arrival-v5","seen");}catch{}
-    if(settle){
-      choose("home",true);
-      render();schedule();
-    }
-  }
-  function arrivalFrame(time){
-    const t=Math.min(1,(time-arrival.start)/arrival.end), ease=t*t*(3-2*t), narrow=innerWidth<=760;
-    current.az=1.14+(.27-1.14)*ease;
-    current.el=.84+(.48-.84)*ease;
-    current.dist=(narrow?27:60)+((narrow?21.3:17.7)-(narrow?27:60))*ease;
-    current.look.set(
-      (narrow?3:15)+(pos.x-(narrow?3:15))*ease,
-      3.7+((narrow?-.4:.45)-3.7)*ease,
-      -7+(pos.z-.85+7)*ease
-    );
-    if(t>=1)finishArrival();
-  }
-  skipIntro.addEventListener("click",()=>{finishArrival();document.querySelector(".wordmark")?.focus({preventScroll:true});});
-  reduced.addEventListener("change",()=>{if(reduced.matches)finishArrival();});
   const ownsLayer={about:"west",contact:"east",links:"yard",garage:"garage",radio:"radio",field:"field",lookout:"race",pocket:"pocket",chess:"chess"};
   function render(){
     const center=station==="home"?(roaming||race?.active()?pos:START):goal.look;
@@ -387,7 +401,7 @@ async function createWorld(){
       world.dataset.builtDistricts=layers.filter(layer=>layer.root).length;
     }
     const paintAt=performance.now(),height=sizeH||innerHeight,width=sizeW||innerWidth;
-    const aspect=width/height, compact=width<=760, wideView=station==="home"&&!roaming&&!arrival&&!race?.active();
+    const aspect=width/height, compact=width<=760, wideView=station==="home"&&!roaming&&!race?.active();
     if(wideView){
       if(!overview.parent)scene.add(overview);
       for(let i=0;i<footprint.length;i++)if(footprint[i])footprint[i].visible=!district.layers.get(overviewOwners[i])?.active;
@@ -411,11 +425,11 @@ async function createWorld(){
     }
     cam.updateMatrixWorld();
     const cityFocus=roaming?pos:current.look;
-    cityscape.update(cityFocus.x,cityFocus.z,{overview:wideView||Boolean(arrival),motion:motion&&!reduced.matches,now:paintAt});
+    cityscape?.update(cityFocus.x,cityFocus.z,{overview:wideView,motion:motion&&!reduced.matches,now:paintAt});
     world.dataset.overview=wideView?"full":"local";
     guide?.update(pos,current.az);
     display.render(scene,cam);
-    const changed=resolution.sample(performance.now()-paintAt,roaming||Boolean(arrival));
+    const changed=resolution.sample(performance.now()-paintAt,roaming);
     if(changed){
       display.setPixelRatio(resolution.scale);display.setSize(width,height,false);
       world.dataset.renderScale=resolution.scale.toFixed(2);
@@ -455,15 +469,15 @@ async function createWorld(){
   }
   function advanceCart(actions,seconds,nudge=false){
     const desired=moveVector(actions,goal.az), pressed=desired.x!==0||desired.z!==0;
-    const x=pos.x,z=pos.z;
+    const x=pos.x,z=pos.z, grip=surfaceSpeed(x,z);
     if(nudge){
       if(!pressed)return 0;
-      const n=seconds>.1?1.2:.18;
+      const n=(seconds>.1?1.2:.18)*grip;
       stepCart(pos,desired.x*n,desired.z*n);
     }else{
       const easing=1-Math.exp(-seconds*(pressed?9:11));
-      velocity.x+=(desired.x*driveSpeed-velocity.x)*easing;
-      velocity.z+=(desired.z*driveSpeed-velocity.z)*easing;
+      velocity.x+=(desired.x*driveSpeed*grip-velocity.x)*easing;
+      velocity.z+=(desired.z*driveSpeed*grip-velocity.z)*easing;
       if(!pressed&&Math.hypot(velocity.x,velocity.z)<.12){velocity.x=velocity.z=0;return 0;}
       stepCart(pos,velocity.x*seconds,velocity.z*seconds);
       if(Math.abs(pos.x-x)<Math.abs(velocity.x*seconds)*.22)velocity.x*=.36;
@@ -497,12 +511,17 @@ async function createWorld(){
     frame=0;
     const dt=lastTick?Math.min((now-lastTick)/1e3,.085):1/60;lastTick=now;
     const canPaint=!lowDetail||ticks===0||now-lastPaint>=32;
-    if(arrival){if(canPaint){arrivalFrame(now);render();lastPaint=now;ticks++;}if(arrival)schedule();return;}
     const seconds=now/1000, actions=effectiveActions();
     const driving=station==="home"&&mapPanel.hidden&&(actions.size>0||Math.hypot(velocity.x,velocity.z)>=.12);
     let moved=0;
     if(driving){
       moved=Math.min(1,advanceCart(actions,dt)/Math.max(.005,driveSpeed*dt));
+    }
+    const shoreUpdate=shore?.update(pos,now,moved>.02);
+    if(shore){
+      clearTimeout(shoreTimer);
+      if(!shoreUpdate.animating&&Number.isFinite(shoreUpdate.nextAt))
+        shoreTimer=setTimeout(schedule,Math.max(16,shoreUpdate.nextAt-now+3));
     }
     if(Math.abs(moved-drivingSound)>.14){drivingSound=moved;window.dispatchEvent(new CustomEvent("cartmotion",{detail:moved}));}
     const delta=Math.atan2(Math.sin(cartYaw-cart.rotation.y),Math.cos(cartYaw-cart.rotation.y));
@@ -525,8 +544,8 @@ async function createWorld(){
       race?.animate(now,true);
     }
     const idlePaint=motion&&station==="home"&&mapPanel.hidden&&!lowDetail&&now-lastPaint>55;
-    if(canPaint&&(driving||cameraMoving||Math.abs(delta)>.024||idlePaint||ticks===0)){render();lastPaint=now;ticks++;}
-    if(driving||cameraMoving||Math.abs(delta)>.024) schedule();
+    if(canPaint&&(driving||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.changed||shoreUpdate?.animating||idlePaint||ticks===0)){render();lastPaint=now;ticks++;}
+    if(driving||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating) schedule();
     else if(motion&&!lowDetail&&station==="home"&&mapPanel.hidden){
       clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);
     }else{
@@ -539,13 +558,15 @@ async function createWorld(){
     const w=view.clientWidth,h=view.clientHeight;
     if(!w||!h||(w===sizeW&&h===sizeH))return;
     sizeW=w;sizeH=h;display.setSize(w,h,false);
-    if(arrival){schedule();return;}
     if(roaming){setDriveCamera();current.look.copy(goal.look);current.dist=goal.dist;schedule();}
     else choose(station,true);
     if(firstFrame){
       firstFrame=false;
-      if(station==="home"&&beginArrival())arrivalFrame(performance.now());
       render();schedule();
+      // Leave the first usable frame and its input handlers ahead of scenery.
+      const details=()=>{loadCity();loadShore();};
+      if("requestIdleCallback" in window)requestIdleCallback(details,{timeout:850});
+      else setTimeout(details,75);
     }
   }
   if("ResizeObserver" in window)new ResizeObserver(resize).observe(view);
@@ -565,35 +586,44 @@ async function createWorld(){
   const routeForm=document.querySelector("#route-picker"),routeSelect=document.querySelector("#route-destination"),
     routeError=document.querySelector("#route-error"), routeContext=document.querySelector("#route-stop-context");
   const descriptions={projects:"Try StudyHub and explore the featured projects.",writing:"Read the notes behind the builds.",about:"Meet the maker and open My Journey.",contact:"Send a message from the relay station.",links:"Find the real profile and contact links.",garage:"See how the cart and the 3D site work.",radio:"Pick one of the original tracks.",field:"Trace a linked list, one step at a time.",lookout:"Try the rooftop time trials.",pocket:"Replay the TinyLlama experiment on Android.",chess:"Play the terminal chess finish and export a PGN."};
-  for(const stop of STATIONS){const option=new Option(stop.name,stop.id);routeSelect.add(option);}
+  const lakeside={id:"lakeside",name:"Lakeside Yard",x:30.65,z:19.7,waypoint:true};
+  const routeStops=[...STATIONS,lakeside];
+  descriptions.lakeside="Take the southbound road by the Radio Booth to sand, grass, and breakable crates.";
+  for(const stop of routeStops){const option=new Option(stop.name,stop.id);routeSelect.add(option);}
   routeSelect.value="pocket";
   function describeRoute(){routeContext.textContent=descriptions[routeSelect.value];routeError.hidden=true;}
   describeRoute();routeSelect.addEventListener("change",describeRoute);
   document.querySelector("#route-picker-open").addEventListener("click",()=>{
     setMap(true);routeSelect.focus();
   });
-  routeForm.addEventListener("submit",async event=>{
-    event.preventDefault();
-    if(race?.active()){routeError.textContent="Exit the time trial before setting a driving route.";routeError.hidden=false;return;}
-    const target=STATIONS.find(stop=>stop.id===routeSelect.value);if(!target)return;
-    const request=++pendingRoute;
-    const submit=routeForm.querySelector("button");submit.disabled=true;routeError.hidden=true;
+  async function driveRoute(target,{numbered=false}={}){
+    if(race?.active()){setMap(true);routeError.textContent="Exit the time trial before setting a driving route.";routeError.hidden=false;return false;}
+    const request=++pendingRoute, submit=routeForm.querySelector("button");
+    submit.disabled=true;routeError.hidden=true;
     try{
-      guideLoad??=import("./route-guide.mjs");
+      guideLoad??=import("./route-guide.mjs?v=garage2");
       const mod=await guideLoad;
-      if(request!==pendingRoute)return;
+      if(request!==pendingRoute)return false;
       guide??=mod.createRouteGuide({T,scene,mesh,flat,schedule,openStation:id=>{location.hash=id;}});
-      if(!guide.set(target,pos))throw Error("No route from this position.");
-      finishArrival(false);setRoaming(true);setDriveCamera();setMap(false);
+      const label=numbered?String(STATIONS.indexOf(target)+1).padStart(2,"0")+" / 11 · "+target.name:undefined;
+      if(!guide.set(target,pos,label))throw Error("No route from this position.");
+      setRoaming(true);setDriveCamera();setMap(false);
       (smallScreen.matches?pad[0]:reset).focus({preventScroll:true});
+      return true;
     }catch(e){
-      guideLoad=null;routeError.hidden=false;
+      guideLoad=null;setMap(true);routeError.hidden=false;
       routeError.textContent="Couldn’t set a route here. Try moving onto a main lane first.";
+      return false;
     }finally{submit.disabled=false;}
+  }
+  routeForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    const target=routeStops.find(stop=>stop.id===routeSelect.value);
+    if(target)driveRoute(target);
   });
   function resetCart(){
     if(race?.active()){setMap(false);race.restart();window.dispatchEvent(new Event("cartreset"));return;}
-    clearInput();finishArrival(false);Object.assign(pos,START);cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);cart.rotation.set(0,0,0);cartYaw=0;steer=0;
+    clearInput();Object.assign(pos,START);cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);cart.rotation.set(0,0,0);cartYaw=0;steer=0;
     world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);
     updateMap();setMap(false);choose("home");
     if(guide?.active()){setRoaming(true);setDriveCamera();schedule();}
@@ -625,13 +655,26 @@ async function createWorld(){
     const nearest=nearestAction();
     if(nearest)activate(nearest.id);
   }
-  function nextStop(delta=1){
+  function nextStop(){
+    if(race?.active()){setMap(true);routeError.textContent="Finish or exit the race before starting the tour.";routeError.hidden=false;return;}
     const at=STATIONS.findIndex(s=>s.id===station);
-    if(at>=0)tourNumber=at;
-    tourNumber=(tourNumber+delta+STATIONS.length)%STATIONS.length;
-    location.hash=STATIONS[tourNumber].id;
+    // A drawer advances to the next physical destination; a second press
+    // in drive mode simply brings back the current leg.
+    const next=at>=0?(at+1)%STATIONS.length:Math.max(0,tourNumber);
+    tourNumber=next;
+    const begin=()=>driveRoute(STATIONS[next],{numbered:true});
+    if(station==="home"){begin();return;}
+    window.addEventListener("stationchange",function routeWhenHome(event){
+      if(event.detail!=="home")return;
+      window.removeEventListener("stationchange",routeWhenHome);
+      begin();
+    });
+    location.hash="home";
   }
-  tour.addEventListener("click",()=>nextStop());tourNext.addEventListener("click",()=>nextStop());
+  tour.title="Follow the numbered driving tour, from Workbench to Chess Arcade.";
+  tour.addEventListener("click",nextStop);
+  tourNext.addEventListener("click",nextStop);
+  window.addEventListener("nightshift:next-tour",nextStop);
   use.addEventListener("click",visitNearest);
   motionButton.addEventListener("click",()=>{
     motion=!motion;motionButton.textContent=motion?"Pause motion":"Resume motion";
@@ -641,7 +684,6 @@ async function createWorld(){
   for(const button of pad){
     button.addEventListener("pointerdown",e=>{
       if(station!=="home"||!mapPanel.hidden||e.button!==0)return;
-      if(arrival)finishArrival();
       button.setPointerCapture(e.pointerId);pointerActions.set(e.pointerId,button.dataset.drive);
       button.dataset.held="true";advanceCart(effectiveActions(),.05,true);schedule();
     });
@@ -685,7 +727,6 @@ async function createWorld(){
   }
   surface.addEventListener("pointerdown",e=>{
     if(!e.isPrimary||e.button!==0||station!=="home"||!mapPanel.hidden)return;
-    if(arrival)finishArrival();
     drag={x:e.clientX,y:e.clientY,az:goal.az,el:goal.el,id:e.pointerId};moved=false;surface.setPointerCapture(e.pointerId);
   });
   surface.addEventListener("pointermove",e=>{
@@ -717,8 +758,8 @@ async function createWorld(){
   window.addEventListener("keydown",e=>{
     if(station!=="home"||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
     const key=e.key.toLowerCase();
-    if(arrival&&(driveKey[key]||key==="escape"))finishArrival();
     if(key==="r"&&!e.repeat){resetCart();return;}
+    if(key==="l"&&!e.repeat){setLamps(!lampsOn);schedule();return;}
     if(key==="escape"&&!mapPanel.hidden){setMap(false);return;}
     if(key==="e"&&!e.repeat&&mapPanel.hidden){visitNearest();return;}
     if(!mapPanel.hidden)return;
@@ -729,9 +770,9 @@ async function createWorld(){
     schedule();
   });
   window.addEventListener("keyup",e=>{keyboardActions.delete(e.key.toLowerCase());});
-  world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);
+  world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);setLamps(lampsOn);
   function placeRaceCart(point,{az=Math.PI}={}){
-    clearInput();pendingRoute++;guide?.cancel();finishArrival(false);setMap(false);
+    clearInput();pendingRoute++;guide?.cancel();setMap(false);
     Object.assign(pos,{x:point.x,z:point.z});
     cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);
     goal.az=az;cartYaw=az;cart.rotation.set(0,az,0);steer=0;

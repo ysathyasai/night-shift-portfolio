@@ -1,6 +1,6 @@
-#drive-options,#end-driving,#start-driving{display:none}
+#drive-options,#end-driving{display:none}
+@media(min-width:761px){body[data-roaming="true"] #end-driving{display:inline-grid}}
 @media(max-width:760px){
-  body.world-ready #start-driving{display:inline-flex;align-items:center;gap:.48rem}
   .hero{left:.8rem;right:.8rem;bottom:max(.8rem,env(safe-area-inset-bottom));width:auto;max-width:33rem;padding:.92rem 1rem;background:#101f26f2;border:1px solid #657e77;border-radius:.65rem;box-shadow:0 .6rem 1.6rem #07171977}
   .hero-kicker{margin:0 0 .22rem;font-size:.65rem;letter-spacing:.105em}
   .hero h1{font-size:clamp(1.85rem,8.4vw,3.12rem);line-height:.99;margin:0 0 .38rem;letter-spacing:-.055em}
@@ -13,6 +13,9 @@
   .hero-links .hero-mile::after{content:" ↗";padding-left:.32rem}
   .hero-links a:first-child,#start-driving{width:100%}
   #start-driving{justify-content:center}
+  #world,.garage-reveal-art{background-position:67% 40%}
+  .garage-signal{left:.7rem;top:4.2rem;font-size:.56rem}
+  #arrival-skip{right:.7rem;top:4.1rem}
   #world canvas{image-rendering:auto}
   #drawer-body .destination-page>p:not(.label){font-size:1rem;line-height:1.55}
   #start-driving{pointer-events:auto;color:#e3ead6;background:#223941;border-color:#7a9286}

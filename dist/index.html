@@ -9,23 +9,23 @@
 <meta property="og:description" content="A 3D developer portfolio. Projects, field notes, and experiments from Hyderabad.">
 <title>Yejju Sathya Sai</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=garage2">
 <link rel="stylesheet" href="workbench.css">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css">
-<link rel="stylesheet" href="mobile.css">
+<link rel="stylesheet" href="mobile.css?v=garage2">
 <link rel="stylesheet" href="route.css">
 <script src="config.js" defer></script><script src="app.js?v=title1" defer></script>
-<script type="module" src="world.mjs?v=city1"></script>
+<script src="garage-start.js?v=garage2" defer></script>
 <script type="module" src="workbench.mjs"></script>
-<script type="module" src="station-audio.mjs"></script>
+<script type="module" src="station-audio.mjs?v=garage2"></script>
 <script type="module" src="places.mjs"></script>
 <script type="module" src="exhibits.mjs"></script>
 <script type="module" src="retro-nav.mjs"></script>
 </head>
-<body>
+<body data-station="home">
 <a class="skip" href="#projects">Skip to projects</a>
 <header class="mast">
 <a class="wordmark" href="#home" aria-label="Night Shift home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>NIGHT SHIFT</span></a>
@@ -36,7 +36,7 @@
 <main id="content" tabindex="-1">
 <section id="world" aria-label="Interactive 3D workshop">
 <div id="viewport" aria-hidden="true"></div>
-<div class="arrival-film" id="arrival-film" hidden aria-label="Night Shift arrival"><div class="arrival-edge top"></div><div class="arrival-edge bottom"></div><div class="arrival-signal" aria-hidden="true"><i></i><span>HYDERABAD<br>23:40 / LOCAL</span></div><div class="arrival-title" aria-hidden="true"><span>YS · DISTRICT 01</span><strong>NIGHT<br>SHIFT<span>.</span></strong><small>A DRIVEABLE PORTFOLIO</small></div><button id="arrival-skip" class="utility" type="button">Skip intro</button></div>
+<div class="arrival-film" id="arrival-film" hidden aria-label="Night Shift garage reveal"><div class="garage-reveal-art" aria-hidden="true"></div><div class="garage-headlight-flare" aria-hidden="true"></div><div class="garage-shutter garage-shutter-top" aria-hidden="true"></div><div class="garage-shutter garage-shutter-bottom" aria-hidden="true"></div><span class="garage-signal" aria-hidden="true"><i></i> 23:40 / NIGHT SHIFT DISPATCH</span><button id="arrival-skip" class="utility" type="button">Skip reveal</button></div>
 <div id="markers" aria-label="Explore workshop objects">
 <a class="marker projects-marker" href="#projects" data-marker="projects"><i></i><span>01&nbsp; Workbench</span></a>
 <a class="marker writing-marker" href="#writing" data-marker="writing"><i></i><span>02&nbsp; Bookshelf</span></a>
@@ -55,7 +55,8 @@
 <div class="hero-kicker"><span></span> Hyderabad, IN</div>
 <h1>Yejju<br><em>Sathya Sai.</em></h1>
 <p>Second-year CSM student at VNRVJIET. I build student tools, experiment with Linux on a phone, and write about what I learn.</p>
-<div class="hero-links"><a href="#projects">View my work</a><a class="hero-mile" href="#pocket">Explore Maker Mile</a><button id="start-driving" class="utility" type="button">Drive the rooftops <span aria-hidden="true">↗</span></button></div>
+<div class="hero-links"><a href="#projects">View my work</a><a class="hero-mile" href="#pocket">Explore Maker Mile</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button></div>
+<p id="garage-load-status" class="garage-load-status" role="status" hidden></p>
 </div>
 <div class="world-controls" aria-label="Workshop controls">
 <button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
@@ -72,12 +73,13 @@
 </div>
 <section id="district-map" aria-label="District map" hidden>
 <div><p class="label">Night Shift / District map</p><button type="button" aria-label="Close map">×</button></div>
-<svg viewBox="-43 -48 83 73" role="img" aria-label="District map with eleven stations and a moving cart marker">
+<svg viewBox="-43 -48 87 79" role="img" aria-label="District map with eleven stations and a moving cart marker">
 <g class="schematic-road"><path d="M-31 2H29M0 4v10m15-12v-14M-30 2v-29m1 0h40q1 0 1 1v13m5 2h12v13"/></g>
+<g class="schematic-road"><path d="M29.7 4.5v11.5q0 3 2.5 3h1.4"/></g>
 <g class="schematic-road maker-roads"><path d="M3 -22v-14h25.7v24"/></g>
-<g class="schematic-roofs"><rect x="-4" y="-45" width="14" height="17" rx=".8"/><rect x="20" y="-45" width="15" height="17" rx=".8"/><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
+<g class="schematic-roofs"><rect x="23" y="13.95" width="12.8" height="13.25" rx=".8"/><rect x="-4" y="-45" width="14" height="17" rx=".8"/><rect x="20" y="-45" width="15" height="17" rx=".8"/><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
 <g class="schematic-labels"><text x="-31" y="-3">FIELD LAB</text><text x="-24" y="-31">RACE</text><text x="-15" y="-1">ABOUT</text><text x="0" y="-1">WORKSHOP</text><text x="0" y="16">LINK YARD</text><text x="16" y="-1">CONTACT</text><text x="17" y="-14">GARAGE</text><text x="29" y="-1">RADIO</text></g>
-<g class="schematic-labels maker-labels"><text x="3" y="-41">POCKET LAB</text><text x="27.5" y="-41">CHESS</text></g>
+<g class="schematic-labels maker-labels"><text x="29.4" y="24">LAKESIDE</text><text x="3" y="-41">POCKET LAB</text><text x="27.5" y="-41">CHESS</text></g>
 <polyline id="guide-map-route" points="" hidden/><polyline id="race-map-route" points="" hidden/><circle id="race-map-target" cx="0" cy="0" r="1.8" hidden/><circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
 </svg>
 <form id="route-picker" aria-label="Set a driving route">

@@ -2,7 +2,9 @@
 export const RADIO_TRACKS=Object.freeze([
   {id:"after-hours",name:"After Hours",description:"Warm keys and a low, unhurried beat.",bpm:86},
   {id:"signal-run",name:"Signal Run",description:"A brighter arpeggio over a driving bassline.",bpm:112},
-  {id:"first-light",name:"First Light",description:"Airy bells over slowly moving chords.",bpm:66}
+  {id:"first-light",name:"First Light",description:"Airy bells over slowly moving chords.",bpm:66},
+  {id:"midnight-crossing",name:"Midnight Crossing",description:"Deep dub bass and soft chords between the bridge lights.",bpm:96},
+  {id:"roofline-relay",name:"Roofline Relay",description:"A nimble night-drive pulse with glassy synth notes.",bpm:124}
 ].map(Object.freeze));
 
 const VINYL=[
@@ -13,6 +15,8 @@ const VINYL=[
 ];
 const SIGNAL=[[36,60,63,67,70],[32,56,60,63,68],[39,58,63,67,72],[34,58,62,65,70]];
 const LIGHT=[[38,57,62,65,69,76],[34,58,62,65,72,77],[41,57,60,65,69,74],[36,55,60,64,67,74]];
+const CROSSING=[[40,59,64,67,74],[36,55,60,64,71],[43,59,62,66,69],[38,57,60,65,69]];
+const RELAY=[[42,57,61,66,68],[38,54,57,62,64],[45,57,61,64,71],[40,56,59,64,66]];
 const hz=note=>440*2**((note-69)/12);
 const clamp=value=>Math.max(0,Math.min(1,value));
 const positiveModulo=(n,m)=>((n%m)+m)%m;
@@ -60,7 +64,7 @@ export function createRadio({onChange}={}) {
   }
   function panVoice(node,out,pan){
     if(!pan||typeof ctx.createStereoPanner!=="function"){node.connect(out);return;}
-    const p=ctx.createStereoPanner();p.pan.value=pan;node.connect(p);p.connect(out);
+    const p=ctx.createStereoPanner();p.pan.value=pan;node.connect(p);p.connect(out);return p;
   }
   function keepVoice(node, cleanup, isSong){
     const voice={node,cleanup};
@@ -75,10 +79,10 @@ export function createRadio({onChange}={}) {
     env.gain.setValueAtTime(SILENCE,time);
     env.gain.exponentialRampToValueAtTime(Math.max(SILENCE,amp),time+attack);
     env.gain.exponentialRampToValueAtTime(SILENCE,time+duration);
-    osc.connect(env);panVoice(env,out,pan);
+    osc.connect(env);const panner=panVoice(env,out,pan);
     let tap;
     if(wet&&isSong){tap=gain(wet);env.connect(tap);tap.connect(echo);}
-    keepVoice(osc,()=>{osc.disconnect();env.disconnect();tap?.disconnect();},isSong);
+    keepVoice(osc,()=>{osc.disconnect();env.disconnect();tap?.disconnect();panner?.disconnect();},isSong);
     osc.start(time);osc.stop(time+duration+.018);
   }
   function brush(time,{duration=.07,amp=.043,freq=4900,shelf="highpass",pan=.04,isSong=true}={}){
@@ -87,8 +91,8 @@ export function createRadio({onChange}={}) {
     env.gain.setValueAtTime(SILENCE,time);
     env.gain.exponentialRampToValueAtTime(amp,time+.006);
     env.gain.exponentialRampToValueAtTime(SILENCE,time+duration);
-    source.connect(hi);hi.connect(env);panVoice(env,isSong?music:sounds,pan);
-    keepVoice(source,()=>{source.disconnect();hi.disconnect();env.disconnect();},isSong);
+    source.connect(hi);hi.connect(env);const panner=panVoice(env,isSong?music:sounds,pan);
+    keepVoice(source,()=>{source.disconnect();hi.disconnect();env.disconnect();panner?.disconnect();},isSong);
     source.start(time);source.stop(time+duration+.01);
   }
   function kick(time,amp){
@@ -125,6 +129,31 @@ export function createRadio({onChange}={}) {
         const note=c[notes[Math.floor(n/2)]]+(n===14?12:0);
         tone(note,time,{duration:.23,type:"triangle",amp:.061,attack:.012,pan:n%4===0?-.18:.21,wet:.24});
       }
+      return;
+    }
+    if(index===3){
+      const c=CROSSING[bar];
+      time+=n%2?.024:0;
+      if(n===0||n===10)kick(time,n===0?.148:.095);
+      if(n===4||n===12)brush(time,{duration:.085,amp:.043,freq:1850,shelf:"bandpass"});
+      if(n===6||n===14)brush(time,{duration:.034,amp:.024,pan:-.18});
+      if(n===0||n===7||n===10)tone(c[0]+(n===7?7:0),time,{duration:n===0?.48:.23,type:"sine",amp:.106,attack:.014});
+      if(n===2||n===9)for(let i=1;i<=3;i++)
+        tone(c[i],time+(i-1)*.017,{duration:.21,amp:.036,type:"triangle",pan:(i-2)*.22,wet:.35});
+      if(n===13||n===15&&bar%2===1)tone(c[4]+(n===15?0:12),time,{duration:.33,amp:.043,pan:.24,wet:.32});
+      return;
+    }
+    if(index===4){
+      const c=RELAY[bar];
+      if(n%4===0)kick(time,n===0?.153:.092);
+      if(n===4||n===12)brush(time,{duration:.074,amp:.044,freq:2720,shelf:"bandpass",pan:.12});
+      if(n%4===2)tone(c[0]+(n===14?12:0),time,{duration:.14,amp:.082,type:"triangle",attack:.009});
+      const phrase=[1,3,2,4,3,2,4,1];
+      if(n%2===1){
+        const note=c[phrase[n>>1]]+(n===7||n===13?12:0);
+        tone(note,time,{duration:.13,amp:.041,type:n%4===1?"triangle":"sine",pan:n%4===1?-.21:.21,wet:.22});
+      }
+      if(n===0||n===8)tone(c[2]+12,time+.024,{duration:.41,amp:.035,attack:.018,wet:.32});
       return;
     }
     const c=LIGHT[bar];
@@ -190,7 +219,13 @@ export function createRadio({onChange}={}) {
     if(enabled||busy){
       const wasEnabled=enabled;
       enabled=false;busy=false;stopClock();
-      if(ctx){changeMaster(0);cancelNotes();if(wasEnabled)engineGain.gain.setTargetAtTime(0,ctx.currentTime,.026);}
+      if(ctx){
+        changeMaster(0);cancelNotes();
+        if(wasEnabled)engineGain.gain.setTargetAtTime(0,ctx.currentTime,.026);
+        // Stop the silent engine oscillator and effects graph on mute as well
+        // as on tab backgrounding. Re-use the graph on the next user gesture.
+        try{ctx.suspend()?.catch(()=>{});}catch{}
+      }
       notify();return snapshot();
     }
     busy=true;notify();

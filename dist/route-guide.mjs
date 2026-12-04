@@ -1,4 +1,4 @@
-import {findRoute,traceRoute,atDistance} from "./wayfind.mjs";
+import {findRoute,traceRoute,atDistance} from "./wayfind.mjs?v=garage2";
 export function createRouteGuide({T,scene,mesh,flat,schedule,openStation}){
   const hud=document.querySelector("#route-hud"), name=hud.querySelector("strong"),
     caption=hud.querySelector("#route-remaining"), arrow=hud.querySelector("#route-arrow"),
@@ -58,9 +58,9 @@ export function createRouteGuide({T,scene,mesh,flat,schedule,openStation}){
       }
     }
   }
-  function set(targetStation,position){
+  function set(targetStation,position,label){
     const path=findRoute(position,targetStation);if(!path)return false;
-    target=targetStation;name.textContent=target.name;hud.hidden=false;
+    target=targetStation;name.textContent=label??target.name;arriveButton.textContent=target.waypoint?"Finish route":"Open stop";hud.hidden=false;
     lastReplan=0;phase="";setPath(path);
     status.textContent="Route set to "+target.name+". Follow the gold arrows.";
     showDistance(position);schedule();return true;
@@ -72,6 +72,6 @@ export function createRouteGuide({T,scene,mesh,flat,schedule,openStation}){
     schedule();
   }
   hud.querySelector("#route-cancel").addEventListener("click",()=>cancel(true));
-  arriveButton.addEventListener("click",()=>{if(target)openStation(target.id);});
+  arriveButton.addEventListener("click",()=>{if(target?.waypoint)cancel(true);else if(target)openStation(target.id);});
   return {set,cancel,update:showDistance,active:()=>Boolean(target)};
 }

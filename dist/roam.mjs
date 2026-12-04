@@ -12,6 +12,8 @@ export const STATIONS=[
  {id:"pocket",name:"Pocket Lab",x:3,z:-34.3},
  {id:"chess",name:"Chess Arcade",x:27.5,z:-34.3}
 ];
+export const SHORE_CONNECTOR=[27.50,31.90,6.46,14.10];
+export const SHORE_GROUND=[23.00,35.80,13.95,27.20];
 export const DRIVE_FLOORS=[
  // Workshop, originally shipped west/east bridges, and the adjoining roofs.
  [-7.65,7.65,-4.82,5.84],[-10.55,-7.35,1.10,4.15],[7.35,10.55,1.10,4.15],
@@ -32,7 +34,9 @@ export const DRIVE_FLOORS=[
  // Maker Mile: a northbound loop between the Skyway and Radio approach.
  [.62,5.38,-28.65,-23.55],[-3.62,9.62,-44.62,-28.35],
  [9.46,20.64,-38.38,-33.62],[20.38,34.62,-44.62,-28.35],
- [27.05,30.35,-28.55,-12.86]
+ [27.05,30.35,-28.55,-12.86],
+ // Radio south entrance, boardwalk and waterside turnaround. Water is not drivable.
+ SHORE_CONNECTOR, SHORE_GROUND
 ];
 export const DRIVE_OBSTACLES=[
  [-2.45,3.3,-1.78,1.28],[-6.36,-3.55,-2.36,-.79],[-4.48,-2.95,.81,2.32],

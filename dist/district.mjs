@@ -421,7 +421,7 @@ direction(21.47,2.60,0,guidePink,.82);
   span("x",21.45,2.60,3.74,4.10,roseEm);
   railZ(scene,23.05,-4.9,.48);railZ(scene,23.05,4.73,6.91);
   railX(scene,23.05,26.57,-4.93);railX(scene,31.07,34.95,-4.93);
-  railX(scene,23.05,34.95,6.94);
+  railX(scene,23.05,27.45,6.94);railX(scene,31.94,34.95,6.94);
   railZ(scene,34.95,-4.93,6.94);
   for(const x of [24.55,26.17])
     mark(scene,.67,.07,[x,-.151,2.6],roseEm);
