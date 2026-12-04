@@ -34,6 +34,7 @@ with sync_playwright() as p:
         expect(work_cta).to_have_css("text-shadow", "none")
         assert work_cta.bounding_box()["y"] + work_cta.bounding_box()["height"] <= height - 12
         assert not any("three.module" in url or "world.mjs" in url for url in sent), sent
+        assert not any(any(css in u for css in ("workbench.css", "maker.css", "journey.css", "chess-play.css")) for u in sent), sent
         expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "false")
         page.get_by_role("button", name="Start engine", exact=True).click()
         ready(page)
@@ -137,6 +138,7 @@ with sync_playwright() as p:
         drawer = page.locator("#drawer")
         drawer.get_by_role("heading", name="StudyHub", exact=True).wait_for()
         drawer.locator(".wb-casefile#project-studyhub").wait_for()
+        assert any("workbench.css" in u for u in sent), sent
         assert page.url.endswith("#projects")
         assert drawer.get_by_role("button", name="Ask the portfolio").is_visible()
         page.go_back(wait_until="domcontentloaded")
@@ -221,6 +223,20 @@ with sync_playwright() as p:
             page.locator('#lookout').wait_for()
         page.close()
     print("Cold project, about, contact, race and portfolio deep links avoid 3D; explicit race launch passed", flush=True)
+
+    for route, selector, styles in (
+        ("projects/studyhub", "#projects .wb-shell", ("workbench.css",)),
+        ("journey", "#journey-mount .jy-manifest", ("journey.css",)),
+        ("pocket", "#pocket .maker-panel", ("maker.css",)),
+        ("chess", "#chess .ch-live-board", ("maker.css", "chess-play.css")),
+    ):
+        page = browser.new_page()
+        page.goto(base + "#" + route, wait_until="load")
+        expect(page.locator(selector).first).to_be_visible()
+        loaded = page.evaluate("Array.from(document.styleSheets, sheet=>sheet.href).filter(Boolean)")
+        assert all(any(name in href for href in loaded) for name in styles), (route, loaded)
+        page.close()
+    print("Exhibit styles stay off the welcome page and load on direct routes", flush=True)
 
     for protector in ["reduced motion", "Save-Data", "reduced data", "missing WebGL", "blocked engine"]:
         page = browser.new_page(reduced_motion="reduce" if protector == "reduced motion" else "no-preference")
