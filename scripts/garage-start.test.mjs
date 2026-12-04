@@ -7,122 +7,115 @@ const source = readFileSync(new URL("../dist/garage-start.js", import.meta.url),
 const harnessSource = source.replace(/import\("\.\/world\.mjs[^"]*"\)/, "loadWorld()");
 assert.notEqual(harnessSource, source, "capture the real dynamic import boundary");
 
-function fixture({station = "home", reduced = false} = {}) {
+function fixture({station = "home", homeView = "garage"} = {}) {
   const window = new EventTarget();
-  const elements = new Map();
-  const marks = [];
+  const elements = new Map(), marks = [];
   const timers = new Map();
-  let timer = 0, loads = 0, observer, resolveWorld, rejectWorld;
-  const document = {
-    body: {dataset: {station}, classList: new Set()},
-    getElementById: id => elements.get(id),
-    querySelector: () => null,
-    querySelectorAll: () => [],
-  };
-  document.body.classList.contains = document.body.classList.has;
+  let timer = 0, loads = 0, raceLoads = 0, starts = 0, observer, resolveWorld, rejectWorld;
+  const body = {dataset: {station, homeView}, classList: new Set()};
+  const document = {body,getElementById:id=>elements.get(id),querySelector:()=>null,querySelectorAll:()=>[]};
+  body.classList.contains = body.classList.has;
+  body.classList.remove = body.classList.delete;
   class Element extends EventTarget {
-    dataset = {};
     attributes = new Map();
-    hidden = true;
+    hidden = false;
     setAttribute(name, value) { this.attributes.set(name, value); }
     getAttribute(name) { return this.attributes.get(name); }
-    focus() { document.activeElement = this; }
-    click() { this.dispatchEvent(new Event("click", {cancelable: true})); }
+    click() { this.dispatchEvent(new Event("click", {cancelable:true})); }
   }
-  for (const id of ["start-driving", "garage-load-status", "arrival-film", "garage-signal-text",
-    "arrival-skip", "orbit-reset", "tour-next", "race-load", "world-status"]) {
-    elements.set(id, new Element());
-  }
-  const motion = Object.assign(new EventTarget(), {matches: reduced});
+  for (const id of ["start-driving","garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status"])
+    elements.set(id,new Element());
+  window.addEventListener("nightshift:start-drive",()=>{starts++;body.dataset.roaming="true";});
   runInNewContext(harnessSource, {
-    document, window, Event, matchMedia: () => motion, performance: {mark: name => marks.push(name)},
-    setTimeout: callback => { timers.set(++timer, callback); return timer; },
-    clearTimeout: id => timers.delete(id),
-    MutationObserver: class {
-      constructor(callback) { observer = callback; }
-      observe() {}
-      disconnect() { observer = null; }
-    },
-    loadWorld: () => {
-      loads++;
-      return new Promise((resolve, reject) => { resolveWorld = resolve; rejectWorld = reject; });
-    },
+    document,window,Event,matchMedia:()=>Object.assign(new EventTarget(), {matches:false}),
+    performance:{mark:name=>marks.push(name)},
+    setTimeout:(callback,delay)=>{timers.set(++timer,{callback,delay});return timer;},
+    clearTimeout:id=>timers.delete(id),
+    MutationObserver:class {constructor(callback){observer=callback;} observe(){} disconnect(){observer=null;}},
+    loadWorld:()=>{loads++;return new Promise((resolve,reject)=>{resolveWorld=resolve;rejectWorld=reject;});},
+    nightShiftRace:async()=>{raceLoads++;},
   });
+  const flush = () => new Promise(resolve=>setImmediate(resolve));
   return {
-    window, marks, motion, element: id => elements.get(id), loads: () => loads,
-    go(next) { document.body.dataset.station = next; window.dispatchEvent(new Event("stationchange")); },
-    async ready() {
-      document.body.classList.add("world-ready");
-      observer?.();
-      resolveWorld?.();
-      await new Promise(resolve => setImmediate(resolve));
+    window,body,marks,element:id=>elements.get(id),loads:()=>loads,raceLoads:()=>raceLoads,starts:()=>starts,
+    go(next,view=body.dataset.homeView){
+      body.dataset.station=next;body.dataset.homeView=view;
+      if(next!=="home"||view!=="garage")body.dataset.roaming="false";
+      window.dispatchEvent(new Event("nightshift:viewchange"));
     },
-    async fail() { rejectWorld?.(Error("no 3D")); await new Promise(resolve => setImmediate(resolve)); },
+    async paint(){
+      for(const [id,entry] of timers)if(entry.delay===0){timers.delete(id);entry.callback();}
+      await flush();
+    },
+    async ready(){
+      body.classList.add("world-ready");observer?.();resolveWorld?.();await flush();
+    },
+    async fail(){rejectWorld?.(Error("no 3D"));await flush();},
   };
 }
 
-test("visiting home and the workbench does not import Three.js", () => {
-  const f = fixture();
-  f.go("projects");
-  f.go("home");
-  assert.equal(f.loads(), 0);
-  assert.deepEqual(f.marks, ["nightshift:projects-usable"]);
+test("the eligible default garage starts automatically after the static navigation",async()=>{
+  const f=fixture();
+  assert.equal(f.loads(),0);
+  assert.equal(f.element("garage-welcome-status").hidden,false);
+  assert.deepEqual(f.marks,["nightshift:projects-usable"]);
+  await f.paint();
+  assert.equal(f.loads(),1);
+  assert.equal(f.starts(),0);
+  await f.ready();
+  assert.equal(f.starts(),1);
+  assert.equal(f.element("garage-welcome-status").hidden,true);
 });
 
-test("a cold start responds immediately and enters driving once the world is ready", async () => {
-  const f = fixture();
-  const film = f.element("arrival-film");
-  f.element("start-driving").click();
-  f.element("start-driving").click();
-  assert.equal(film.hidden, false);
-  assert.equal(film.dataset.phase, "loading");
-  assert.equal(f.loads(), 1);
-  assert.ok(!f.marks.includes("nightshift:drive-usable"));
-  await f.ready();
-  assert.equal(film.dataset.phase, "ready");
-  assert.equal(f.marks.filter(mark => mark === "nightshift:drive-usable").length, 1);
-});
-
-test("leaving during startup cancels driving but preserves the loaded engine", async () => {
-  const f = fixture();
-  f.element("start-driving").click();
-  f.go("projects");
-  await f.ready();
-  assert.equal(f.element("arrival-film").hidden, true);
-  assert.ok(!f.marks.includes("nightshift:drive-usable"));
-  f.go("home");
-  f.element("start-driving").click();
-  await f.ready();
-  assert.equal(f.loads(), 1);
-  assert.ok(f.marks.includes("nightshift:drive-usable"));
-});
-
-test("skip and reduced motion suppress the animation without suppressing driving", async () => {
-  for (const reduced of [false, true]) {
-    const f = fixture({reduced});
-    f.element("start-driving").click();
-    if (!reduced) f.element("arrival-skip").click();
-    await f.ready();
-    assert.equal(f.element("arrival-film").hidden, true);
-    assert.ok(f.marks.includes("nightshift:drive-usable"));
+test("lightweight home and station URLs do not start the engine; garage is an opt in",async()=>{
+  for(const station of ["home","projects","about","contact","lookout"]){
+    const f=fixture({station,homeView:"portfolio"});
+    await f.paint();
+    assert.equal(f.loads(),0);
+    f.go("home","garage");await f.paint();await f.ready();
+    assert.equal(f.starts(),1);
   }
 });
 
-test("failed launch clears the reveal and leaves directions to Projects", async () => {
-  const f = fixture();
-  f.element("start-driving").click();
-  await f.fail();
-  assert.equal(f.element("arrival-film").hidden, true);
-  assert.match(f.element("garage-load-status").textContent, /can still view the projects/);
-  assert.equal(f.element("start-driving").getAttribute("aria-busy"), "false");
+test("fast direct navigation cancels a not-yet-requested world",async()=>{
+  const f=fixture();
+  f.go("projects");
+  await f.paint();
+  assert.equal(f.loads(),0);
+  assert.equal(f.starts(),0);
 });
 
-test("a cold race page stays static until loading its courses is requested", async () => {
-  const f = fixture({station: "lookout"});
-  assert.equal(f.loads(), 0);
-  f.element("race-load").click();
-  assert.equal(f.loads(), 1);
+test("leaving during a pending import does not start a hidden drive; return reuses it",async()=>{
+  const f=fixture();
+  await f.paint();
+  f.go("projects");
   await f.ready();
-  assert.equal(f.element("race-load").hidden, true);
-  assert.ok(!f.marks.includes("nightshift:drive-usable"));
+  assert.equal(f.starts(),0);
+  assert.equal(f.element("garage-welcome-status").hidden,true);
+  f.go("home");
+  await f.paint();
+  assert.equal(f.loads(),1);
+  assert.equal(f.starts(),1);
+});
+
+test("failed launch leaves the portfolio accessible and the 3D launch disabled",async()=>{
+  const f=fixture();
+  await f.paint();
+  await f.fail();
+  assert.equal(f.starts(),0);
+  assert.equal(f.body.dataset.engineUnavailable,"true");
+  assert.equal(f.element("start-driving").hidden,true);
+  assert.match(f.element("garage-load-status").textContent,/projects and contact details are still accessible/);
+});
+
+test("direct race link loads the engine and its optional course module only on request",async()=>{
+  const f=fixture({station:"lookout",homeView:"portfolio"});
+  await f.paint();
+  assert.equal(f.loads(),0);
+  f.element("race-load").click();
+  await f.ready();
+  assert.equal(f.loads(),1);
+  assert.equal(f.raceLoads(),1);
+  assert.equal(f.element("race-load").hidden,true);
+  assert.equal(f.starts(),0);
 });

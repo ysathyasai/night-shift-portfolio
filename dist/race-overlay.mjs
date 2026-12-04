@@ -15,7 +15,7 @@ export function createRaceOverlay(world){
   let storage;try{storage=localStorage;}catch{}
   const run=createSignalRun({storage,now:()=>performance.now()});
   const hud=document.querySelector("#race-hud"),board=document.querySelector("#race-options"),last=document.querySelector("#race-last");
-  const open=document.querySelector("#race-open"),counter=document.querySelector("#race-gate-count"),
+  const counter=document.querySelector("#race-gate-count"),
     clock=document.querySelector("#race-clock"),mode=document.querySelector("#race-hud-mode"),
     heading=document.querySelector("#race-turn"),status=document.querySelector("#race-hud-status"),
     detail=document.querySelector("#race-hud-detail"),announcer=document.querySelector("#race-announcer"),
@@ -135,7 +135,7 @@ export function createRaceOverlay(world){
   function start(id){
     if(!getCourse(id))return;
     if(document.body.dataset.station==="home")arm(id);
-    else{pending=id;location.hash="home";}
+    else{pending=id;location.hash="play";}
   }
   function stop({showSummary=false}={}){
     if(!selected)return;
@@ -165,7 +165,6 @@ export function createRaceOverlay(world){
     }
   }
   updateRecords();
-  open.addEventListener("click",()=>{location.hash="lookout";});
   document.querySelector("#race-retry").addEventListener("click",()=>{if(selected)arm(selected);});
   document.querySelector("#race-quit").addEventListener("click",()=>{stop({showSummary:true});location.hash="lookout";});
   window.addEventListener("stationchange",stationChanged);

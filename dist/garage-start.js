@@ -1,142 +1,116 @@
-/* The static home and projects are usable without loading the renderer. */
+/* The garage enhances the page; routes and the portfolio never wait for the renderer. */
 (() => {
+  const state = document.body;
   const start = document.getElementById("start-driving");
   const indicator = document.getElementById("garage-load-status");
-  const reveal = document.getElementById("arrival-film");
-  const signal = document.getElementById("garage-signal-text");
+  const welcomeStatus = document.getElementById("garage-welcome-status");
   const mobileTour = document.getElementById("tour-mobile");
-  const mobileControls = matchMedia("(max-width: 760px)");
+  const mobileControls = matchMedia("(max-width: 760px), (pointer: coarse)");
   const raceLoad = document.getElementById("race-load");
-  const skip = document.getElementById("arrival-skip");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const onHome = () => document.body.dataset.station === "home";
-  let world, pending = 0, revealTimer;
-  let starting = false;
-  let dead = false;
+  const wanted = () => state.dataset.station === "home" && state.dataset.homeView === "garage";
+  const ready = () => state.classList.contains("world-ready");
+  let world, pending = 0, dead = false;
 
   function mark(name) { globalThis.performance?.mark?.(name); }
-  function busy(message = "") {
-    start.setAttribute("aria-busy", message ? "true" : "false");
-    indicator.textContent = message;
-    indicator.hidden = !message;
-  }
-  function hideReveal(destination) {
-    clearTimeout(revealTimer);
-    if (document.activeElement === skip) {
-      const focus = destination ?? (!onHome()
-        ? document.querySelector("#drawer-body")
-        : document.getElementById("orbit-reset"));
-      focus?.focus({preventScroll:true});
-    }
-    reveal.hidden = true;
-    delete reveal.dataset.phase;
-  }
-  function showReveal(phase) {
-    reveal.dataset.phase = phase;
-    signal.textContent = phase === "loading" ? "Starting engine" : "Garage open";
-    reveal.hidden = false;
+  function unavailable() {
+    if (dead) return;
+    dead = true;
+    state.dataset.engineUnavailable = "true";
+    state.classList.remove("world-ready");
+    state.dataset.roaming = "false";
+    welcomeStatus.hidden = true;
+    indicator.textContent = "3D is unavailable here. All projects and contact details are still accessible.";
+    indicator.hidden = false;
+    start.hidden = true;
+    raceLoad.disabled = true;
+    window.dispatchEvent(new Event("nightshift:world-unavailable"));
   }
   function engine() {
-    if (document.body.classList.contains("world-ready")) return Promise.resolve();
+    if (dead) return Promise.reject(Error("3D unavailable"));
+    if (ready()) return Promise.resolve();
     return world ??= new Promise((resolve, reject) => {
-      const wait = new MutationObserver(() => {
-        if (document.body.classList.contains("world-ready")) settle();
-      });
-      const unavailable = () => settle(Error("engine unavailable"));
-      const timeout = setTimeout(unavailable, 25000);
+      let settled = false;
+      const wait = new MutationObserver(() => { if (ready()) settle(); });
+      const failed = () => settle(Error("engine unavailable"));
+      const timeout = setTimeout(failed, 15000);
       function settle(error) {
+        if (settled) return;
+        settled = true;
         wait.disconnect();
         clearTimeout(timeout);
-        window.removeEventListener("nightshift:world-unavailable", unavailable);
-        if (error) reject(error);
-        else {
-          if (document.activeElement === raceLoad) document.querySelector("#race-options button")?.focus({preventScroll:true});
-          raceLoad.hidden = true;
+        window.removeEventListener("nightshift:renderer-failed", failed);
+        if (error) {
+          unavailable();
+          reject(error);
+        } else {
           mark("nightshift:world-ready");
           resolve();
         }
       }
-      wait.observe(document.body, {attributes:true, attributeFilter:["class"]});
-      window.addEventListener("nightshift:world-unavailable", unavailable, {once:true});
-      import("./world.mjs?v=drive5").catch(unavailable);
-    }).catch(error => {
-      dead = true;
-      if (onHome()) busy("The 3D scene couldn’t start. You can still view the projects.");
-      start.setAttribute("aria-busy", "false");
-      start.disabled = true;
-      throw error;
+      wait.observe(state, {attributes:true, attributeFilter:["class"]});
+      window.addEventListener("nightshift:renderer-failed", failed, {once:true});
+      import("./world.mjs?v=share1").catch(failed);
     });
   }
-  function syncMobileTour() {
-    if (mobileTour) mobileTour.hidden = !mobileControls.matches;
-  }
+  window.addEventListener("nightshift:renderer-failed", unavailable);
+  function syncMobileTour() { mobileTour.hidden = !mobileControls.matches; }
   syncMobileTour();
   mobileControls.addEventListener?.("change", syncMobileTour);
-  mobileTour?.addEventListener("click", () => {
-    if (onHome() && document.body.classList.contains("world-ready"))
-      window.dispatchEvent(new Event("nightshift:next-tour"));
+  mobileTour.addEventListener("click", () => {
+    if (wanted() && ready()) window.dispatchEvent(new Event("nightshift:next-tour"));
   });
 
-  // Only Start engine or an explicit tour action starts the download.
   mark("nightshift:projects-usable");
-  window.addEventListener("stationchange", () => {
-    pending++;
-    starting = false;
-    hideReveal();
-    if (!dead) busy();
-    else if (onHome()) {
-      busy("The 3D scene couldn’t start. You can still view the projects.");
-      start.setAttribute("aria-busy", "false");
-    }
-  });
-  start.addEventListener("click", async () => {
-    if (dead || starting || !onHome()) return;
-    mark("nightshift:start-request");
+  async function syncView() {
     const request = ++pending;
-    starting = true;
-    const cold = !document.body.classList.contains("world-ready");
-    if (cold) busy("Opening the garage…");
-    if (!motion.matches) showReveal(cold ? "loading" : "ready");
-    try {
-      await engine();
-      if (request !== pending || !onHome()) return;
-      busy();
-      if (!reveal.hidden && !motion.matches) {
-        showReveal("ready");
-        revealTimer = setTimeout(hideReveal, 900);
-      }
-      window.dispatchEvent(new Event("nightshift:start-drive"));
-      mark("nightshift:drive-usable");
-    } catch {
-      if (request === pending && onHome()) hideReveal(document.querySelector('.hero-links a[href="#projects"]'));
-    } finally {
-      if (request === pending) starting = false;
+    welcomeStatus.hidden = true;
+    if (!wanted() || dead) return;
+    if (!ready()) {
+      welcomeStatus.textContent = "Opening the 3D garage…";
+      welcomeStatus.hidden = false;
     }
-  });
-  skip.addEventListener("click", () => hideReveal(starting ? start : undefined));
-  motion.addEventListener?.("change", () => { if (motion.matches) hideReveal(starting ? start : undefined); });
+    try {
+      // Allow the static controls and art to paint before initializing Three.js.
+      await new Promise(resolve => setTimeout(resolve, 0));
+      if (request !== pending || !wanted()) return;
+      mark("nightshift:start-request");
+      await engine();
+      if (request !== pending || !wanted()) return;
+      welcomeStatus.hidden = true;
+      if (state.dataset.roaming !== "true") window.dispatchEvent(new Event("nightshift:start-drive"));
+      mark("nightshift:drive-usable");
+    } catch {}
+  }
+  window.addEventListener("nightshift:viewchange", syncView);
+  syncView();
 
-  // Station activities still opt into 3D explicitly, even from direct links.
+  // Direct station links never start the engine; these activities opt in on click.
   const tourNext = document.getElementById("tour-next");
   for (const button of [tourNext, raceLoad, ...document.querySelectorAll("[data-drive-start]")]) {
     button.addEventListener("click", async event => {
-      if (document.body.classList.contains("world-ready")) return;
+      if (ready() && button !== raceLoad) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (button.getAttribute("aria-busy") === "true") return;
-      const request = ++pending, panel = document.body.dataset.station;
+      const request = ++pending, panel = state.dataset.station;
       const oldLabel = button.textContent;
       button.setAttribute("aria-busy", "true");
       button.textContent = "Opening the garage…";
       try {
         await engine();
-        if (request !== pending || document.body.dataset.station !== panel) return;
-        if (button === tourNext) window.dispatchEvent(new Event("nightshift:next-tour"));
-        else if (button !== raceLoad) button.click();
+        if (request !== pending || state.dataset.station !== panel) return;
+        if (button === raceLoad) {
+          await globalThis.nightShiftRace?.();
+          if (request !== pending || state.dataset.station !== panel) return;
+          if (document.activeElement === raceLoad && state.classList.contains("keyboard"))
+            document.querySelector("#race-options button")?.focus({preventScroll:true});
+          raceLoad.hidden = true;
+        } else if (button === tourNext) window.dispatchEvent(new Event("nightshift:next-tour"));
+        else button.click();
       } catch {
         button.textContent = "3D unavailable";
         button.disabled = true;
-        document.getElementById("world-status").textContent = "The 3D scene is unavailable. Use the station menu to explore.";
+        document.getElementById("world-status").textContent = "The 3D scene is unavailable. Use Projects, About, and Contact to keep browsing.";
       } finally {
         if (!button.disabled) button.textContent = oldLabel;
         button.setAttribute("aria-busy", "false");

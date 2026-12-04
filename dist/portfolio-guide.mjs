@@ -1,0 +1,52 @@
+// Public excerpts from the sections linked below. No visitor or private data.
+export const normalizeDisplayName = text => text.replace(/(?<![\w@])(?:Yejju\s+)?Sathya(?:\s+Sai)?(?![\w])/gi, "Sathya Sai");
+export const questionLimit = 500;
+export const answerLimit = 900;
+
+export const portfolioSources = Object.freeze({
+  projects: { title: "Selected work", href: "#projects", fact: "Start with StudyHub, a team-built student workspace. Explore Night Shift for interactive web work, Termux Guide for Android/Linux documentation, ImpactVault for a hackathon prototype, or Terminal Chess for a Python mini-project." },
+  studyhub: { title: "StudyHub case study", href: "#projects/studyhub", fact: "StudyHub is a team capstone app that brings student notes, assignments, class schedules, and syllabus progress into one Flutter workspace. Sathya Sai contributed development and documentation, including guides to setup, Android builds, notes, tasks, and the timetable. The stack is Flutter, Dart, and Firebase; the portfolio links to the Android release." },
+  nightshift: { title: "Night Shift case study", href: "#projects/night-shift", fact: "Night Shift is a rooftop driving portfolio built with JavaScript, Three.js, and WebGL. It has 11 stops, supports keyboard and touch, and keeps the normal portfolio accessible without loading the city. Routes use the same road and collision map as the truck. Portfolio view is available if WebGL2 is unavailable." },
+  termux: { title: "Termux Guide", href: "#projects/termux", fact: "This open-source guide documents how to set up an Android phone as a command-line development environment. It covers basic Termux setup, Git, shells, and language runtimes." },
+  impactvault: { title: "ImpactVault case study", href: "#projects/impactvault", fact: "ImpactVault is a team prototype from the Monad Blitz hackathon, built with Solidity, Monad Testnet, Next.js, and IPFS. It links campaign activity to evidence submitted after donations and allows participants to attest to that evidence. A blockchain record alone does not prove a real-world outcome." },
+  chess: { title: "Terminal chess field note", href: "#writing/chess", fact: "Sathya Sai wrote a keyboard-first terminal chess game using Python and python-chess. It accepts standard algebraic notation, validates moves, and supports undo, promotion, and PGN export. Chess Arcade on the site is a separate, browser-based exhibit." },
+  localai: { title: "Local AI on Android field note", href: "#writing/local-ai", fact: "Sathya Sai tested running Tiny LLaMA on Android with Termux, Debian, and Ollama. It worked on the phone as a proof of concept, but heat and responsiveness were limiting. Pocket Lab is a replay of the experiment, not live inference." },
+  dsa: { title: "DSA field note", href: "#writing/dsa", fact: "Sathya Sai is practicing data structures and algorithms in C++ for interviews and competitive programming. The original day-zero post has Java in its title, but the roadmap in the post uses C++." },
+  writing: { title: "Field notes", href: "#writing", fact: "Sathya Sai writes about practical experiments, including running AI on Android, building terminal chess in Python, and learning data structures in C++." },
+  about: { title: "About Sathya Sai", href: "#about", fact: "Sathya Sai is a Computer Science and Engineering (AI & ML) student at VNRVJIET in Hyderabad. He's interested in system design, Linux, and automation. His portfolio lists experience with Flutter/Dart, Python, C++, TypeScript/React, Linux/shell, Git, Firebase, and Solidity." },
+  links: { title: "Link Yard / Public profiles", href: "#links", fact: "Link Yard lists Sathya Sai’s public profiles: GitHub, LinkedIn, DEV Community, Medium, LeetCode, Reddit, Bluesky, X, and YouTube. GitHub, LinkedIn, DEV, Medium, LeetCode, X, and YouTube use ysathyasai. Reddit uses Y_Sathya_Sai, and Bluesky uses ysathyasai.bsky.social." },
+  contact: { title: "Contact Sathya Sai", href: "#contact", fact: "Sathya Sai is open to internships and collaborations. The public contact page has his email, GitHub and LinkedIn, plus a message form on supported deployments. The chat does not send messages to Sathya Sai." },
+  play: { title: "Play Night Shift", href: "#play", fact: "Night Shift opens in the 3D garage on supported devices. Choose 3D garage to opt in from Portfolio view. Use WASD or the arrow keys on a keyboard, or the on-screen controls on a phone. You can visit stations through the menu or map without driving to them." },
+});
+
+const matchers = [
+  ["studyhub", /\b(?:study\s?hub|capstone|flutter|firebase|timetable)\b/i],
+  ["nightshift", /\b(?:night\s?shift|three\.?(?:js)?|canvas|webgl2?|render(?:er|ing)?)\b/i],
+  ["termux", /\b(?:termux|shell|terminal setup)\b/i],
+  ["impactvault", /\b(?:impact\s?vault|monad|hackathon|donation|solidity|ipfs)\b/i],
+  ["chess", /\b(?:chess|python-chess|pgn)\b/i],
+  ["localai", /\b(?:local ai|ai on android|tiny\s?llama|ollama|pocket lab|model on (?:a )?(?:phone|android))\b/i],
+  ["links", /\b(?:link yard|socials?|profiles?|handles?|reddit|bluesky|linkedin|leetcode|youtube|twitter|x account)\b/i],
+  ["dsa", /\b(?:dsa|c\+\+(?=\W|$)|data structures?|leetcode|competitive programming|current focus|learning now)\b/i],
+  ["writing", /\b(?:writ(?:e|ing)|blog|medium|field notes?|articles?)\b/i],
+  ["contact", /\b(?:contact|reach out|hire|internships?|recruit(?:er|ing)|email|linkedin|collab\w*|available)\b/i],
+  ["play", /\b(?:drive|driving|play|controls?|race|signal run|keyboard|station menu)\b/i],
+  ["about", /\b(?:sathya|about|background|vnr\w*|hyderabad|developer|student|skills?|tech stack|learn(?:s|ing)?|college|education|who (?:is|are))\b/i],
+  ["projects", /\b(?:work|portfolio|projects?|builds?|github|repos?|built)\b/i],
+];
+
+export function sourceIds(values) {
+  return Array.isArray(values) ? [...new Set(values.filter((id) => typeof id === "string" && Object.hasOwn(portfolioSources, id)))].slice(0, 3) : [];
+}
+
+export function guideReply(question) {
+  const ids = matchers.filter(([, pattern]) => pattern.test(question)).map(([id]) => id).slice(0, 2);
+  return ids.length
+    ? { answer: ids.map((id) => portfolioSources[id].fact).join("\n\n"), sourceIds: ids }
+    : { answer: "I can point you to Sathya Sai’s public projects, background, writing, and contact page. Try one of the suggested questions or pick a section below.", sourceIds: ["projects", "about", "contact"] };
+}
+
+export function hasContactDetails(text) {
+  // Catches obvious addresses and phone numbers, not all personal details.
+  return /\b[^\s@]+@[^\s@]+\.[a-z]{2,}\b|(?:^|\D)\+?\d(?:[\d ().-]*\d){8,}(?:$|\D)/i.test(text);
+}

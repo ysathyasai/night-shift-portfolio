@@ -1,4 +1,4 @@
-# Night Shift | Yejju Sathya Sai
+# Night Shift | Sathya Sai
 
 A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore eleven stops, including the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab, the Signal Run time trial, and Maker Mile.
 
@@ -10,9 +10,9 @@ No package install or build is needed. Serve the static files from the project f
 python3 -m http.server 4173 --directory dist
 ```
 
-Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find eight profile signs, try linked-list traversal in the Field Lab, or drive the Field Sprint and Night Circuit timed courses. Both courses have ordered gates, medal thresholds, and best times stored only in the current browser. The station menu opens on hover or focus, can be pinned, and is a tap-to-open menu on touch. The fly-in is skippable and respects reduced motion. The same geometry can be drawn by a Canvas fallback when WebGL2 is unavailable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
+Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find ten profile signs, try linked-list traversal in the Field Lab, or drive the Field Sprint and Night Circuit timed courses. Both courses have ordered gates, medal thresholds, and best times stored only in the current browser. The station menu opens on hover or focus, can be pinned, and is a tap-to-open menu on touch. Reduced motion and data-saving settings open the lightweight portfolio by default. If WebGL2 is unavailable, the portfolio stays usable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
 
-The welcome and Projects views do not load the 3D engine. Tap **Start engine** to open the garage and load the city, or use **View my work** to go straight to Projects. On phones, the Options button keeps sound, race and tour out of the way until you need them. Nearby districts are built as you approach, cached for return visits, and removed from the render scene when you leave. The lighter renderer limits pixel density, lowers decorative detail and stops ambient redraws while idle. Chess and Journey load only when you visit or preview their links.
+The home page opens in the driveable 3D garage with a high camera and direct links to Projects, StudyHub, About, and Contact. **Portfolio view** (#portfolio) and direct station links don’t start 3D. Use **3D garage** (#play) to opt in from there. On phones, the Options button keeps sound, race and tour out of the way until you need them. Nearby districts are built as you approach, cached for return visits, and removed from the render scene when you leave. The lighter renderer limits pixel density, lowers decorative detail and stops ambient redraws while idle. Chess and Journey load only when you visit or preview their links.
 
 ## Wayfinder
 
@@ -21,6 +21,17 @@ Open **Map**, select one of the eleven stops, and choose **Set route**. Gold arr
 ## Maker Mile
 
 Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the return span back toward the radio. Both are available from the district map. Pocket Lab is a four-step replay of Sai's Android TinyLlama experiment, not live inference. Chess Arcade hosts a full, same-device two-player game with see-and-tap moves, typed notation, local resume and PGN download. The documented finish of his Python terminal chess game is still available as a separate puzzle. The browser loads the BSD-licensed chess.js 1.4.0 rules engine only at Chess Arcade. Each exhibit links back to the original write-up through its field note.
+
+## Portfolio chat (optional)
+
+The **Ask the portfolio** button opens a public, single-question guide. On Netlify, it can answer with Google Gemini using only the facts in `dist/portfolio-guide.mjs`. The browser links only to the portfolio pages listed there. If the function or Gemini is unavailable, the guide shows curated portfolio excerpts labeled **Portfolio guide · not AI**. The site does not save chats or send previous turns to Gemini, but Google processes the current question on enabled deployments. Don’t use the chat for private information or for contacting Sathya Sai. See [Google's Gemini API terms](https://ai.google.dev/gemini-api/terms) for provider data use.
+
+To enable Gemini on the Git-connected Netlify project:
+
+1. In Netlify project configuration, add `GEMINI_API_KEY` (from Google AI Studio) as a secret for **Functions** only. Set it for the intended deploy context, typically Production only. Don’t put it in GitHub, `netlify.toml`, the publish folder, or a browser variable. Netlify environment changes require a new deploy.
+2. The default is [Gemini 3.5 Flash-Lite](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite). An optional `GEMINI_MODEL` in the same scope can select another compatible text model that supports GenerateContent and structured JSON output. The checked-in function deploys from Netlify’s default `netlify/functions/` directory; a static-only upload cannot enable Gemini.
+3. Use a dedicated Google project and review its [Gemini quotas](https://ai.google.dev/gemini-api/docs/rate-limits) and spending controls before opening public access. The [Netlify rate rule](https://docs.netlify.com/manage/security/secure-access-to-sites/rate-limiting/) allows six requests per minute per IP, per domain. This is not an account-wide spending cap; a shared domain quota requires Netlify Enterprise with High-Performance Edge.
+4. On the Netlify deploy, open **Ask the portfolio** and choose **StudyHub**. Confirm the reply is labeled **Gemini · AI** and that the source opens the case study. In the deploy's post-processing logs, confirm Netlify installed the rate rule. A static local run can test the fallback, and `node --test scripts/portfolio-chat.test.mjs` tests the function with a mocked provider and no credentials.
 
 ## Contact form (optional)
 
@@ -51,9 +62,10 @@ Creative reference: [Bruno Simon’s portfolio](https://bruno-simon.com/) and it
 - `dist/signal-run.mjs` and `dist/race-overlay.mjs`: ordered directional checkpoints, splits and local time-trial records.
 - `dist/journey.mjs` and `dist/retro-nav.mjs`: verified personal milestones and the keyboard/touch station dock.
 - `dist/world.mjs` and `dist/district.mjs`: Three.js scene, navigation, and world geometry.
-- `dist/paint.mjs`: Canvas renderer. Vendored Three.js and its MIT license are in `dist/vendor/`.
+- `dist/vendor/`: Vendored Three.js and its MIT license.
 - `dist/social.mjs` and `dist/places.mjs`: verified outbound profiles, branded 3D signs and interactive stations. Brand silhouettes are from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0, trademarks remain their owners’) and [Bootstrap Icons](https://github.com/twbs/icons) (MIT, LinkedIn glyph).
 - `dist/radio.mjs` and `dist/station-audio.mjs`: procedural radio, cues and UI.
 - `dist/workbench.mjs` and `dist/workbench.css`: featured case studies, reconstructed walkthroughs, and live GitHub archive controls. StudyHub screenshot crops come from the capstone report linked in the public StudyHub README.
 - `dist/index.html`, `style.css`, and `app.js`: portfolio content, layout, contact form, and public GitHub repository feed.
-- `scripts/prepare-site.mjs`: optional self-host output and Formspree configuration. Run all checks with `node --test scripts/*.test.mjs`.
+- `dist/portfolio-chat.mjs`, `dist/portfolio-guide.mjs`, and `netlify/functions/portfolio-chat.mjs`: chat UI, public sources and static fallback, and the server-side Gemini endpoint.
+- `scripts/prepare-site.mjs`: optional self-host output and Formspree configuration. Run the unit tests with `node --test scripts/*.test.mjs`. With Python Playwright installed and the site served locally, run `python scripts/garage-first.browser.py http://localhost:4173` for Chromium smoke tests.

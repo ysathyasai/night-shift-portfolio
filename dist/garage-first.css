@@ -1,0 +1,94 @@
+/* The canvas enhances the garage, not the portfolio navigation. */
+.mast > nav { display: none; }
+.mast .folio-nav { display: flex; pointer-events: auto; }
+body[data-roaming="true"] .mast .folio-nav { display: flex; }
+.mast,.mast.retro-ready,
+body:not([data-roaming="true"]) .mast.retro-ready {
+  min-height: 0;
+  padding-block: .35rem;
+  align-items: center;
+}
+.mast .folio-nav a { min-height: 44px; }
+.mast.retro-ready .retro-dock,
+body:not([data-roaming="true"]) .mast .retro-dock { top: .35rem; }
+.mast .folio-nav-play { border: 1px solid #9d916a; border-radius: .3rem; padding-inline: .56rem; }
+body[data-home-view="garage"] .mast,
+body:not([data-station="home"]) .mast { background: #111f24f5; border-bottom: 1px solid #506459; }
+body[data-station="home"][data-home-view="garage"] { overflow: hidden; min-height: 100dvh; }
+body[data-station="home"][data-home-view="garage"] #world { visibility: visible; }
+body[data-station="home"][data-home-view="garage"] .folio,
+body[data-home-view="portfolio"] .world-controls,
+body[data-home-view="portfolio"] .world-hint { display: none; }
+body[data-home-view="portfolio"] #world { visibility: hidden; }
+body[data-home-view="portfolio"]:not([data-station="home"]) #drawer { width: min(49rem,calc(100% - 2 * var(--edge))); inset-inline: 0; margin-inline: auto; }
+.garage-welcome { display: none; }
+body[data-home-view="garage"][data-station="home"] .garage-welcome {
+  position: fixed;
+  z-index: 3;
+  top: clamp(5.8rem, 24vh, 13rem);
+  left: var(--edge);
+  display: block;
+  width: min(17rem, 27vw);
+  pointer-events: none;
+  text-shadow: 0 2px 10px #071319,0 2px 3px #071319;
+}
+.garage-welcome .label { font-size: .68rem; margin: 0 0 .6rem; }
+.garage-welcome h1 { font-size: clamp(2.3rem,4.3vw,4rem); margin: 0 0 .8rem; line-height: .92; }
+.garage-welcome h1 em { display: block; white-space: normal; }
+.garage-bio { font-size: .91rem; line-height: 1.45; color: #e8ecdc; margin-bottom: .78rem; }
+.garage-links { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.garage-links > :is(a,button) { pointer-events: auto; min-height: 44px; }
+.garage-featured {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .5rem .68rem; border: 1px solid #cde094; border-radius: .31rem;
+  background: #d9e8a0; color: #1b2b24; text-decoration: none; text-shadow: none;
+  font: 750 .79rem/1.3 var(--mono);
+}
+.garage-featured:is(:hover,:focus-visible) { color: #17251b; background: #fff3bf; }
+.garage-welcome-status { margin: .55rem 0 0; color: #eceac1; font: 700 .71rem/1.35 var(--mono); }
+body[data-home-view="garage"][data-station="home"] #world::after {
+  background: linear-gradient(90deg,#0a151edb 0%,#0a151e65 19%,transparent 42%),linear-gradient(0deg,#0a151e88,transparent 22%);
+}
+#start-driving { text-decoration: none; }
+#end-driving { display: none !important; }
+body[data-home-view="garage"] #drawer { top: 4.1rem; }
+@media (max-width: 760px) {
+  .mast,.mast.retro-ready { gap: .3rem; padding-inline: max(.7rem,env(safe-area-inset-left)) max(.7rem,env(safe-area-inset-right)); }
+  .mast.retro-ready .wordmark { min-height: 44px; margin: 0; padding: 0; background: none; }
+  .mast.retro-ready .wordmark > span:nth-child(2) { display: none; }
+  .mast .folio-nav { margin-inline: auto 3rem; gap: clamp(.43rem, 2vw, 1.05rem); font-size: clamp(.67rem, 2.54vw, .81rem); }
+  .mast .folio-nav-play { padding-inline: .42rem; }
+  .mast .retro-dock { min-width: 0; }
+  .mast .retro-menu { width: 2.75rem; grid-template-columns: 1fr; place-items: center; padding: .45rem; }
+  .mast .retro-menu span:not(.retro-menu-chevron),.mast .retro-menu-led { display: none; }
+  body[data-home-view="garage"][data-station="home"] .garage-welcome {
+    top: 4.15rem; left: .75rem; right: .75rem; width: auto; max-width: 23rem;
+  }
+  .garage-welcome .label { margin-bottom: .35rem; }
+  .garage-welcome h1 { font-size: clamp(1.85rem,7.4vw,2.85rem); margin-bottom: .45rem; }
+  .garage-welcome h1 em { display: inline; }
+  .garage-bio { font-size: .79rem; margin-bottom: .36rem; }
+  .garage-links > :is(a,button) { font-size: .69rem; }
+  body[data-home-view="garage"][data-station="home"] #world::after {
+    background: linear-gradient(#0a151ec9 8%,#0a151e52 26%,transparent 41%),linear-gradient(0deg,#0a151e75,transparent 22%);
+  }
+}
+@media (max-width: 760px) and (max-height: 520px) and (orientation: landscape) {
+  body[data-home-view="garage"][data-station="home"] .garage-welcome { width: min(12.8rem,32vw); }
+  .garage-bio { display: none; }
+  .garage-welcome h1 { font-size: clamp(1.55rem,4.6vw,2.25rem); }
+  .garage-welcome h1 em { display: block; }
+  body[data-home-view="garage"][data-station="home"] #world::after {
+    background: linear-gradient(90deg,#0a151ee0 0%,#0a151e54 26%,transparent 44%),linear-gradient(0deg,#0a151e70,transparent 22%);
+  }
+}
+
+.folio .garage-load-status { margin: .55rem 0 0; color: #f1cc8c; font-size: .79rem; }
+
+@media (max-width: 345px) {
+  .mast .wordmark { display: none; }
+  .mast .folio-nav { margin-inline-start: 0; }
+  .garage-links > :is(a,button) { font-size: .65rem; padding-inline: .4rem; }
+}
+
+body[data-home-view="garage"][data-station="home"][data-racing="true"] .garage-welcome { display: none; }
