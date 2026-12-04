@@ -117,3 +117,17 @@ test("destinations are portfolio fragments and general questions get a useful gu
   assert.match((await (await handle(request(sample))).json()).answer, /don’t have a source/);
   assert.deepEqual(config.rateLimit, {windowLimit: 6, windowSize: 60, aggregateBy: ["ip", "domain"]});
 });
+
+test("retries a temporary Gemini 503 once on the same deadline", async () => {
+  let calls = 0, deadline;
+  const handle = createHandler({
+    env: { GEMINI_API_KEY: fakeKey }, timeoutMs: 2_000,
+    fetcher: async (_url, {signal}) => {
+      if (++calls === 1) { deadline = signal; return new Response("", {status: 503}); }
+      assert.equal(signal, deadline);
+      return envelope({answer: "StudyHub is a team capstone.", sourceIds: ["studyhub"]});
+    },
+  });
+  assert.equal((await handle(request(sample))).status, 200);
+  assert.equal(calls, 2);
+});
