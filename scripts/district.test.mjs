@@ -12,8 +12,8 @@ const go=(start,...points)=>{
   }
 };
 
-test("all nine stations and both ends of the original skyway remain driveable",()=>{
-  assert.deepEqual(STATIONS.map(s=>s.id).sort(),["about","contact","field","garage","links","lookout","projects","radio","writing"]);
+test("all eleven stations and both ends of the original skyway remain driveable",()=>{
+  assert.deepEqual(STATIONS.map(s=>s.id).sort(),["about","chess","contact","field","garage","links","lookout","pocket","projects","radio","writing"]);
   assert.ok(canDrive(START.x,START.z));
   go(START,[0,4.45],[0,13.45],[.4,13.45]);
   go(START,[6.9,4.45],[6.9,2.6],[11.85,2.6],[11.85,1.64],[13.85,1.64],[13.85,-10.15],[15.2,-10.15]);
@@ -36,6 +36,11 @@ test("Field Lab and Signal Run connect the Observatory to Garage and close the O
   assert.ok(canDrive(8,13.10),"expanded Links Yard has room beside the sign");
 });
 
+test("Maker Mile connects the Outer Loop to the return lane in both directions",()=>{
+  go({x:3,z:-21.9},[3,-34.3],[3,-36],[27.5,-36],[27.5,-34.3],[28.5,-34.3],[28.5,-11.1],[23.1,-11.1]);
+  go({x:23.1,z:-11.1},[28.5,-11.1],[28.5,-36],[3,-36],[3,-21.9]);
+  for(const point of [[3,-40.4],[27.5,-40.4],[15,-41],[23,-18]])assert.ok(!canDrive(...point));
+});
 test("movement is bounded and normalized; links sculptures and booth block collisions",()=>{
   assert.ok(!canDrive(NaN,2));
   assert.ok(!canDrive(200,0));
@@ -76,7 +81,7 @@ for(const software of [true,false])test(`${software?"Software":"WebGL"} district
   assert.deepEqual(anchors.field,[-32.25,4,-2.1]);
   assert.deepEqual(anchors.lookout,[-24.3,4.3,-30.9]);
   const actions=new Set(hit.map(o=>o.userData.action));
-  for(const a of ["radio","garage","links","field","lookout","link:github","link:linkedin","link:dev","link:medium"])assert.ok(actions.has(a),a);
+  for(const a of ["radio","garage","links","field","lookout","pocket","chess","link:github","link:linkedin","link:dev","link:medium"])assert.ok(actions.has(a),a);
   const signOrigins=[[-4.57,1.62,18], [4.57,1.62,18], [-4.6,1.62,20.6], [4.6,1.62,20.6]];
   animate(0,false);
   scene.updateMatrixWorld(true);
@@ -85,6 +90,11 @@ for(const software of [true,false])test(`${software?"Software":"WebGL"} district
     assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,`link:${id}`);
   }
   assert.ok(![...actions].some(a=>a.startsWith("view:")));
+  for(const [x,id] of [[3,"pocket"],[27.5,"chess"]]){
+    assert.ok(anchors[id]);
+    const ray=new T.Raycaster(new T.Vector3(x,1.44,-37),new T.Vector3(0,0,-1));
+    assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,id);
+  }
   const boardTargets=[[-29.72,1.23,-28.62],[-24.46,1.23,-33.40],[-19.32,1.23,-28.62]];
   for(const origin of boardTargets){
     const ray=new T.Raycaster(new T.Vector3(...origin),new T.Vector3(0,0,-1));
@@ -110,9 +120,9 @@ for(const software of [true,false])test(`${software?"Software":"WebGL"} district
       assert.ok(Math.abs(o.position.y+o.geometry.parameters.height/2+.16)<1e-7);
     }
   });
-  assert.equal(decks,18);
+  assert.equal(decks,23);
   assert.equal(points,software?0:8);
-  assert.ok(triangles < (software?12000:15000),`Geometry budget exceeded: ${triangles} triangles`);
+  assert.ok(triangles < (software?14100:16100),`Geometry budget exceeded: ${triangles} triangles`);
 });
 
 
