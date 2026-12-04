@@ -51,6 +51,8 @@ export const DRIVE_OBSTACLES=[
  // New profile plinths: Bluesky / X at the north corners; YouTube / email to the south.
  [-7.73,-6.47,12.49,13.71],[6.47,7.73,12.49,13.71],
  [-7.73,-6.47,16.94,18.16],[6.47,7.73,16.94,18.16],
+ // LeetCode and Reddit plinths flank the entry without blocking the through lane.
+ [-4.18,-2.42,10.84,12.12],[2.42,4.18,10.84,12.12],
  // Garage equipment and fixed structure; the loading frame itself stays open.
  [13.05,13.77,-12.40,-11.61],[20.68,21.39,-12.80,-12.01],
  [13.04,13.76,-17.47,-16.72],[20.67,21.40,-17.88,-17.12],

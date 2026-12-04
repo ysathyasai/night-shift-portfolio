@@ -4,10 +4,22 @@ const nav = [...document.querySelectorAll("[data-nav]")];
 const main = document.querySelector("main");
 let activePage = "";
 let returnTarget = null;
+let portfolioScroll = 0;
+let scrollToTop = false;
 const isKeyboard = () => document.body.classList.contains("keyboard");
 document.addEventListener("click",event=>{
   const link=event.target.closest?.('a[href^="#"]');
   const dest=link?.getAttribute("href")?.slice(1).split("/")[0];
+  if (dest === "home" && link.classList.contains("wordmark")) {
+    if (document.body.dataset.roaming === "true") {
+      event.preventDefault();
+      document.querySelector("#end-driving").click();
+    } else if (activePage === "home") window.scrollTo(0,0);
+    else {
+      scrollToTop = true;
+      window.dispatchEvent(new Event("nightshift:leave-station-for-portfolio"));
+    }
+  }
   if(activePage!=="home" || !dest || dest==="home" || !pages.has(dest)) return;
   returnTarget=link.closest(".retro-rail") ? document.querySelector(".retro-menu") : link;
 },true);
@@ -31,6 +43,8 @@ function route(focus = true) {
   const name = pages.has(hash) ? hash : "home";
   const from = activePage;
   const changed = name !== from;
+  if (changed && from === "home" && document.body.dataset.roaming !== "true")
+    portfolioScroll = window.scrollY;
   for (const [key, value] of pages) value.hidden = key !== name;
   document.body.dataset.station = name;
   drawer.hidden = name === "home";
@@ -41,11 +55,26 @@ function route(focus = true) {
   }
   if (changed) {
     if (name !== "home") drawerBody.scrollTop = 0;
+    window.dispatchEvent(new CustomEvent("stationchange",{detail:name}));
     if (focus && isKeyboard()) focusStation(name);
     if (name === "home") returnTarget = null;
-    window.dispatchEvent(new CustomEvent("stationchange",{detail:name}));
   }
   activePage = name;
+  if (name === "home") {
+    if (hash === "play" && document.body.dataset.roaming !== "true") {
+      const play = document.getElementById("play");
+      play.scrollIntoView({block:"start"});
+      if (focus && isKeyboard()) play.focus({preventScroll:true});
+    } else if (changed && from && document.body.dataset.roaming !== "true") {
+      // A native #home fragment may scroll after hashchange. Restore the
+      // portfolio position after that default step, not behind the drawer.
+      const y = scrollToTop ? 0 : portfolioScroll;
+      requestAnimationFrame(() => {
+        if (activePage === "home" && document.body.dataset.roaming !== "true") window.scrollTo(0,y);
+      });
+    }
+    scrollToTop = false;
+  }
   if (note && name === "projects") document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
   if (note && name === "writing") {
     const target = document.getElementById("note-" + note);

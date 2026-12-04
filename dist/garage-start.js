@@ -58,7 +58,7 @@
       }
       wait.observe(document.body, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:world-unavailable", unavailable, {once:true});
-      import("./world.mjs?v=garage2").catch(unavailable);
+      import("./world.mjs?v=drive5").catch(unavailable);
     }).catch(error => {
       dead = true;
       if (onHome()) busy("The 3D scene couldn’t start. You can still view the projects.");
