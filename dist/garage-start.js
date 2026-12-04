@@ -49,7 +49,7 @@
       }
       wait.observe(state, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:renderer-failed", failed, {once:true});
-      import("./world.mjs?v=garage-first").catch(failed);
+      import("./world.mjs?v=share1").catch(failed);
     });
   }
   window.addEventListener("nightshift:renderer-failed", unavailable);

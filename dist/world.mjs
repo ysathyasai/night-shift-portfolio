@@ -128,8 +128,8 @@ async function createWorld(){
   box(bench,[.56,.36,.43],[-.55,1.57,-.33],palette.plastic,2,"projects");
   box(bench,[2.19,1.60,1.34],[-.55,2.35,-.48],palette.plastic,2,"projects");
   box(bench,[1.93,1.07,.10],[-.55,2.44,.209],palette.dark,3,"projects");
-  const crtIdle=sign(["SATHYA.OS","$ ls projects","4 featured builds"],"#183b2b","#cbf6a3",480,230,40);
-  const crtOpen=sign(["WORKBENCH ONLINE","$ explore build","TERMINAL ACTIVE"],"#183b2b","#e3ffc4",480,230,40);
+  const crtIdle=sign(["NIGHTSHIFT.OS","$ ls projects","4 featured builds"],"#183b2b","#cbf6a3",480,230,39);
+  const crtOpen=sign(["WORKBENCH ONLINE","$ explore build","TERMINAL ACTIVE"],"#183b2b","#e3ffc4",480,230,39);
   const crtScreen=box(bench,[1.71,.88,.025],[-.55,2.44,.271],crtIdle,4,"projects");
   box(bench,[.27,.039,.045],[.19,1.75,.222],palette.green,5,"projects");
   for(let row=0;row<3;row++)box(bench,[.24,.027,.047],[-1.28,1.77+row*.07,.229],palette.dark,5,"projects");

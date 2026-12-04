@@ -1,4 +1,4 @@
-import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs";
+import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs?v=display-name1";
 
 const dialog = document.querySelector("#portfolio-chat");
 const launchers = [...document.querySelectorAll("[data-chat-launch]")];
