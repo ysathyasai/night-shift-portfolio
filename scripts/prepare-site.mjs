@@ -65,7 +65,7 @@ async function main() {
       });
     }
 
-    const profilePhoto = encodedPortrait ? "assets/sathya.webp" : portrait;
+    const profilePhoto = encodedPortrait ? `assets/sathya-${portraitHash.toLowerCase().slice(0, 16)}.webp` : portrait;
     if(encodedPortrait){
       await mkdir(join(staging,"assets"),{recursive:true});
       await writeFile(join(staging,profilePhoto),getPortrait());
