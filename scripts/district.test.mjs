@@ -54,7 +54,7 @@ test("movement is bounded and normalized; links sculptures and booth block colli
   assert.ok(Math.abs(Math.hypot(...Object.values(moveVector(new Set(["forward","right"]),.8)))-1)<1e-7);
 });
 
-function buildDistrict(software,socialSign){
+function buildDistrict(software,socialSign,lazy=false){
   const scene=new T.Scene(), hit=[],anchors={};
   const m=(color,props={})=>new T.MeshStandardMaterial({color,...props});
   const flat=(color)=>new T.MeshBasicMaterial({color});
@@ -69,8 +69,8 @@ function buildDistrict(software,socialSign){
   const badge=(p,_t,pos,w,c,l,a)=>box(p,[w,w*.3,.01],pos,flat(c),l,a);
   const sign=()=>flat(0xe1c49a);
   const anchor=(n,pos)=>anchors[n]=pos;
-  const animate=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software,socialSign});
-  return {animate,scene,hit,anchors};
+  const animate=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software,socialSign,lazy});
+  return {animate,scene,hit,anchors,district:lazy?animate:null};
 }
 
 for(const software of [true,false])test(`${software?"Software":"WebGL"} district geometry, markers, interactions and motion remain valid`,()=>{
@@ -132,4 +132,35 @@ test("optional socialSign owns the four primary branded plinths without duplicat
   assert.deepEqual(entries.map(x=>x.id),["github","linkedin","dev","medium"]);
   assert.ok(entries.every(item=>Number.isFinite(item.x) && Number.isFinite(item.z)));
   assert.ok(!hit.some(o=>o.userData.action.startsWith("link:")));
+});
+
+test("lazy scenes build only nearby props, and detach them without rebuilding on return",async()=>{
+  const {updateLocality}=await import("../dist/locality.mjs");
+  const {district,scene,anchors}=buildDistrict(true,null,true);
+  const start={x:-.4,z:4.45},chess={x:27.5,z:-34.3};
+  const opts={radius:7.3,margin:4};
+  assert.equal(scene.children.length,0);
+  updateLocality(district,start,start,opts);
+  const count=[...district.layers.values()].filter(l=>l.root).length;
+  assert.ok(count>=2&&count<=3,`Loaded ${count} blocks at spawn`);
+  assert.equal(anchors.chess,undefined);
+  const yard=district.layers.get("yard").root;
+  const countNodes=root=>{let n=0;root.traverse(o=>{if(o.isMesh)n++;});return n;};
+  const startupMeshes=countNodes(scene);
+  updateLocality(district,chess,chess,opts);
+  assert.ok(anchors.chess);
+  assert.equal(yard.parent,null);
+  const chessLayer=district.layers.get("chess");
+  assert.equal(chessLayer.root.parent,scene);
+  updateLocality(district,start,start,opts);
+  assert.equal(chessLayer.root.parent,null);
+  assert.equal(district.layers.get("yard").root,yard);
+  assert.equal(countNodes(scene),startupMeshes);
+  // Crossing away from a block uses hysteresis rather than toggling at its edge.
+  updateLocality(district,{x:0,z:-4},{x:0,z:-4},opts);
+  assert.equal(district.layers.get("yard").active,true);
+  updateLocality(district,{x:0,z:-7},{x:0,z:-7},opts);
+  assert.equal(district.layers.get("yard").active,false);
+  for(const layer of district.layers.values())district.setActive(layer,true);
+  assert.ok(startupMeshes<countNodes(scene)*.36,"less than 36% of district meshes at spawn");
 });
