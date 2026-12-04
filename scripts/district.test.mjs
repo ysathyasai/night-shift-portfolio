@@ -1,0 +1,97 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import * as T from "../dist/vendor/three.module.min.js";
+import {addDistrict} from "../dist/district.mjs";
+import {START,STATIONS,canDrive,stepCart,moveVector,nearestStation} from "../dist/roam.mjs";
+
+const go=(start,...points)=>{
+  const p={x:start.x,z:start.z};
+  for(const [x,z] of points){
+    stepCart(p,x-p.x,z-p.z);
+    assert.ok(Math.hypot(p.x-x,p.z-z)<1e-7,`Cart stopped at ${p.x}, ${p.z} before ${x}, ${z}`);
+  }
+};
+
+test("seven stations and both legs of the expanded skyway are driveable",()=>{
+  assert.deepEqual(STATIONS.map(s=>s.id).sort(),["about","contact","garage","links","projects","radio","writing"]);
+  assert.ok(canDrive(START.x,START.z));
+  go(START,[0,4.45],[0,13.45],[.4,13.45]);
+  go(START,[6.9,4.45],[6.9,2.6],[11.85,2.6],[11.85,1.64],[13.85,1.64],[13.85,-10.15],[15.2,-10.15]);
+  go({x:15.2,z:-10.15},[28.6,-10.15],[28.6,-3.57],[24.65,-3.57],[24.65,2.65],[27.6,2.65]);
+  go({x:27.6,z:2.65},[15.5,2.65],[15.5,1.66],[11.9,1.66],[11.9,2.6],[7.3,2.6],[7.3,4.48],[-7.3,4.48],[-7.3,2.6],[-14.2,2.6],[-14.2,1.65]);
+  for(const s of STATIONS){
+    assert.ok(canDrive(s.x,s.z),s.id);
+    assert.equal(nearestStation(s,.1)?.id,s.id);
+  }
+});
+
+test("movement is bounded and normalized; links sculptures and booth block collisions",()=>{
+  assert.ok(!canDrive(NaN,2));
+  assert.ok(!canDrive(200,0));
+  assert.ok(!canDrive(29.5,-.2));
+  assert.ok(!canDrive(0,17.2));
+  const edge={x:32.8,z:5};
+  stepCart(edge,50,0);
+  assert.ok(edge.x>33 && edge.x<34.59);
+  assert.equal(moveVector(new Set(["forward"]),0).z,-1);
+  assert.equal(moveVector(new Set(["back"]),0).z,1);
+  assert.ok(Math.abs(Math.hypot(...Object.values(moveVector(new Set(["forward","right"]),.8)))-1)<1e-7);
+});
+
+function buildDistrict(software){
+  const scene=new T.Scene(), hit=[],anchors={};
+  const m=(color,props={})=>new T.MeshStandardMaterial({color,...props});
+  const flat=(color)=>new T.MeshBasicMaterial({color});
+  const palette=new Proxy({}, {get:()=>m(0x48584a)});
+  const mesh=(p,g,pos,mat,l=3,a="")=>{
+    const o=new T.Mesh(g,mat);o.position.set(...pos);o.userData.paintLayer=l;
+    if(a){o.userData.action=a;hit.push(o);}p.add(o);return o;
+  };
+  const box=(p,size,pos,mat,l,a)=>mesh(p,new T.BoxGeometry(...size),pos,mat,l,a);
+  const cyl=(p,r1,r2,h,pos,mat,l,a,segments=12)=>mesh(p,new T.CylinderGeometry(r1,r2,h,segments),pos,mat,l,a);
+  const group=(pos,...r)=>{const g=new T.Group();g.position.set(...pos);if(r.length)g.rotation.set(...r);scene.add(g);return g;};
+  const badge=(p,_t,pos,w,c,l,a)=>box(p,[w,w*.3,.01],pos,flat(c),l,a);
+  const sign=()=>flat(0xe1c49a);
+  const anchor=(n,pos)=>anchors[n]=pos;
+  const animate=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software});
+  return {animate,scene,hit,anchors};
+}
+
+for(const software of [true,false])test(`${software?"Software":"WebGL"} district geometry, markers, interactions and motion remain valid`,()=>{
+  const {animate,scene,hit,anchors}=buildDistrict(software);
+  assert.deepEqual(anchors.radio,[29.5,4.45,-.2]);
+  assert.deepEqual(anchors.contact,[13.58,2.49,2.59]);
+  assert.ok(anchors.garage && anchors.links && anchors.about);
+  const actions=new Set(hit.map(o=>o.userData.action));
+  for(const a of ["radio","garage","links","link:github","link:linkedin","link:dev","link:medium"])assert.ok(actions.has(a),a);
+  const signOrigins=[[-4.57,1.62,18], [4.57,1.62,18], [-4.6,1.62,20.6], [4.6,1.62,20.6]];
+  animate(0,false);
+  scene.updateMatrixWorld(true);
+  for(const [i,id] of ["github","linkedin","dev","medium"].entries()){
+    const ray=new T.Raycaster(new T.Vector3(...signOrigins[i]),new T.Vector3(0,0,-1));
+    assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,`link:${id}`);
+  }
+  const snapshot=()=>{const a=[];scene.traverse(o=>a.push(...o.matrix.elements));return a;};
+  const atRest=snapshot();
+  animate(1803,true);
+  scene.updateMatrixWorld(true);
+  assert.notDeepEqual(atRest,snapshot());
+  animate(4000,false);
+  scene.updateMatrixWorld(true);
+  assert.deepEqual(atRest,snapshot());
+  let triangles=0,points=0,decks=0;
+  scene.traverse(o=>{
+    if(o.isPointLight)points++;
+    if(!o.isMesh)return;
+    assert.ok(o.matrixWorld.elements.every(Number.isFinite));
+    assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));
+    triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;
+    if(o.userData.paintLayer===-10){
+      decks++;
+      assert.ok(Math.abs(o.position.y+o.geometry.parameters.height/2+.16)<1e-7);
+    }
+  });
+  assert.equal(decks,12);
+  assert.equal(points,software?0:6);
+  assert.ok(triangles < (software?8750:11000),`Geometry budget exceeded: ${triangles} triangles`);
+});
