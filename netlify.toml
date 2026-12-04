@@ -4,6 +4,8 @@
 
 [build.environment]
   NODE_VERSION = "22"
+  # Only this intentionally public browser endpoint may appear in built JS.
+  SECRETS_SCAN_OMIT_KEYS = "FORMSPREE_ENDPOINT"
 
 [[headers]]
   for = "/*"
