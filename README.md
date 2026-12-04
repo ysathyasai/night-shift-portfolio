@@ -1,6 +1,6 @@
 # Night Shift | Yejju Sathya Sai
 
-A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore seven stops, including the featured-project console, Links Yard, Build Garage, and Radio Booth.
+A driveable, full-screen Three.js portfolio set across a rooftop district. Start at the workshop and explore nine stops, including the featured-project console, Links Yard, Build Garage, Radio Booth, Field Lab and Skyline Lookout.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ No package install or build is needed. Serve the static files from the project f
 python3 -m http.server 4173 --directory dist
 ```
 
-Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map and guided tour reach the same content without driving. The fly-in is skippable and respects reduced motion. The same geometry can be drawn by a Canvas fallback when WebGL2 is unavailable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
+Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction controls on touch. Drag to look. Press **E** at a station or link sign and **R** to recover the cart. The map shows your cart’s actual position, and its shortcuts and guided tour reach the same content without driving. Find eight distinct profile signs and a working linked-list exercise in the Field Lab. The fly-in is skippable and respects reduced motion. The same geometry can be drawn by a Canvas fallback when WebGL2 is unavailable. Sound is off by default; the Radio Booth lets you select any of three original, browser-synthesized tracks.
 
 ## Contact form (optional)
 
@@ -38,6 +38,7 @@ Creative reference: [Bruno Simon’s portfolio](https://bruno-simon.com/) and it
 
 - `dist/world.mjs` and `dist/district.mjs`: Three.js scene, navigation, and world geometry.
 - `dist/paint.mjs`: Canvas renderer. Vendored Three.js and its MIT license are in `dist/vendor/`.
+- `dist/social.mjs` and `dist/places.mjs`: verified outbound profiles, branded 3D signs and interactive stations. Brand silhouettes are from [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0, trademarks remain their owners’) and [Bootstrap Icons](https://github.com/twbs/icons) (MIT, LinkedIn glyph).
 - `dist/radio.mjs` and `dist/station-audio.mjs`: procedural radio, cues and UI.
 - `dist/workbench.mjs` and `dist/workbench.css`: reconstructed featured walkthroughs and live GitHub archive controls.
 - `dist/index.html`, `style.css`, and `app.js`: portfolio content, layout, contact form, and public GitHub repository feed.
