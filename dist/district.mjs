@@ -2,7 +2,7 @@
  * The two neighboring roofs give the workshop a continuous traversable world.
  * Local y=0 corresponds to standing on the shared rooftop level.
  */
-export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software}) {
+export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software,socialSign}) {
   const westDeck=m(0x464b50), eastDeck=m(0x385752), bridgeDeck=m(0x454b47);
   const stone=m(0x34464a), iron=m(0x384c50), copper=m(0xaf7048,{metalness:.25});
   const mastSteel=m(0x4b6466,{metalness:.22}), dishIvory=m(0xbcc5b1,{roughness:.72});
@@ -45,7 +45,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
     box(scene,[10.03,.10,.14],[x,-.29,6],lightColor,-9);
     if (side < 0) {
       railX(scene,x-4.97,x+4.97,-3.97);
-      railZ(scene,x-4.94,-3.97,5.9);
+      railZ(scene,x-4.94,-3.97,.36);railZ(scene,x-4.94,4.75,5.9);
     } else {
       // Leave gates open where the new east and northern road branches leave this roof.
       railX(scene,10.03,12.88,-3.97);railX(scene,17.45,19.97,-3.97);
@@ -240,11 +240,11 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   }
 
   // South Links Yard: lit concourse, directories, and a kinetic chain-link sculpture.
-  roof(0,15,14,12,goldEm,asphalt);
+  roof(0,15,17.3,12,goldEm,asphalt);
   span("z",0,7.45,5.4,3.5,goldEm);
-  railX(scene,-6.95,-2.76,9.03);railX(scene,2.76,6.95,9.03);
-  railX(scene,-6.96,6.96,20.96);
-  for(const x of [-6.95,6.95])railZ(scene,x,9.04,20.94);
+  railX(scene,-8.59,-2.76,9.03);railX(scene,2.76,8.59,9.03);
+  railX(scene,-8.59,8.59,20.96);
+  for(const x of [-8.59,8.59])railZ(scene,x,9.04,20.94);
   for(const z of [10.9,12.9,14.9,16.9,18.9])
     mark(scene,.055,1.05,[0,-.151,z],goldEm);
   ring(scene,2.65,2.7,[0,-.144,17.25],goldEm,-8,"links");
@@ -267,6 +267,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
     {x:4.60,z:18.08,yaw:-.63,id:"medium",label:"MEDIUM",line:"ESSAYS",mat:roseEm,ink:"#ffc0b4"}
   ];
   for(const item of linkDecks){
+    if(socialSign){socialSign(item);continue;}
     const shard=group([item.x,0,item.z],0,item.yaw,0),action="link:"+item.id;
     box(shard,[1.95,.15,.88],[0,-.04,0],concrete,0,action);
     box(shard,[.20,1.0,.22],[0,.52,-.12],iron,1,action);
@@ -286,7 +287,7 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   roof(17,-13,12,12,blueEm,asphalt);
   span("z",15.15,-5.39,4.3,3.55,blueEm);
   railX(scene,11.05,12.88,-7.02);railX(scene,17.45,22.95,-7.02);
-  railX(scene,11.06,22.94,-18.95);
+  railX(scene,14.56,22.94,-18.95);
   railZ(scene,11.06,-18.93,-7.05);
   railZ(scene,22.94,-18.93,-13.72);railZ(scene,22.94,-9.28,-7.05);
   for(const z of [-9.42,-11.05,-12.68,-14.31])
@@ -411,6 +412,164 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
   lamp(scene,30.09,-12.83,2.65,venueBlue,teal);
   lamp(scene,30.10,-6.03,2.58,venueBlue,teal);
 
+  // Street wayfinding: solid arrows nest inside colored floor outlines,
+  // with shorter repeats on the older roads and longer lead-ins on the new spans.
+  const guideGold=flat(0xe8ba6f),guideCyan=flat(0x8bdac8),guideBlue=flat(0xa7baf2),guidePink=flat(0xfa9f91);
+  const arrowPath=new T.Shape();
+  arrowPath.moveTo(-.50,-.16);arrowPath.lineTo(.08,-.16);arrowPath.lineTo(.08,-.34);
+  arrowPath.lineTo(.58,0);arrowPath.lineTo(.08,.34);arrowPath.lineTo(.08,.16);
+  arrowPath.lineTo(-.50,.16);arrowPath.closePath();
+  const arrowShape=new T.ShapeGeometry(arrowPath);
+  function direction(x,z,heading,color,scale=1) {
+    const arrow=mesh(scene,arrowShape,[x,-.142,z],color,-8);
+    arrow.rotation.x=-Math.PI/2;arrow.rotateZ(heading);arrow.scale.setScalar(scale);
+  }
+  function waypost(text,x,z,height,color,face=0) {
+    const g=group([x,0,z],0,face,0);
+    box(g,[.12,height,.12],[0,height/2-.11,0],iron,0);
+    box(g,[1.82,.54,.110],[0,height,0],palette.dark,1);
+    box(g,[1.69,.43,.02],[0,height,.066],sign([text],"#25333e",color,600,152,71),2);
+  }
+  direction(-8.99,2.60,Math.PI,guideCyan,.82);
+  direction(9,2.6,0,guideCyan,.82);
+  direction(0,7.28,Math.PI*1.5,guideGold,.82);
+  direction(14.55,-4.93,Math.PI*.5,guideBlue,.85);
+  direction(21.47,2.60,0,guidePink,.82);
+  direction(28.83,-8.22,Math.PI*.5,guideBlue,.82);
+  waypost("FIELD LAB",-19.1,.54,1.82,"#a5ede2",.20);
+  waypost("LINKS YARD",2.36,8.43,1.76,"#ffd297");
+  waypost("SKYLINE / LOOP",12.83,-18.32,1.88,"#c5cdff",Math.PI);
+  waypost("RADIO // 04",21.83,4.39,1.71,"#ffc1b5");
+
+  // Field Lab: two open benches around a larger-than-life terminal phone.
+  // The lit display points to real published Termux notes and DSA work.
+  const labDeck=m(0x384d58), labEdge=m(0x59697e), mintEm=m(0x6eb9ac,{emissive:0x2c807c,emissiveIntensity:.56});
+  roof(-31.5,-.8,15,16,eastLight,labDeck);
+  span("x",-21.975,2.55,4.55,4.20,mintEm);
+  railZ(scene,-38.94,-8.72,7.10);
+  railZ(scene,-24.06,-8.72,.34);railZ(scene,-24.06,4.75,7.10);
+  railX(scene,-38.96,-32.56,-8.74);railX(scene,-27.07,-24.06,-8.74);
+  railX(scene,-38.93,-24.07,7.12);
+  for(const x of [-25.38,-27.13,-28.90,-30.65])direction(x,2.56,Math.PI,guideCyan,.78);
+  direction(-22.02,2.55,Math.PI,guideCyan,.98);
+  for(const z of [-.65,-2.8,-4.9,-7.14])direction(-29.72,z,Math.PI*.5,guideBlue,.78);
+  mark(scene,7.65,2.98,[-31.48,-.147,2.55],m(0x3d625f));
+  ring(scene,2.41,2.46,[-32.20,-.145,-.75],mintEm,-8,"field");
+  ring(scene,2.86,2.89,[-32.20,-.145,-.75],guideCyan,-8);
+  const lab=group([-32.22,0,-2.38],0,.12,0);
+  box(lab,[4.98,.20,2.95],[0,-.06,.16],steelBlue,0,"field");
+  box(lab,[3.72,.13,2.32],[0,.112,.32],iron,1,"field");
+  const phone=new T.Group();phone.position.set(0,1.98,.25);phone.rotation.x=-.12;lab.add(phone);
+  box(phone,[1.91,3.38,.38],[0,0,0],iron,2,"field");
+  box(phone,[1.86,3.32,.061],[0,0,.206],labEdge,3,"field");
+  box(phone,[1.62,2.79,.033],[0,.01,.25],sign(["TERMUX LAB","  $ learn","──────"," LINUX ON"," ANDROID"," FIELD NOTES"],"#183b2b","#b5efbf",300,540,36),4,"field");
+  box(phone,[.56,.039,.025],[0,1.59,.255],palette.dark,5,"field");
+  box(phone,[.54,.045,.025],[0,-1.54,.256],mintEm,5,"field");
+  box(phone,[.095,.45,.06],[.976,.69,.02],palette.ice,3,"field");
+  box(phone,[.065,.22,.03],[-.98,.30,.02],palette.ice,3,"field");
+  const ledSweep=box(phone,[1.36,.031,.02],[0,-1.22,.274],guideCyan,5,"field");
+  const cable=new T.Group();lab.add(cable);
+  for(const [a,b] of [
+    [[.67,.19,.38],[1.42,.19,.85]],
+    [[1.42,.19,.85],[2.04,.19,.58]],
+    [[2.04,.19,.58],[2.18,.18,-.62]],
+    [[2.18,.18,-.62],[1.42,.18,-1.8]]
+  ])beam(cable,a,b,.079,guideCyan,2,"field");
+  badge(lab,"FIELD LAB",[0,.37,1.71],2.36,"#c0efde",4,"field");
+  function rackModule(pos,yaw,label,lines,accent) {
+    const station=group(pos,0,yaw,0);
+    box(station,[2.38,.14,1.05],[0,.81,0],venueCream,0,"field");
+    for(const x of [-1.0,1.0]){
+      box(station,[.105,.91,.11],[x,.34,.37],iron,0,"field");
+      box(station,[.105,.91,.11],[x,.34,-.39],iron,0,"field");
+    }
+    box(station,[1.79,1.07,.28],[0,1.39,-.21],labEdge,2,"field");
+    box(station,[1.62,.82,.027],[0,1.42,-.054],sign(lines,"#26334a","#cbddf1",540,256,57),3,"field");
+    box(station,[1.48,.063,.29],[0,.91,.32],accent,1,"field");
+    badge(station,label,[0,2.11,-.07],1.63,"#bfe3de",4,"field");
+  }
+  rackModule([-35.9,0,-2.93],.21,"DATA STRUCT.",["DATA STRUCTURES","QUEUE / STACK"],mintEm);
+  rackModule([-28.25,0,-2.95],-.18,"OPEN NOTES",["TERMINAL NOTES","TERMUX / LINUX"],goldEm);
+  lamp(scene,-36.85,2.65,2.6,venueBlue,guideCyan);
+  lamp(scene,-25.75,-5.67,2.8,venueBlue,guideCyan);
+  pool(scene,6.9,[-32.25,-.139,-.34],0x67e4bb,.26);
+  pool(scene,4.7,[-35.9,-.139,-2.2],0x91bdef,.16);
+  const labLight=point(0x6cefc6,21,9,[-31.45,2.52,-.82]);
+  anchor("field",[-32.25,4,-2.1]);
+
+  // Skyline Lookout: a broad, quiet roof with three independent camera stations.
+  // The northern skyway returns to the Garage, completing a long loop.
+  const skyDeck=m(0x3e4556), skySteel=m(0x44526e), skyEdge=m(0x727c95);
+  roof(-24,-28.5,20,17,blueEm,skyDeck);
+  span("z",-29.775,-14.425,5.25,11.75,blueEm);
+  roof(.05,-21.9,28.80,4.40,blueEm,lane);
+  roof(12.325,-19.31,4.25,1.22,blueEm,lane);
+  railX(scene,-14.24,14.40,-24.03);
+  railX(scene,-14.24,10.11,-19.77);
+  railZ(scene,14.42,-24.03,-18.82);
+  railZ(scene,10.24,-19.72,-18.82);
+  railX(scene,-33.94,-32.56,-20.06);railX(scene,-27.03,-14.06,-20.06);
+  railZ(scene,-33.94,-36.91,-20.07);
+  railZ(scene,-14.06,-36.91,-24.18);
+  railX(scene,-33.94,-14.06,-36.94);
+  for(const z of [-10.35,-12.85,-15.35,-17.85,-20.35,-22.65])
+    direction(-29.78,z,Math.PI*.5,guideBlue,z<-17?.86:.73);
+  for(const x of [-12.67,-9.25,-5.84,-2.42,1,4.42,7.84,11.26]) {
+    mark(scene,.83,.065,[x,-.149,-21.9],guideBlue);
+    if(x===-9.25||x===1||x===11.26)direction(x,-21.90,0,guideBlue,.86);
+  }
+  crosswalk(scene,"z",12.22,-20.65,8,guideBlue);
+  waypost("SKYLINE", -31.84,-12.95,1.75,"#ccddff",.05);
+  waypost("GARAGE ROUTE", -15.04,-23.92,1.79,"#d4ddff",0);
+  direction(-28.52,-24.83,0,guideBlue,.83);
+
+  // Painted constellations continue outward from a raised backlit viewpoint arch.
+  const skyline=group([-24.46,0,-31.35],0,-.03,0);
+  mark(scene,9.5,5.38,[-24.46,-.147,-31.35],m(0x495369));
+  ring(skyline,2.69,2.75,[0,-.144,.46],blueEm,-8,"lookout");
+  ring(skyline,2.37,2.39,[0,-.144,.46],guideBlue,-8,"lookout");
+  for(const x of [-2.43,2.43]) {
+    box(skyline,[.66,.21,.73],[x,-.032,.14],skySteel,0,"lookout");
+    box(skyline,[.18,3.74,.23],[x,1.73,.14],skyEdge,2,"lookout");
+    box(skyline,[.071,3.46,.035],[x+.092,1.72,.265],blueEm,3,"lookout");
+  }
+  box(skyline,[5.09,.50,.32],[0,3.69,.14],skySteel,2,"lookout");
+  box(skyline,[4.65,.39,.029],[0,3.69,.318],sign(["SKYLINE LOOKOUT"],"#2b3651","#d2e4ff",620,86,64),3,"lookout");
+  box(skyline,[2.96,.034,.048],[0,3.36,.292],guideBlue,3,"lookout");
+  const lensRig=new T.Group();lensRig.position.set(0,1.98,-.1);skyline.add(lensRig);
+  const outerRing=mesh(lensRig,new T.TorusGeometry(1.09,.074,software?4:7,software?18:30),[0,0,0],blueEm,2,"lookout");
+  const innerRing=mesh(lensRig,new T.TorusGeometry(.73,.038,software?4:7,software?16:28),[0,0,0],guideCyan,3,"lookout");
+  innerRing.rotation.set(.64,.13,0);
+  const nightGlyph=mesh(lensRig,new T.IcosahedronGeometry(.44,0),[0,0,.02],guideBlue,4,"lookout");
+  nightGlyph.scale.set(.88,1.2,.77);
+  const views=[
+    [-29.72,-31.50,.22,"view:west","WEST ROOFS","#a8e8d9",mintEm],
+    [-24.46,-33.93,0,"view:city","CITY VIEW","#c4d7ff",blueEm],
+    [-19.32,-31.50,-.22,"view:loop","THE LONG LOOP","#ffd0ad",roseEm]
+  ];
+  for(const [x,z,yaw,action,title,ink,accent] of views){
+    const console3D=group([x,0,z],0,yaw,0);
+    box(console3D,[1.49,.13,1.09],[0,-.05,0],skySteel,0,action);
+    box(console3D,[.42,1.01,.39],[0,.44,-.03],skySteel,1,action);
+    box(console3D,[1.57,.71,.17],[0,1.21,-.035],accent,2,action);
+    box(console3D,[1.42,.51,.024],[0,1.23,.063],sign([title],"#28374a",ink,680,190,82),3,action);
+  }
+  for(const x of [-32.46,-17.16])lamp(scene,x,-28.47,2.71,skySteel,guideBlue);
+  pool(scene,7.8,[-24.46,-.138,-30.76],0x95b6ff,.31);
+  const skylineLight=point(0x9db8ff,22,10,[-24.2,3.1,-30.75]);
+  anchor("lookout",[-24.3,4.3,-30.9]);
+
+  // A distant second skyline lies beyond the new roof; no collisions or personal claims.
+  const slit=new T.PlaneGeometry(1.24,.08);
+  for(let i=0;i<11;i++){
+    const x=-43+i*4.4,h=1.9+((i*43)%17)*.42,z=-46-(i%3)*3.65;
+    box(scene,[3.22,h,3.98],[x,h/2-3.08,z],i%3===1?skySteel:stone,-21);
+    for(let row=0;row<2;row++){
+      const y=-1.04+row*1.2;
+      if(y<h-3.21)mesh(scene,slit,[x+.24,y,z+2.01],i%4===0?guideGold:guideBlue,-20);
+    }
+  }
+
   // GPU lighting and matching practical fixtures in the software renderer.
   let poolWest,poolEast;
   if(!software){
@@ -435,6 +594,12 @@ export function addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sig
       const gain=motion?1.05+.46*Math.sin(t*2.85+offset*.77):1;
       meter.scale.y=gain;meter.position.y=1.27+h*gain/2;
     }
+    ledSweep.position.y=motion?-.89+.32*Math.sin(t*1.09):-1.22;
+    innerRing.rotation.y=.13+(motion?Math.sin(t*.47)*.64:0);
+    innerRing.rotation.z=motion?t*.22%(Math.PI*2):0;
+    nightGlyph.rotation.y=motion?t*.53%(Math.PI*2):0;
+    if(labLight)labLight.intensity=21+(motion?Math.sin(t*.7)*3:0);
+    if(skylineLight)skylineLight.intensity=22+(motion?Math.cos(t*.55)*2.7:0);
     if(yardLight)yardLight.intensity=18+(motion?Math.sin(t*.9)*2.9:0);
     if(garageLight)garageLight.intensity=23+(motion?Math.sin(t*.55)*2.5:0);
     if(radioLight)radioLight.intensity=23+(motion?Math.cos(t*.72)*3.3:0);

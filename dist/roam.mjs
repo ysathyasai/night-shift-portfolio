@@ -6,20 +6,27 @@ export const STATIONS=[
  {id:"contact",name:"Relay Terrace",x:12.1,z:2.6},
  {id:"links",name:"Links Yard",x:0,z:13.45},
  {id:"garage",name:"Build Garage",x:15.2,z:-10.15},
- {id:"radio",name:"Radio Booth",x:27.6,z:2.65}
+ {id:"radio",name:"Radio Booth",x:27.6,z:2.65},
+ {id:"field",name:"Field Lab",x:-30.2,z:2.65},
+ {id:"lookout",name:"Skyline Lookout",x:-24.7,z:-27}
 ];
 export const DRIVE_FLOORS=[
  // Workshop, originally shipped west/east bridges, and the adjoining roofs.
  [-7.65,7.65,-4.82,5.84],[-10.55,-7.35,1.10,4.15],[7.35,10.55,1.10,4.15],
  [-19.62,-10.12,-3.62,5.62],[10.12,19.62,-3.62,5.62],
  // Links Yard southbound bridge and roof.
- [-2.38,2.38,5.68,9.48],[-6.61,6.61,9.32,20.56],
+ [-2.38,2.38,5.68,9.48],[-8.25,8.25,9.32,20.56],
  // Garage northbound span and roof.
  [13.25,17.04,-7.45,-3.48],[11.40,22.59,-18.60,-7.32],
  // Radio Booth eastbound span and roof.
  [19.45,23.46,.91,4.30],[23.38,34.58,-4.60,6.57],
  // Back roadway between Garage and Radio: an L-shaped loop.
- [22.40,30.46,-13.22,-9.79],[27.02,30.53,-10.10,-4.48]
+ [22.40,30.46,-13.22,-9.79],[27.02,30.53,-10.10,-4.48],
+ // West road to Field Lab, the northern ascent, and Skyline Lookout.
+ [-24.52,-19.38,.81,4.28],[-38.58,-24.41,-8.41,6.78],
+ [-32.01,-27.54,-20.53,-8.19],[-33.58,-14.42,-36.57,-20.40],
+ // Outer cross-town loop: Skyline to the Garage north gate.
+ [-14.62,14.10,-23.79,-20.05],[10.54,14.13,-20.22,-18.46]
 ];
 export const DRIVE_OBSTACLES=[
  [-2.45,3.3,-1.78,1.28],[-6.36,-3.55,-2.36,-.79],[-4.48,-2.95,.81,2.32],
@@ -31,6 +38,9 @@ export const DRIVE_OBSTACLES=[
  [-5.78,-3.45,17.33,18.82],[3.45,5.78,17.33,18.82],
  [-6.10,-5.62,11.80,12.28],[5.21,5.69,11.80,12.28],
  [-6.10,-5.62,19.37,19.85],[5.21,5.69,19.37,19.85],
+ // New profile plinths: Bluesky / X at the north corners; YouTube / email to the south.
+ [-7.73,-6.47,12.49,13.71],[6.47,7.73,12.49,13.71],
+ [-7.73,-6.47,16.94,18.16],[6.47,7.73,16.94,18.16],
  // Garage equipment and fixed structure; the loading frame itself stays open.
  [13.05,13.77,-12.40,-11.61],[20.68,21.39,-12.80,-12.01],
  [13.04,13.76,-17.47,-16.72],[20.67,21.40,-17.88,-17.12],
@@ -39,7 +49,16 @@ export const DRIVE_OBSTACLES=[
  // Radio building and exterior lamps.
  [26.00,32.98,-2.90,1.71],[25.57,27.15,-3.28,-2.15],
  [25.11,25.59,4.44,4.92],[33.21,33.69,4.49,4.97],
- [29.85,30.32,-13.07,-12.59],[29.86,30.34,-6.27,-5.79]
+ [29.85,30.32,-13.07,-12.59],[29.86,30.34,-6.27,-5.79],
+ // Field Lab equipment. The phone plinth is low; the upright body cannot be driven through.
+ [-33.39,-31.02,-2.92,-1.34],[-37.27,-34.54,-3.75,-2.18],
+ [-29.61,-26.93,-3.78,-2.21],[-37.09,-36.61,2.41,2.89],[-25.99,-25.51,-5.91,-5.43],
+ // Bench and camera stations on the lookout; the elevated arch is open at the center.
+ [-27.27,-26.52,-31.37,-30.63],[-22.40,-21.64,-31.49,-30.76],
+ [-30.65,-28.78,-32.23,-30.74],[-25.39,-23.52,-34.64,-33.22],
+ [-20.25,-18.38,-32.23,-30.74],[-32.71,-32.20,-28.73,-28.22],
+ [-17.41,-16.90,-28.73,-28.22],[-19.29,-18.91,.32,.76],
+ [2.15,2.56,8.22,8.64],[-32.08,-31.59,-13.17,-12.72]
 ];
 const contains=(r,x,z)=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3];
 export function canDrive(x,z) {

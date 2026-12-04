@@ -15,6 +15,7 @@
 <script type="module" src="world.mjs"></script>
 <script type="module" src="workbench.mjs"></script>
 <script type="module" src="station-audio.mjs"></script>
+<script type="module" src="places.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
@@ -36,6 +37,8 @@
 <a class="marker links-marker" href="#links" data-marker="links"><i></i><span>05&nbsp; Link yard</span></a>
 <a class="marker garage-marker" href="#garage" data-marker="garage"><i></i><span>06&nbsp; Build garage</span></a>
 <a class="marker radio-marker" href="#radio" data-marker="radio"><i></i><span>07&nbsp; Radio booth</span></a>
+<a class="marker field-marker" href="#field" data-marker="field"><i></i><span>08&nbsp; Field lab</span></a>
+<a class="marker lookout-marker" href="#lookout" data-marker="lookout"><i></i><span>09&nbsp; Lookout</span></a>
 </div>
 </section>
 <div class="hero" id="home" data-page="home">
@@ -58,13 +61,13 @@
 </div>
 <section id="district-map" aria-label="District map" hidden>
 <div><p class="label">Night Shift / District map</p><button type="button" aria-label="Close map">×</button></div>
-<svg viewBox="0 0 400 188" role="img" aria-label="Seven stations connected by bridges. Workshop in the center; garage north, radio far east, link yard south.">
-<path d="M89 94h30m104 0h24m56 0h24m-55-23V53m-102 63v26"/>
-<rect x="27" y="73" width="62" height="47" rx="4"/><rect x="119" y="65" width="104" height="51" rx="4"/><rect x="247" y="71" width="56" height="49" rx="4"/><rect x="327" y="72" width="60" height="49" rx="4"/><rect x="245" y="13" width="61" height="41" rx="4"/><rect x="140" y="140" width="66" height="41" rx="4"/>
-<circle cx="58" cy="95" r="5"/><circle cx="141" cy="92" r="4"/><circle cx="181" cy="91" r="5"/><circle cx="276" cy="94" r="5"/><circle cx="356" cy="94" r="5"/><circle cx="273" cy="33" r="5"/><circle cx="172" cy="160" r="5"/>
-<text x="56" y="110">ABOUT</text><text x="175" y="106">WORKSHOP</text><text x="275" y="110">CONTACT</text><text x="356" y="110">RADIO</text><text x="273" y="45">GARAGE</text><text x="172" y="172">LINK YARD</text>
+<svg viewBox="-43 -40 83 65" role="img" aria-label="District map with nine stations and a moving cart marker">
+<g class="schematic-road"><path d="M-31 2H29M0 4v10m15-12v-14M-30 2v-29m1 0h40q1 0 1 1v13m5 2h12v13"/></g>
+<g class="schematic-roofs"><rect x="-39" y="-9" width="15" height="16" rx=".8"/><rect x="-34" y="-37" width="20" height="17" rx=".8"/><rect x="-20" y="-4" width="9" height="10" rx=".8"/><rect x="-8" y="-5" width="16" height="11" rx=".8"/><rect x="-8.4" y="9" width="16.8" height="12" rx=".8"/><rect x="11" y="-4" width="9" height="10" rx=".8"/><rect x="11" y="-19" width="12" height="12" rx=".8"/><rect x="23" y="-5" width="12" height="12" rx=".8"/></g>
+<g class="schematic-labels"><text x="-31" y="-3">FIELD LAB</text><text x="-24" y="-31">LOOKOUT</text><text x="-15" y="-1">ABOUT</text><text x="0" y="-1">WORKSHOP</text><text x="0" y="16">LINK YARD</text><text x="16" y="-1">CONTACT</text><text x="17" y="-14">GARAGE</text><text x="29" y="-1">RADIO</text></g>
+<circle id="map-cart" cx="-.4" cy="4.45" r="1.5"/><text id="map-you" x="-.4" y="7.6">YOU</text>
 </svg>
-<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a></nav>
+<nav class="map-links" aria-label="Go to a station"><a href="#projects">Workbench</a><a href="#writing">Bookshelf</a><a href="#about">Observatory</a><a href="#contact">Contact</a><a href="#links">Link yard</a><a href="#garage">Build garage</a><a href="#radio">Radio booth</a><a href="#field">Field lab</a><a href="#lookout">Lookout</a></nav>
 <button class="utility" id="overview-action" type="button">Back to the starting point</button>
 </section>
 <p class="world-hint"><span class="hint-desktop">WASD or arrows · Drag to look · E to enter · R to reset</span><span class="hint-mobile">Hold arrows to move · Drag to look</span></p>
@@ -115,7 +118,7 @@
 </div><div class="actions"><a class="button secondary" href="https://medium.com/@ysathyasai">Medium profile</a><a class="button secondary" href="https://dev.to/ysathyasai">DEV profile</a></div>
 </section>
 <section class="about page" data-page="about" id="about" aria-labelledby="about-title">
-<div><p class="label">About</p><h2 id="about-title">About Sathya</h2><button id="profile-portrait" type="button" aria-label="Animate Sathya’s portrait" hidden><img alt="Yejju Sathya Sai" width="260" height="260"><span>PHOTO / TAP TO TILT</span></button></div>
+<div><p class="label">About</p><h2 id="about-title">About Sathya</h2><button id="profile-portrait" type="button" aria-label="Animate Sathya’s portrait" hidden><img alt="Yejju Sathya Sai" width="260" height="260"></button></div>
 <div><p>I’m a second-year Computer Science and Engineering (AI &amp; ML) student at VNR Vignana Jyothi Institute of Engineering &amp; Technology in Hyderabad. I’m interested in system design, Linux, and automating things I’d otherwise have to do by hand.</p>
 <div class="about-log"><div><p class="label">Current focus</p><h3>Data structures in C++</h3><p>I’m learning to choose the right structure for a problem and explain the tradeoffs, not just memorize the solution. I practice for interviews and competitive programming.</p></div>
 <div><p class="label">How I work</p><h3>Build it, then document it.</h3><p>StudyHub is where I worked on a real team capstone. My Termux guide grew out of turning an Android phone into a Linux lab. Writing down the setup is what makes the experiment useful to someone besides me.</p></div>
@@ -139,12 +142,17 @@
 
 <section class="page destination-page" id="links" data-page="links" aria-labelledby="links-title">
 <p class="label">Signal district / Link yard</p><h2 id="links-title">Outbound signals.</h2>
-<p>Drive up to a sign to open it, or follow the same links here.</p>
+<p>Drive up to a logo to open it, or follow the same links here.</p>
+<button class="utility station-jump" type="button" data-drive-start="links">Drive in the plaza</button>
 <div class="outbound-list">
-<a href="https://github.com/ysathyasai" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">GH</span><span><strong>GitHub</strong><small>Source code and experiments</small></span><span class="outbound-action">Open</span></a>
-<a href="https://www.linkedin.com/in/ysathyasai/" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">in</span><span><strong>LinkedIn</strong><small>Work, study, and collaborations</small></span><span class="outbound-action">Open</span></a>
-<a href="https://dev.to/ysathyasai" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">DEV</span><span><strong>DEV Community</strong><small>Learning logs and developer notes</small></span><span class="outbound-action">Open</span></a>
-<a href="https://medium.com/@ysathyasai" target="_blank" rel="noopener noreferrer"><span class="outbound-icon">M</span><span><strong>Medium</strong><small>Longer technical write-ups</small></span><span class="outbound-action">Open</span></a>
+<a href="https://github.com/ysathyasai" data-social="github" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Gi</span><span><strong>GitHub</strong><small>Source code and experiments</small></span><span class="outbound-action">Open</span></a>
+<a href="https://linkedin.com/in/ysathyasai" data-social="linkedin" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Li</span><span><strong>LinkedIn</strong><small>Work and collaborations</small></span><span class="outbound-action">Open</span></a>
+<a href="https://dev.to/ysathyasai" data-social="dev" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">DE</span><span><strong>DEV Community</strong><small>Developer notes</small></span><span class="outbound-action">Open</span></a>
+<a href="https://ysathyasai.medium.com/" data-social="medium" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Me</span><span><strong>Medium</strong><small>Longer technical write-ups</small></span><span class="outbound-action">Open</span></a>
+<a href="https://bsky.app/profile/ysathyasai.bsky.social" data-social="bluesky" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Bl</span><span><strong>Bluesky</strong><small>Short posts and updates</small></span><span class="outbound-action">Open</span></a>
+<a href="https://x.com/ysathyasai" data-social="x" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">X</span><span><strong>X</strong><small>Posts and conversations</small></span><span class="outbound-action">Open</span></a>
+<a href="https://www.youtube.com/@ysathyasai" data-social="youtube" target="_blank" rel="noopener noreferrer"><span class="outbound-icon" aria-hidden="true">Yo</span><span><strong>YouTube</strong><small>My channel</small></span><span class="outbound-action">Open</span></a>
+<a href="mailto:ysathyasai.dev@gmail.com" data-social="email"><span class="outbound-icon" aria-hidden="true">Em</span><span><strong>Email</strong><small>Send me a note</small></span><span class="outbound-action">Write</span></a>
 </div>
 </section>
 <section class="page destination-page" id="garage" data-page="garage" aria-labelledby="garage-title">
@@ -163,6 +171,40 @@
 <div class="radio-buttons"><button id="radio-prev" class="utility" type="button">Previous</button><button id="radio-toggle" class="button" type="button" aria-pressed="false">Enable audio</button><button id="radio-next" class="utility" type="button">Next track</button></div>
 <div id="radio-playlist" class="radio-playlist" aria-label="Choose a track"></div>
 </div>
+</section>
+
+<section class="page destination-page" id="field" data-page="field" aria-labelledby="field-title">
+<p class="label">Field lab / Practical experiments</p><h2 id="field-title">Try one thing.</h2>
+<p>Two things I’m learning by building: running tools locally on Android, and working through data structures in C++.</p>
+<button class="utility station-jump" type="button" data-drive-start="field">Drive from the lab</button>
+<div class="field-tabs" role="group" aria-label="Pick an experiment">
+<button class="utility" type="button" data-field="list" aria-pressed="true">Traverse a linked list</button>
+<button class="utility" type="button" data-field="phone" aria-pressed="false">Linux on a phone</button>
+</div>
+<div id="field-list" class="field-panel"><p class="label">Walkthrough / Example data</p><h3>Follow the next pointer.</h3>
+<p>At each node, read its value and move to its <code>next</code> pointer. The search stops when it finds the target or reaches null.</p>
+<label for="field-target">Target</label>
+<select id="field-target"><option value="8">8</option><option value="11">11 (not in list)</option><option value="3">3</option></select>
+<ol class="field-nodes" aria-label="Linked list from head to tail"><li data-node="0">3</li><li data-node="1">5</li><li data-node="2">8</li><li data-node="3">13</li><li data-node="4">null</li></ol>
+<div class="field-actions"><button id="field-step" class="button" type="button">Follow next</button><button id="field-reset" class="utility" type="button">Reset</button></div>
+<p id="field-log" role="status">Start at the head.</p></div>
+<div id="field-phone" class="field-panel" hidden><p class="label">Documented experiment</p><h3>A local model on Android.</h3>
+<p>Termux provided the terminal; a Debian user-space environment ran Ollama with Tiny LLaMA. No hosted AI API was needed for inference.</p>
+<details><summary>1. Environment</summary><p>Use the terminal to install the tools and launch the Linux user space.</p></details>
+<details><summary>2. Inference</summary><p>Load the model on the phone and send a prompt through the local process.</p></details>
+<details><summary>3. Tradeoff</summary><p>Heat and responsiveness limited how useful it was in everyday use, even though it worked as a proof of concept.</p></details>
+<a class="project-link" href="#writing/local-ai">Read the field note</a></div>
+</section>
+<section class="page destination-page" id="lookout" data-page="lookout" aria-labelledby="lookout-title">
+<p class="label">Skyline lookout / Observation deck</p><h2 id="lookout-title">Look over the district.</h2>
+<p>Set the camera to a view of the real 3D world, or follow the outer bridges to explore it yourself.</p>
+<button class="utility station-jump" type="button" data-drive-start="lookout">Drive from the lookout</button>
+<div class="lookout-views" role="group" aria-label="Choose a skyline view">
+<button type="button" class="utility" data-view="west" aria-pressed="false"><strong>West roofs</strong><span>Observatory and field lab</span></button>
+<button type="button" class="utility" data-view="city" aria-pressed="false"><strong>City lights</strong><span>Towers and the moon</span></button>
+<button type="button" class="utility" data-view="loop" aria-pressed="false"><strong>Outer skyway</strong><span>Follow the bridges toward the garage</span></button>
+</div>
+<p class="label">Suggested drive</p><p>Workshop → Observatory → Field Lab → Lookout → Build Garage → Radio Booth. Open the map anytime to find your cart.</p>
 </section>
 
 </div>
