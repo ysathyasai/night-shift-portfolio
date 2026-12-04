@@ -1,4 +1,4 @@
-import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, sourceIds } from "./portfolio-guide.mjs?v=welcome10";
+import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, quickReply, sourceIds } from "./portfolio-guide.mjs?v=dude1";
 
 const dialog = document.querySelector("#portfolio-chat");
 const launchers = [...document.querySelectorAll("[data-chat-launch]")];
@@ -17,7 +17,10 @@ let openedBy;
 let pending;
 let staticOnly = false;
 let atStation = false;
+// Cycle the delivery style without storing messages or sending chat history.
+let nextReplyStyle = 0;
 const isOpen = () => dialog.open || atStation;
+const quickLabel = "Dude · prewritten";
 
 function updateBusy(value) {
   // aria-disabled keeps the currently focused button reachable.
@@ -68,20 +71,27 @@ async function ask(raw) {
     return;
   }
   input.value = "";
+  status.textContent = "";
   addMessage("You", question);
+  const quick = quickReply(question);
+  if (quick) {
+    addMessage(quickLabel, quick.answer, quick.sourceIds);
+    return;
+  }
   const request = new AbortController();
   pending = request;
   updateBusy(true);
   let reply;
-  let label = "Gemini · AI";
+  let label = "Dude · AI";
   try {
     if (staticOnly || !/^https?:$/.test(location.protocol)) throw new Error("Static site");
+    const replyStyle = (nextReplyStyle++ % 4).toString();
     const response = await fetch("/api/portfolio-chat", {
       method: "POST",
       mode: "same-origin",
       credentials: "omit",
       cache: "no-store",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Portfolio-Reply-Style": replyStyle },
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(20000)]),
       body: JSON.stringify({ question }),
     });
@@ -95,10 +105,11 @@ async function ask(raw) {
     const answer = await response.json();
     if (typeof answer.answer !== "string" || !answer.answer.trim() || answer.answer.length > answerLimit) throw new Error("Invalid answer");
     reply = answer;
+    if (answer.mode === "prewritten") label = quickLabel;
   } catch {
     if (request.signal.aborted) return;
     reply = guideReply(question);
-    label = "Portfolio guide · not AI";
+    label = "Dude · offline guide";
   } finally {
     if (pending === request) {
       pending = undefined;

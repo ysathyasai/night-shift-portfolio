@@ -248,7 +248,7 @@ export function createRadio({onChange}={}) {
   function cue(kind="interaction"){
     if(!enabled||doc?.hidden||!ctx||ctx.state!=="running")return;
     const now=ctx.currentTime;
-    if(now-lastCue<.09&&kind!=="reset"&&kind!=="tune")return;
+    if(now-lastCue<.09&&!["reset","tune","crash","fall"].includes(kind))return;
     lastCue=now;
     const time=now+.008;
     if(kind==="tune"){
@@ -257,6 +257,13 @@ export function createRadio({onChange}={}) {
     } else if (kind==="reset"){
       tone(72,time,{duration:.26,type:"triangle",glide:-12,amp:.09,isSong:false});
       tone(62,time+.14,{duration:.18,type:"sine",amp:.047,isSong:false,pan:-.11});
+    } else if (kind==="boost"){
+      tone(42,time,{duration:.37,type:"triangle",glide:17,amp:.084,isSong:false});
+      brush(time+.02,{duration:.13,amp:.037,freq:3200,shelf:"bandpass",isSong:false});
+    } else if (kind==="break"||kind==="crash"||kind==="fall"){
+      const large=kind!=="break";
+      brush(time,{duration:large?.16:.085,amp:large?.085:.047,freq:large?530:2450,shelf:"bandpass",isSong:false});
+      tone(large?38:60,time,{duration:large?.28:.13,type:"triangle",glide:large?-15:-7,amp:large?.078:.040,isSong:false});
     } else if (kind==="race-finish"){
       for(const [i,n] of [68,72,75,80].entries())tone(n,time+i*.075,{duration:.26,type:"triangle",amp:.079,isSong:false,pan:(i-1.5)*.12});
     } else if (kind==="race-gate"){

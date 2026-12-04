@@ -27,13 +27,22 @@ with sync_playwright() as p:
         page.on("request", lambda r: sent.append(r.url))
         page.goto(base, wait_until="domcontentloaded")
         expect(page.locator(".garage-welcome")).to_be_visible()
+        expect(page.get_by_role("heading", name="Yejju Sathya Sai", exact=True)).to_be_visible()
+        expect(page).to_have_title("Yejju Sathya Sai")
+
+        work_cta = page.locator(".garage-welcome").get_by_role("link", name="View my work")
+        expect(work_cta).to_have_css("text-shadow", "none")
+        assert work_cta.bounding_box()["y"] + work_cta.bounding_box()["height"] <= height - 12
         assert not any("three.module" in url or "world.mjs" in url for url in sent), sent
+        expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "false")
         page.get_by_role("button", name="Start engine", exact=True).click()
         ready(page)
+        expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "true")
+
         expect(page.locator(".garage-welcome")).to_be_hidden()
         assert page.locator('#world').get_attribute("data-camera") == "middle"
         assert page.locator("#world").get_attribute("data-overview") == "local"
-        assert "Sound off" in page.locator("#sound-toggle").text_content()
+        assert "Sound on" in page.locator("#sound-toggle").text_content()
         assert not any(any(dep in url for dep in ("city.mjs", "shore.mjs", "race-overlay.mjs", "workbench.mjs", "studyhub-tools", "chess-engine")) for url in sent), sent
 
         nav = page.locator(".retro-rail")
@@ -167,6 +176,30 @@ with sync_playwright() as p:
     page.close()
     print("Keyboard menu focus, Tab navigation, and Escape return passed",flush=True)
 
+    audio_page = browser.new_page(viewport={"width":1280,"height":800})
+    audio_page.goto(base)
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","false")
+    audio_page.get_by_role("button",name="Start engine",exact=True).click()
+    ready(audio_page)
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","true")
+    audio_page.locator("#sound-toggle").click()
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","false")
+    audio_page.goto(base)
+    audio_page.get_by_role("button",name="Start engine",exact=True).click()
+    ready(audio_page)
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","false")
+    audio_page.locator("#sound-toggle").click()
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","true")
+    audio_page.goto(base+"#portfolio")
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","false")
+    audio_page.goto(base+"#play")
+    ready(audio_page)
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","false")
+    audio_page.keyboard.press("w")
+    expect(audio_page.locator("#sound-toggle")).to_have_attribute("aria-pressed","true")
+    audio_page.close()
+    print("Audio waits for a gesture, remembers mute, and stops on leaving the garage",flush=True)
+
     for suffix in ["#projects/studyhub", "#about", "#contact", "#chat", "#lookout", "#portfolio"]:
         page = browser.new_page()
         sent = []
@@ -214,6 +247,7 @@ with sync_playwright() as p:
             ready(page)
         else:
             assert page.locator("#garage-load-status").is_visible()
+            expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "false")
             page.get_by_role("button",name="Menu",exact=True).click()
             assert not page.locator("#garage-view-link").is_visible()
             page.get_by_role("link",name="Read the StudyHub case study").click()
