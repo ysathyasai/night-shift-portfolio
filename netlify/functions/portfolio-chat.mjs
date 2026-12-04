@@ -54,7 +54,7 @@ const json = (data, status = 200, extra = {}) => Response.json(data, { status, h
 const fail = (status, code, extra) => json({ code }, status, extra);
 const scopeReply = { answer: "I can answer questions about Sathya’s public portfolio, but I don’t have a source for that. Try asking about a project, his writing, or how to reach him.", sourceIds: ["projects", "writing", "contact"] };
 
-export function createHandler({ env = process.env, fetcher = globalThis.fetch, timeoutMs = 6500 } = {}) {
+export function createHandler({ env = process.env, fetcher = globalThis.fetch, timeoutMs = 17000 } = {}) {
   const unavailable = (stage, upstreamStatus) => {
     // Log only a fixed failure category and a numeric upstream status.
     console.warn("[portfolio-chat]", stage, upstreamStatus ?? "");
