@@ -1,5 +1,23 @@
 // Load optional exhibit code only on its route or a deliberate shortcut intent.
-let maker,journey;
+let maker,journey,chess;
+function loadChess() {
+  if(chess)return;
+  const status=document.querySelector("#chess-load-status");
+  const retry=document.querySelector("#chess-retry-load");
+  if(!status||!retry)return;
+  status.textContent="Loading the playable board…";
+  retry.hidden=true;
+  chess=import("./chess-play.mjs").then(mod=>mod.mountChess(document)).catch(()=>{
+    chess=null;
+    status.textContent="The chess board couldn’t load. Reload this page to try again.";
+    retry.hidden=false;
+  });
+}
+document.querySelector("#chess-retry-load")?.addEventListener("click",()=>location.reload());
+function openRoute(page){
+  preload(page);
+  if(page==="chess")loadChess();
+}
 function preload(page){
   if(page==="pocket"||page==="chess"){
     if(!maker)maker=import("./maker.mjs").then(mod=>mod.mount(document)).catch(()=>{maker=null;});
@@ -8,10 +26,10 @@ function preload(page){
   }
 }
 function fromHash(value){return value?.replace(/^#/,"").split("/")[0];}
-window.addEventListener("stationchange",event=>preload(event.detail));
-window.addEventListener("hashchange",()=>preload(fromHash(location.hash)));
+window.addEventListener("stationchange",event=>openRoute(event.detail));
+window.addEventListener("hashchange",()=>openRoute(fromHash(location.hash)));
 function intent(event){const link=event.target.closest?.('a[href^="#"]');if(link)preload(fromHash(link.getAttribute("href")));}
 document.addEventListener("pointerover",intent,{passive:true});
 document.addEventListener("focusin",intent);
 document.addEventListener("pointerdown",intent,{passive:true});
-preload(fromHash(location.hash));
+openRoute(fromHash(location.hash));

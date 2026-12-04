@@ -1,0 +1,236 @@
+import {Chess} from "./chess-engine-1.4.0.mjs";
+
+const files = "abcdefgh";
+const labels = {p:"pawn",n:"knight",b:"bishop",r:"rook",q:"queen",k:"king"};
+const glyph = {p:"♟\uFE0E",n:"♞",b:"♝",r:"♜",q:"♛",k:"♚"};
+const colorName = color => color==="w" ? "White" : "Black";
+const storageKey = "nightshift-chess-game-v1";
+const coordinate = /^([a-h][1-8])[- ]?([a-h][1-8])([qrbn])?$/i;
+
+// Keep a short move record for resume and undo. Chess.js owns all move legality.
+export function newChessGame({fen, saved} = {}) {
+  const engine = fen ? new Chess(fen) : new Chess();
+  const moves = [];
+  function state() {
+    const winner = colorName(engine.turn()==="w" ? "b" : "w");
+    if (engine.isCheckmate()) return {over:true, result:winner==="White"?"1-0":"0-1", text:`Checkmate. ${winner} wins.`};
+    const draw = engine.isStalemate() ? "stalemate" : engine.isInsufficientMaterial() ? "insufficient material"
+      : engine.isThreefoldRepetition() ? "threefold repetition" : engine.isDrawByFiftyMoves() ? "the fifty-move rule" : "";
+    if (draw) return {over:true, result:"1/2-1/2", text:`Draw by ${draw}.`};
+    return {over:false, result:"*", text:`${colorName(engine.turn())} to move.${engine.isCheck()?" Check!":""}`};
+  }
+  function play(input) {
+    if (state().over) return null;
+    let move = input;
+    if (typeof input==="string") {
+      const cleaned = input.trim().replace(/0-0(-0)?/g, token=>token.replace(/0/g,"O"));
+      const parsed = coordinate.exec(cleaned);
+      move = parsed ? {from:parsed[1].toLowerCase(),to:parsed[2].toLowerCase(),promotion:parsed[3]?.toLowerCase()} : cleaned;
+    }
+    try {
+      const entry = engine.move(move,{strict:true});
+      if (!entry) return null;
+      moves.push(entry);
+      return entry;
+    } catch { return null; }
+  }
+  function undo() { if (!moves.length) return null; engine.undo(); return moves.pop(); }
+  function exportPgn() {
+    engine.setHeader("Event","Night Shift Chess Arcade");
+    engine.setHeader("Result",state().result);
+    return engine.pgn({maxWidth:78}) + "\n";
+  }
+  const encode = () => JSON.stringify(moves.map(({from,to,promotion})=>from+to+(promotion??"")));
+  if (saved) {
+    try {
+      const entries=JSON.parse(saved);
+      if (!Array.isArray(entries)||entries.length>6000) throw Error("invalid saved game");
+      for (const item of entries)
+        if (typeof item!=="string"||!/^([a-h][1-8]){2}[qrbn]?$/.test(item)||!play(item)) throw Error("invalid saved move");
+    } catch { while (moves.length) undo(); }
+  }
+  return {engine,moves,state,play,undo,exportPgn,encode};
+}
+
+export function mountChess(doc=globalThis.document) {
+  const root=doc.querySelector("#live-chess");
+  if (!root||root.dataset.ready) return;
+  const win=doc.defaultView;
+  let saved;
+  try {saved=win.localStorage.getItem(storageKey);} catch {}
+  let game=newChessGame({saved}), selected="", targets=[], flipped=false, focusSquare="e2", promotion=null;
+  root.innerHTML=`
+    <p class="label">Local two-player / White vs Black</p>
+    <p class="ch-live-status" id="ch-live-status" role="status"></p>
+    <p class="ch-help" id="ch-live-help">Tap a piece, then a highlighted square. Use arrow keys on the board and Enter to select or move.</p>
+    <div class="ch-live-board" role="group" aria-label="Chess board" aria-describedby="ch-live-help"></div>
+    <div class="ch-promotion" role="group" aria-label="Choose a promotion piece" hidden>
+      <p>Promote pawn to:</p>
+      <div class="ch-actions">
+        <button type="button" class="utility" data-promote="q">Queen</button>
+        <button type="button" class="utility" data-promote="r">Rook</button>
+        <button type="button" class="utility" data-promote="b">Bishop</button>
+        <button type="button" class="utility" data-promote="n">Knight</button>
+        <button type="button" class="utility" data-ch-action="cancel-promotion">Cancel</button>
+      </div>
+    </div>
+    <form class="ch-entry">
+      <label for="ch-live-notice">Type a move <span>(e4, Nf3, or e2e4)</span></label>
+      <input id="ch-live-notice" name="move" maxlength="16" spellcheck="false" autocapitalize="off" autocomplete="off" required>
+      <button class="button" type="submit">Play</button>
+    </form>
+    <div class="ch-actions" aria-label="Game controls">
+      <button class="utility" type="button" data-ch-action="undo">Undo</button>
+      <button class="utility" type="button" data-ch-action="flip">Flip board</button>
+      <button class="utility" type="button" data-ch-action="pgn">Download PGN</button>
+      <button class="utility" type="button" data-ch-action="reset">New game</button>
+    </div>
+    <div class="ch-confirm" role="group" aria-label="Confirm new game" hidden>
+      <p>Replace this game? Download its PGN first if you want to keep it.</p>
+      <div class="ch-actions">
+        <button class="utility" type="button" data-ch-action="confirm-reset">Start new game</button>
+        <button class="utility" type="button" data-ch-action="cancel-reset">Keep playing</button>
+      </div>
+    </div>
+    <details class="ch-record"><summary>Move history <span class="ch-counter"></span></summary><ol></ol></details>
+    <p class="ch-help">Games are saved in this browser. In this casual mode, threefold repetition and the fifty-move rule are automatic draws.</p>
+  `;
+  const q=selector=>root.querySelector(selector);
+  const board=q(".ch-live-board"), status=q("#ch-live-status"), form=q(".ch-entry"), input=q("#ch-live-notice");
+  const promo=q(".ch-promotion"), confirm=q(".ch-confirm"), record=q(".ch-record ol"), counter=q(".ch-counter");
+  const action=name=>q(`[data-ch-action="${name}"]`);
+  const squares=new Map();
+  const visualOrder=()=>Array.from({length:64},(_,i)=>flipped ? files[7-i%8]+(1+Math.floor(i/8)) : files[i%8]+(8-Math.floor(i/8)));
+  for(const square of visualOrder()){
+    const b=doc.createElement("button");
+    b.type="button"; b.className="ch-square"; b.dataset.chSquare=square;
+    b.innerHTML='<span class="ch-file" aria-hidden="true"></span><span class="ch-rank" aria-hidden="true"></span><span class="ch-piece" aria-hidden="true"></span>';
+    squares.set(square,b); board.append(b);
+  }
+  const setStatus=text=>{status.textContent=text;};
+  function save() {try{win.localStorage.setItem(storageKey,game.encode());}catch{}}
+  function focusBoard(square) { focusSquare=square; renderBoard(); squares.get(square)?.focus(); }
+  function renderBoard() {
+    const last=game.moves.at(-1);
+    const allowed=new Map(targets.map(move=>[move.to,move]));
+    const check=game.engine.isCheck();
+    const order=visualOrder();
+    for(let i=0;i<order.length;i++){
+      const sq=order[i], b=squares.get(sq), piece=game.engine.get(sq), end=allowed.get(sq);
+      b.tabIndex=sq===focusSquare?0:-1;
+      b.setAttribute("aria-pressed",String(selected===sq));
+      b.setAttribute("aria-label",`${sq}, ${piece?`${colorName(piece.color)} ${labels[piece.type]}`:"empty"}${end?", legal destination":""}`);
+      b.dataset.shade=String((files.indexOf(sq[0])+Number(sq[1]))%2===1);
+      b.classList.toggle("ch-last",sq===last?.from||sq===last?.to);
+      b.classList.toggle("ch-target",Boolean(end));
+      b.classList.toggle("ch-capture",Boolean(end?.captured));
+      b.classList.toggle("ch-checked",Boolean(check&&piece?.type==="k"&&piece.color===game.engine.turn()));
+      b.querySelector(".ch-file").textContent=i>=56?sq[0]:"";
+      b.querySelector(".ch-rank").textContent=i%8===0?sq[1]:"";
+      const face=b.querySelector(".ch-piece");
+      face.textContent=glyph[piece?.type]??"";
+      face.dataset.color=piece?.color??"";
+    }
+  }
+  function render() {
+    renderBoard();
+    const facts=game.state();
+    setStatus(facts.text);
+    action("undo").disabled=action("pgn").disabled=!game.moves.length;
+    input.disabled=form.querySelector("button").disabled=facts.over||Boolean(promotion);
+    const items=[];
+    for(let i=0;i<game.moves.length;i+=2){
+      const item=doc.createElement("li");
+      item.textContent=game.moves.slice(i,i+2).map(move=>move.san).join("  ");
+      items.push(item);
+    }
+    record.replaceChildren(...items);
+    counter.textContent=game.moves.length?`(${game.moves.length} half-moves)`:"";
+  }
+  function clearSelection() {selected="";targets=[];promotion=null;promo.hidden=true;}
+  function commit(move,{focus=false}={}) {
+    const made=game.play(move);
+    if (!made){setStatus("Illegal move. "+game.state().text);return false;}
+    clearSelection();
+    focusSquare=made.to;
+    input.value="";
+    save();render();
+    if(focus)squares.get(focusSquare).focus();
+    return true;
+  }
+  function pick(square) {
+    if(promotion||game.state().over)return;
+    const from=game.engine.get(square);
+    if(square===selected){clearSelection();render();return;}
+    if(from?.color===game.engine.turn()){
+      selected=square;
+      targets=game.engine.moves({square,verbose:true});
+      renderBoard();
+      setStatus(`${square}: ${targets.length ? "choose a highlighted square." : "this piece has no legal moves."}`);
+      return;
+    }
+    const possible=targets.filter(move=>move.to===square);
+    if(possible.length===1){commit({from:selected,to:square},{focus:true});return;}
+    if(possible.some(move=>move.promotion)){
+      promotion={from:selected,to:square};
+      promo.hidden=false;
+      render();
+      setStatus("Choose the piece your pawn becomes.");
+      q('[data-promote="q"]').focus();
+      return;
+    }
+    setStatus(selected?"That square is not a legal destination.":"Choose a piece belonging to the side on move.");
+  }
+  board.addEventListener("click",e=>{
+    const square=e.target.closest("[data-ch-square]")?.dataset.chSquare;
+    if(square){focusSquare=square;pick(square);renderBoard();}
+  });
+  board.addEventListener("keydown",e=>{
+    const square=e.target.closest("[data-ch-square]")?.dataset.chSquare;
+    if(!square)return;
+    if(e.key==="Escape"){e.stopPropagation();clearSelection();render();return;}
+    const offset={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+    if(!offset)return;
+    e.preventDefault();
+    const order=visualOrder(), index=order.indexOf(square);
+    const row=Math.min(7,Math.max(0,Math.floor(index/8)+offset[0])), col=Math.min(7,Math.max(0,index%8+offset[1]));
+    focusBoard(order[row*8+col]);
+  });
+  form.addEventListener("submit",e=>{e.preventDefault();if(!promotion)commit(input.value);});
+  promo.addEventListener("keydown",e=>{
+    if(e.key!=="Escape")return;
+    e.stopPropagation();action("cancel-promotion").click();
+  });
+  root.addEventListener("click",e=>{
+    const use=e.target.closest("[data-ch-action],[data-promote]");
+    if(!use)return;
+    if(use.dataset.promote&&promotion){commit({...promotion,promotion:use.dataset.promote},{focus:true});return;}
+    switch(use.dataset.chAction){
+      case "cancel-promotion": clearSelection();render();focusBoard(focusSquare);break;
+      case "undo": {
+        const move=game.undo();
+        clearSelection(); save();render();
+        if(move){setStatus(`Undid ${move.san}. ${game.state().text}`);if(action("undo").disabled)focusBoard(move.from);}
+        break;
+      }
+      case "flip":
+        flipped=!flipped;board.append(...visualOrder().map(square=>squares.get(square)));
+        renderBoard();setStatus(`${flipped?"Black":"White"} pieces at the bottom. ${game.state().text}`);break;
+      case "pgn": {
+        const href=URL.createObjectURL(new Blob([game.exportPgn()],{type:"application/x-chess-pgn"}));
+        const link=doc.createElement("a");link.href=href;link.download="night-shift-chess.pgn";link.click();
+        setTimeout(()=>URL.revokeObjectURL(href),1500);
+        break;
+      }
+      case "reset":
+        if(!game.moves.length){clearSelection();render();break;}
+        confirm.hidden=false;action("cancel-reset").focus();break;
+      case "cancel-reset":confirm.hidden=true;action("reset").focus();break;
+      case "confirm-reset":
+        game=newChessGame(); clearSelection(); confirm.hidden=true; input.value=""; save();render();focusBoard("e2");break;
+    }
+  });
+  root.dataset.ready="true";
+  render();
+  if(game.moves.length) setStatus("Game restored. "+game.state().text);
+}

@@ -58,7 +58,8 @@ const projects = [
     url: "https://github.com/ysathyasai/Chess-Mini-Python-Project", urlLabel: "Open source repository",
     evidence: "https://github.com/ysathyasai/Chess-Mini-Python-Project/blob/main/chess_game.py",
     evidenceLabel: "Read the Python source",
-    preview: "Illustrated move sequence · not a full chess game",
+    preview: "Illustrated move sequence · use Chess Arcade to play a full game",
+    playUrl: "#chess",
     sections: [
       {tab:"Play e4", title:"Enter a move: e4", type:"board", code:"1. e4", comment:"The white king’s pawn moves from e2 to e4. The original program checks move legality."},
       {tab:"Undo", title:"Undo the last move", type:"board", code:"undo", comment:"The pawn returns to e2. The original game accepts the undo command."},
@@ -154,7 +155,7 @@ const start = () => {
             `<button type="button" data-wb-step="${i}" aria-pressed="false">${section.tab}</button>`).join("")}</div>
           <div class="wb-sample"></div>
         </section>` : ""}
-        <div class="wb-links"><a href="${project.url}">${project.urlLabel} <span aria-hidden="true">↗</span></a>${project.evidence ?
+        <div class="wb-links">${project.playUrl ? `<a href="${project.playUrl}">Play Chess Arcade <span aria-hidden="true">↗</span></a>` : ""}<a href="${project.url}">${project.urlLabel} <span aria-hidden="true">↗</span></a>${project.evidence ?
           `<a href="${project.evidence}">${project.evidenceLabel} <span aria-hidden="true">↗</span></a>` : ""}</div>
       </article>
     `;
