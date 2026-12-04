@@ -14,6 +14,10 @@ Use **WASD or the arrow keys** to move on a keyboard, or the on-screen direction
 
 On phones, tap **Drive the rooftops** to reveal the cart controls; the Options button keeps sound, race and tour out of the way until you need them. Nearby districts are built as you approach, cached for return visits, and removed from the render scene when you leave. The lighter renderer limits pixel density, lowers decorative detail and stops ambient redraws while idle. Chess and Journey load only when you visit or preview their links.
 
+## Wayfinder
+
+Open **Map**, select one of the eleven stops, and choose **Set route**. Gold arrows mark the drivable route; the HUD shows remaining distance and updates if you take a different road. **Open stop** appears on arrival. The route planner uses the same collision map as the cart, loads only when requested, and does not use an external maps API.
+
 ## Maker Mile
 
 Follow the north skyway through **Pocket Lab** and **Chess Arcade** and take the return span back toward the radio. Both are available from the district map. Pocket Lab is a four-step replay of Sai's Android TinyLlama experiment, not live inference. Chess Arcade replays the documented finish of his Python terminal chess game, including move notation, undo and PGN download. Each exhibit links back to the original write-up through its field note.
