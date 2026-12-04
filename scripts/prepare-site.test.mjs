@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -20,21 +21,26 @@ async function fixture(fn) {
     await writeFile(join(cwd, "dist", "assets", "mark.svg"), "<svg></svg>");
     await writeFile(join(cwd, "dist", "assets", ".env.local"), "NESTED_SECRET=not-for-export");
 
-    const run = (value) => {
+    const run = (value, portraitEnv = {}) => {
       const env = { ...process.env };
+      for (const key of Object.keys(env)) {
+        if (key.startsWith("PORTFOLIO_PORTRAIT") || key === "NETLIFY" || key === "CONTEXT") delete env[key];
+      }
+      Object.assign(env, portraitEnv);
       if (value === undefined) delete env.FORMSPREE_ENDPOINT;
       else env.FORMSPREE_ENDPOINT = value;
       return spawnSync(process.execPath, [join(cwd, "scripts", "prepare-site.mjs")], {
         cwd: tmpdir(), encoding: "utf8", env,
       });
     };
-    const configured = async () => {
+    const readConfig = async () => {
       const context = {};
       vm.runInNewContext(await readFile(join(cwd, "site-output", "config.js"), "utf8"), context);
-      return context.PORTFOLIO_CONFIG.formEndpoint;
+      return context.PORTFOLIO_CONFIG;
     };
 
-    await fn({ cwd, run, configured });
+    const configured = async () => (await readConfig()).formEndpoint;
+    await fn({ cwd, run, configured, readConfig });
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
@@ -94,5 +100,44 @@ test("rejects symlinks in the source rather than publishing an external file", (
     const result = run();
     assert.equal(result.status, 1);
     assert.match(result.stderr, /regular static files/);
+  }),
+);
+
+function portraitFixture(encoded) {
+  const bytes = Buffer.from(encoded, "base64");
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  const chunkSize = Math.ceil(encoded.length / 5);
+  const env = { PORTFOLIO_PORTRAIT_SHA256: digest };
+  for (let i = 0; i < 5; i++) {
+    env[`PORTFOLIO_PORTRAIT_${i + 1}`] = encoded.slice(i * chunkSize, (i + 1) * chunkSize);
+  }
+  return { bytes, env };
+}
+
+test("a changed portrait gets a new cache key and invalid changes leave the previous build intact", () =>
+  fixture(async ({ cwd, run, readConfig }) => {
+    // Two generated 2×2 color swatches; never include a real portrait.
+    const first = portraitFixture("UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAAAdQiirUo/+BiOh/AAA=");
+    const second = portraitFixture("UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAAAdQinpUof+BiOh/AAA=");
+    const assetURL = async () => (await readConfig()).profilePhoto;
+
+    assert.equal(run(undefined, first.env).status, 0);
+    const oldURL = await assetURL();
+    assert.match(oldURL, /^assets\/sathya-[0-9a-f]{16}\.webp$/);
+    assert.deepEqual(await readFile(join(cwd, "site-output", oldURL)), first.bytes);
+    assert.equal(run(undefined, first.env).status, 0);
+    assert.equal(await assetURL(), oldURL);
+
+    assert.equal(run(undefined, second.env).status, 0);
+    const newURL = await assetURL();
+    assert.notEqual(newURL, oldURL);
+    assert.deepEqual(await readFile(join(cwd, "site-output", newURL)), second.bytes);
+    await assert.rejects(readFile(join(cwd, "site-output", oldURL)), { code: "ENOENT" });
+
+    const invalid = run(undefined, { ...second.env, PORTFOLIO_PORTRAIT_SHA256: first.env.PORTFOLIO_PORTRAIT_SHA256 });
+    assert.equal(invalid.status, 1);
+    assert.match(invalid.stderr, /did not match its expected bytes/);
+    assert.equal(await assetURL(), newURL);
+    assert.deepEqual(await readFile(join(cwd, "site-output", newURL)), second.bytes);
   }),
 );
