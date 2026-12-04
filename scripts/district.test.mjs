@@ -12,8 +12,8 @@ const go=(start,...points)=>{
   }
 };
 
-test("seven stations and both legs of the expanded skyway are driveable",()=>{
-  assert.deepEqual(STATIONS.map(s=>s.id).sort(),["about","contact","garage","links","projects","radio","writing"]);
+test("all nine stations and both ends of the original skyway remain driveable",()=>{
+  assert.deepEqual(STATIONS.map(s=>s.id).sort(),["about","contact","field","garage","links","lookout","projects","radio","writing"]);
   assert.ok(canDrive(START.x,START.z));
   go(START,[0,4.45],[0,13.45],[.4,13.45]);
   go(START,[6.9,4.45],[6.9,2.6],[11.85,2.6],[11.85,1.64],[13.85,1.64],[13.85,-10.15],[15.2,-10.15]);
@@ -23,6 +23,17 @@ test("seven stations and both legs of the expanded skyway are driveable",()=>{
     assert.ok(canDrive(s.x,s.z),s.id);
     assert.equal(nearestStation(s,.1)?.id,s.id);
   }
+});
+
+test("Field Lab and Lookout connect the Observatory to Garage and close the Outer Loop",()=>{
+  go({x:-14.2,z:1.65},[-14.2,3.12],[-30.2,3.12],[-30.2,2.65]);
+  go({x:-30.2,z:2.65},[-29.81,2.65],[-29.81,-25.2],[-24.7,-25.2],[-24.7,-27]);
+  go({x:-24.7,z:-27},[-24.7,-21.90],[12.2,-21.90],[12.2,-10.15],[15.2,-10.15]);
+  go({x:15.2,z:-10.15},[12.2,-10.15],[12.2,-21.90],[-24.7,-21.90],[-24.7,-26.90]);
+  for(const [x,z] of [[-7.10,13.10],[7.10,13.10],[-7.10,17.55],[7.10,17.55]]) {
+    assert.ok(!canDrive(x,z),"social sign blocks the cart");
+  }
+  assert.ok(canDrive(8,13.10),"expanded Links Yard has room beside the sign");
 });
 
 test("movement is bounded and normalized; links sculptures and booth block collisions",()=>{
@@ -38,7 +49,7 @@ test("movement is bounded and normalized; links sculptures and booth block colli
   assert.ok(Math.abs(Math.hypot(...Object.values(moveVector(new Set(["forward","right"]),.8)))-1)<1e-7);
 });
 
-function buildDistrict(software){
+function buildDistrict(software,socialSign){
   const scene=new T.Scene(), hit=[],anchors={};
   const m=(color,props={})=>new T.MeshStandardMaterial({color,...props});
   const flat=(color)=>new T.MeshBasicMaterial({color});
@@ -53,7 +64,7 @@ function buildDistrict(software){
   const badge=(p,_t,pos,w,c,l,a)=>box(p,[w,w*.3,.01],pos,flat(c),l,a);
   const sign=()=>flat(0xe1c49a);
   const anchor=(n,pos)=>anchors[n]=pos;
-  const animate=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software});
+  const animate=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software,socialSign});
   return {animate,scene,hit,anchors};
 }
 
@@ -62,14 +73,21 @@ for(const software of [true,false])test(`${software?"Software":"WebGL"} district
   assert.deepEqual(anchors.radio,[29.5,4.45,-.2]);
   assert.deepEqual(anchors.contact,[13.58,2.49,2.59]);
   assert.ok(anchors.garage && anchors.links && anchors.about);
+  assert.deepEqual(anchors.field,[-32.25,4,-2.1]);
+  assert.deepEqual(anchors.lookout,[-24.3,4.3,-30.9]);
   const actions=new Set(hit.map(o=>o.userData.action));
-  for(const a of ["radio","garage","links","link:github","link:linkedin","link:dev","link:medium"])assert.ok(actions.has(a),a);
+  for(const a of ["radio","garage","links","field","lookout","view:west","view:city","view:loop","link:github","link:linkedin","link:dev","link:medium"])assert.ok(actions.has(a),a);
   const signOrigins=[[-4.57,1.62,18], [4.57,1.62,18], [-4.6,1.62,20.6], [4.6,1.62,20.6]];
   animate(0,false);
   scene.updateMatrixWorld(true);
   for(const [i,id] of ["github","linkedin","dev","medium"].entries()){
     const ray=new T.Raycaster(new T.Vector3(...signOrigins[i]),new T.Vector3(0,0,-1));
     assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,`link:${id}`);
+  }
+  const viewTargets=[[-29.72,1.23,-28.62],[-24.46,1.23,-33.40],[-19.32,1.23,-28.62]];
+  for(const [i,id] of ["west","city","loop"].entries()){
+    const ray=new T.Raycaster(new T.Vector3(...viewTargets[i]),new T.Vector3(0,0,-1));
+    assert.equal(ray.intersectObjects(hit)[0]?.object.userData.action,`view:${id}`);
   }
   const snapshot=()=>{const a=[];scene.traverse(o=>a.push(...o.matrix.elements));return a;};
   const atRest=snapshot();
@@ -91,7 +109,16 @@ for(const software of [true,false])test(`${software?"Software":"WebGL"} district
       assert.ok(Math.abs(o.position.y+o.geometry.parameters.height/2+.16)<1e-7);
     }
   });
-  assert.equal(decks,12);
-  assert.equal(points,software?0:6);
-  assert.ok(triangles < (software?8750:11000),`Geometry budget exceeded: ${triangles} triangles`);
+  assert.equal(decks,18);
+  assert.equal(points,software?0:8);
+  assert.ok(triangles < (software?12000:15000),`Geometry budget exceeded: ${triangles} triangles`);
+});
+
+
+test("optional socialSign owns the four primary branded plinths without duplicating their models",()=>{
+  const entries=[];
+  const {hit}=buildDistrict(true,item=>entries.push(item));
+  assert.deepEqual(entries.map(x=>x.id),["github","linkedin","dev","medium"]);
+  assert.ok(entries.every(item=>Number.isFinite(item.x) && Number.isFinite(item.z)));
+  assert.ok(!hit.some(o=>o.userData.action.startsWith("link:")));
 });
