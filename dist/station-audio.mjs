@@ -51,7 +51,7 @@ for(const el of [toggle,sound])el.addEventListener("click",()=>{
 });
 // Keep the welcome and static views silent until an intentional launch. A
 // direct #play link has no user gesture, so first drive input unlocks it.
-const garageEntry="#start-driving,#garage-view-link,[data-drive-start],#race-options button";
+const garageEntry="#start-driving,#garage-view-link,.folio-play-start,[data-drive-start],#race-options button";
 document.addEventListener("click",e=>{
   if(e.isTrusted&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.target.closest?.(garageEntry))
     requestGarageAudio();
