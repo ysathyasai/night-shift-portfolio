@@ -31,7 +31,7 @@ export function createCanvasRenderer(T) {
       const tris=[];
       viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(viewProjection);
-      scene.traverse(obj=>{
+      scene.traverseVisible(obj=>{
         if(!obj.isMesh||!obj.visible||(obj.frustumCulled && !frustum.intersectsObject(obj)))return;
         const g=obj.geometry, a=g.attributes.position, uv=g.attributes.uv, index=g.index;
         mvp.multiplyMatrices(viewProjection,obj.matrixWorld);

@@ -1,7 +1,7 @@
 import * as T from "./vendor/three.module.min.js";
-import {createCanvasRenderer} from "./paint.mjs";
 import {SOCIAL,placeSocial,socialAt} from "./social.mjs";
 import {createRaceOverlay} from "./race-overlay.mjs";
+import {updateLocality} from "./locality.mjs";
 import {addDistrict} from "./district.mjs";
 import {START, STATIONS, stepCart, moveVector, nearestStation} from "./roam.mjs";
 const view=document.querySelector("#viewport"),world=document.querySelector("#world");
@@ -10,21 +10,25 @@ const reset=document.querySelector("#orbit-reset"),mapPanel=document.querySelect
 const film=document.querySelector("#arrival-film"),skipIntro=document.querySelector("#arrival-skip");
 const mapCart=document.querySelector("#map-cart"),mapYou=document.querySelector("#map-you");
 const tour=document.querySelector("#tour-control"),tourNext=document.querySelector("#tour-next"),pad=[...document.querySelectorAll("[data-drive]")];
-try { createWorld(); } catch(error) {
+createWorld().catch(error=>{
   status.textContent="The workshop illustration is available. Use the navigation to visit each station.";
   console.warn("3D workshop could not start",error);
-}
-function createWorld(){
+});
+async function createWorld(){
   const canvas=document.createElement("canvas"), options={antialias:true,alpha:true,powerPreference:"low-power"};
   let display, software=false;
   try {const context=canvas.getContext("webgl2",options);if(context)display=new T.WebGLRenderer({...options,canvas,context});} catch {}
-  if(!display){display=createCanvasRenderer(T);software=true;}
-  display.setPixelRatio(Math.min(devicePixelRatio||1,software?1:1.55));
+  if(!display){const {createCanvasRenderer}=await import("./paint.mjs");display=createCanvasRenderer(T);software=true;}
+  const smallScreen=matchMedia("(max-width:760px), (pointer:coarse)");
+  const lowDetail=software||smallScreen.matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4);
+  let renderScale=Math.min(devicePixelRatio||1,lowDetail?(software?.9:1.10):1.55);
+  display.setPixelRatio(renderScale);
+  world.dataset.displayQuality=lowDetail?"light":"full";
   display.outputColorSpace=T.SRGBColorSpace;
   const surface=display.domElement;view.append(surface);world.dataset.renderer=software?"canvas3d":"webgl2";
 
   const scene=new T.Scene();scene.background=new T.Color(0x142430);
-  if(!software)scene.fog=new T.FogExp2(0x233c46,.014);
+  if(!software)scene.fog=new T.FogExp2(0x233c46,lowDetail?.025:.014);
   const cam=new T.PerspectiveCamera(38,1,.1,170);
   scene.add(new T.HemisphereLight(0xb7e7de,0x6a5a65,2.25));
   const key=new T.DirectionalLight(0xffca8d,2.5);key.position.set(-8,10,5);scene.add(key);
@@ -74,10 +78,10 @@ function createWorld(){
   function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
   // Figurative night skyline and warm city windows. No third-party models.
   const city=[m(0x243942),m(0x2e4148),m(0x344a4d),m(0x3b5354)];
-  for(let x=-26;x<=27;x+=2.05){
+  for(let x=-26;x<=27;x+=lowDetail?3.55:2.05){
     const w=1.1+rnd()*.82,d=1.25+rnd(),h=1.85+rnd()*4.9,z=-13-rnd()*3.0;
     box(scene,[w,h,d],[x,h*.5-2.35,z],city[Math.floor(rnd()*city.length)],-21);
-    for(let j=0;j<Math.min(4,h/.75);j++) {
+    for(let j=0;j<Math.min(lowDetail?2:4,h/.75);j++) {
       const row=rnd()>.52?palette.amber:flat(0x758f7c);
       for(let i=0;i<2;i++)if(rnd()>.32)box(scene,[.15,.12,.016],[x+(i-.5)*w*.44,-1.65+j*.72,z+d*.5+.015],row,-20);
     }
@@ -86,7 +90,7 @@ function createWorld(){
   const moon=mesh(scene,new T.SphereGeometry(1.42,20,12),[2.7,9.4,-23],flat(0xf4d69b),-25);
   moon.scale.y=1.02;
   const starMat=flat(0xbad1b0);
-  for(let i=0;i<26;i++){
+  for(let i=0;i<(lowDetail?12:26);i++){
     const x=(rnd()-.5)*67,y=4+rnd()*16;
     if(Math.hypot(x-2.7,y-9.4)>2.10)box(scene,[.035+rnd()*.06,.045,.02],[x,y,-30],starMat,-26);
   }
@@ -188,10 +192,13 @@ function createWorld(){
   box(scene,[.22,.022,.57],[-.45,-.136,2.93],palette.dust,-8);
   box(scene,[.57,.022,.22],[-.45,-.136,2.93],palette.dust,-8);
 
-  const brandProps={T,scene,box,cyl,mesh,group,m,flat},brandMotion=[],renderedBrands=new Set();
-  function addBrand(id){if(renderedBrands.has(id))return;renderedBrands.add(id);brandMotion.push(placeSocial(brandProps,id));}
-  const district=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,software,socialSign:item=>addBrand(item.id)});
-  for(const id of Object.keys(SOCIAL))addBrand(id);
+  function populateYard({scene, group}){
+    const props={T,scene,box,cyl,mesh,group,m,flat};
+    const jobs=Object.keys(SOCIAL).map(id=>placeSocial(props,id));
+    return (now,motion)=>{if(motion)for(const animate of jobs)animate(now);};
+  }
+  const district=addDistrict({T,scene,box,cyl,mesh,group,m,flat,palette,badge,sign,anchor,
+    software,lowDetail,lazy:true,socialSign:()=>{},populateYard});
   // Hovering signal cart. The blue cabin and amber headlamps remain legible from the overhead camera.
   const cart=group([START.x,0,START.z]);
   const cartBody=box(cart,[.66,.23,.89],[0,.16,0],palette.orange,4);
@@ -224,8 +231,8 @@ function createWorld(){
   const pools=[pool(1.78,.46,4.16,orangeGlow),pool(-4.91,.13,3.5,greenGlow),pool(14.72,2.0,4.0,greenGlow),pool(-14.7,1.25,4.9,orangeGlow)];
   const lantern=new T.PointLight(0xffad65,15,8,2);lantern.position.set(1.93,2.02,-.41);scene.add(lantern);
   const crtLight=new T.PointLight(0x8be5aa,8.0,5.8,2);crtLight.position.set(-.2,2.51,.34);scene.add(crtLight);
-  const receiverLight=new T.PointLight(0x71d7c7,10.5,7,2);receiverLight.position.set(14.6,2,1.25);scene.add(receiverLight);
-  const cartLight=new T.PointLight(0xffb96f,4.2,2.8,2);cartLight.position.set(0,.14,-.54);cart.add(cartLight);
+  const receiverLight=new T.PointLight(0x71d7c7,10.5,7,2);receiverLight.position.set(14.6,2,1.25);if(!lowDetail)scene.add(receiverLight);
+  const cartLight=new T.PointLight(0xffb96f,4.2,2.8,2);cartLight.position.set(0,.14,-.54);if(!lowDetail)cart.add(cartLight);
   const beacon=group([-.42,.10,2.93]);
   const led=cyl(beacon,.05,.09,.07,[0,.08,0],palette.green,5,undefined,8);
   const rings=new T.Group();scene.add(rings);rings.position.set(START.x,-.144,START.z);
@@ -249,14 +256,33 @@ function createWorld(){
   };
   const current={az:.65,el:.49,dist:40.5,look:new T.Vector3()},goal={az:0,el:0,dist:0,look:new T.Vector3()};
   let station=document.body.dataset.station||"home", sizeW=0,sizeH=0, frame=0, firstFrame=true, moved=false, drag=null;
-  let arrival=null,drivingSound=0,cartYaw=0,steer=0,race;
+  let arrival=null,drivingSound=0,cartYaw=0,steer=0,race,slowPaints=0;
   let roaming=false, motion=!reduced.matches, ticks=0, lastTick=0, lastPaint=0, tourNumber=-1, wheelSum=0, wheelAt=0;
   const pos={...START}, velocity={x:0,z:0},driveSpeed=8.7;
   const pointerActions=new Map(),keyboardActions=new Map();
   const projected=new T.Vector3(),ray=new T.Raycaster(),cursor=new T.Vector2();
+  const startDriving=document.querySelector("#start-driving"), endDriving=document.querySelector("#end-driving");
+  const extra=document.querySelector("#drive-extra"), extraToggle=document.querySelector("#drive-options");
+  function closeExtra(){extra.dataset.open="false";extraToggle.setAttribute("aria-expanded","false");}
   function setRoaming(value){
     roaming=value;document.body.dataset.roaming=String(roaming);
+    if(!value)closeExtra();
   }
+  startDriving.addEventListener("click",()=>{
+    finishArrival(false);setRoaming(true);setDriveCamera();schedule();
+    pad[0].focus({preventScroll:true});
+  });
+  endDriving.addEventListener("click",()=>{
+    clearInput();setMap(false);choose("home");
+    startDriving.focus({preventScroll:true});
+  });
+  extraToggle.addEventListener("click",()=>{
+    const open=extra.dataset.open!=="true";extra.dataset.open=String(open);
+    extraToggle.setAttribute("aria-expanded",String(open));
+  });
+  extra.addEventListener("click",e=>{
+    if(e.target.closest("button")){closeExtra();if(smallScreen.matches)extraToggle.focus({preventScroll:true});}
+  });
   function setDriveCamera(){
     goal.el=.48;goal.dist=innerWidth<=760?21.3:17.7;
     goal.look.set(pos.x,innerWidth<=760?-.4:.45,pos.z-.85);
@@ -275,13 +301,13 @@ function createWorld(){
       goal.look.z=station==="home"?.60:profile.look[2];
       goal.dist=station==="home"?(innerHeight>700?41.5:36):profile.dist+2;
     }
-    if(immediate||reduced.matches){current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);}
+    if(immediate||reduced.matches||(lowDetail&&current.look.distanceTo(goal.look)>14)){current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);}
     updateNearest();schedule();
   }
   function beginArrival(){
     if(reduced.matches||location.hash&&location.hash!=="#home")return false;
     try{if(sessionStorage.getItem("night-shift-arrival-v5"))return false;}catch{}
-    arrival={start:performance.now(),end:3450};
+    arrival={start:performance.now(),end:lowDetail?1800:3450};
     document.body.classList.add("arriving");film.hidden=false;
     return true;
   }
@@ -299,9 +325,9 @@ function createWorld(){
     const t=Math.min(1,(time-arrival.start)/arrival.end), ease=t*t*(3-2*t), narrow=innerWidth<=760;
     current.az=1.14+(.27-1.14)*ease;
     current.el=.84+(.48-.84)*ease;
-    current.dist=(narrow?53:60)+((narrow?21.3:17.7)-(narrow?53:60))*ease;
+    current.dist=(narrow?27:60)+((narrow?21.3:17.7)-(narrow?27:60))*ease;
     current.look.set(
-      (narrow?10:15)+(pos.x-(narrow?10:15))*ease,
+      (narrow?3:15)+(pos.x-(narrow?3:15))*ease,
       3.7+((narrow?-.4:.45)-3.7)*ease,
       -7+(pos.z-.85+7)*ease
     );
@@ -309,19 +335,37 @@ function createWorld(){
   }
   skipIntro.addEventListener("click",()=>{finishArrival();document.querySelector(".wordmark")?.focus({preventScroll:true});});
   reduced.addEventListener("change",()=>{if(reduced.matches)finishArrival();});
+  const ownsLayer={about:"west",contact:"east",links:"yard",garage:"garage",radio:"radio",field:"field",lookout:"race",pocket:"pocket",chess:"chess"};
   function render(){
-    const height=sizeH||innerHeight,width=sizeW||innerWidth;cam.aspect=width/height;
+    const center=station==="home"?(roaming||race?.active()?pos:START):goal.look;
+    const anchorPoint=lowDetail&&station!=="home"?goal.look:current.look;
+    if(updateLocality(district,center,anchorPoint,{radius:lowDetail?7.3:12,margin:4})||!world.dataset.activeDistricts){
+      const layers=[...district.layers.values()];
+      world.dataset.activeDistricts=layers.filter(layer=>layer.active).map(layer=>layer.id).join(" ");
+      world.dataset.builtDistricts=layers.filter(layer=>layer.root).length;
+    }
+    const paintAt=performance.now(),height=sizeH||innerHeight,width=sizeW||innerWidth;cam.aspect=width/height;
     const horizontal=Math.cos(current.el)*current.dist;
     cam.position.set(current.look.x+Math.sin(current.az)*horizontal,current.look.y+Math.sin(current.el)*current.dist,current.look.z+Math.cos(current.az)*horizontal);
     cam.lookAt(current.look);cam.updateProjectionMatrix();cam.updateMatrixWorld();
     display.render(scene,cam);
-    const labels=[];
+    if(lowDetail){
+      const cost=performance.now()-paintAt;
+      slowPaints=cost>28?slowPaints+1:Math.max(0,slowPaints-1);
+      if(slowPaints>=5&&renderScale>.72){
+        slowPaints=0;renderScale=Math.max(.72,renderScale-.12);
+        display.setPixelRatio(renderScale);display.setSize(width,height,false);
+      }
+    }
+    const labels=[];const closest=height&&width<=760&&roaming?(nearestStation(pos,4.2)?.id||""):null;
     for(const link of markers){
-      const set=anchors[link.dataset.marker];if(!set)continue;
+      const id=link.dataset.marker;
+      const set=anchors[id], layer=ownsLayer[id];
+      if(!set||(layer&&!district.layers.get(layer)?.active)||(width<=760&&(roaming?closest!==id:!["projects","writing"].includes(id)))){link.hidden=true;continue;}
       projected.copy(set).project(cam);
       const x=(projected.x*.5+.5)*width,y=(.5-projected.y*.5)*height;
       const narrow=width<=760,pad=narrow?58:74;
-      const shown=x>(narrow?-22:pad)&&x<width+(narrow?22:-pad)&&y>73&&y<height-47&&projected.z<1;
+      const shown=x>(narrow?-22:pad)&&x<width+(narrow?22:-pad)&&y>73&&y<height-(narrow?roaming?125:190:47)&&projected.z<1;
       link.hidden=!shown;
       if(shown)labels.push({link,x:T.MathUtils.clamp(x,pad,width-pad),y});
     }
@@ -384,8 +428,9 @@ function createWorld(){
   }
   function tick(now){
     frame=0;
-    const dt=lastTick?Math.min((now-lastTick)/1e3,.065):1/60;lastTick=now;
-    if(arrival){arrivalFrame(now);render();lastPaint=now;ticks++;if(arrival)schedule();return;}
+    const dt=lastTick?Math.min((now-lastTick)/1e3,.085):1/60;lastTick=now;
+    const canPaint=!lowDetail||ticks===0||now-lastPaint>=32;
+    if(arrival){if(canPaint){arrivalFrame(now);render();lastPaint=now;ticks++;}if(arrival)schedule();return;}
     const seconds=now/1000, actions=effectiveActions();
     const driving=station==="home"&&mapPanel.hidden&&(actions.size>0||Math.hypot(velocity.x,velocity.z)>=.12);
     let moved=0;
@@ -409,16 +454,14 @@ function createWorld(){
       receiverLight.intensity=10.5+Math.sin(seconds*1.18)*1.55;
       crtLight.intensity=8+Math.sin(seconds*2.2)*.7;
       for(let i=0;i<pools.length;i++)pools[i].opacity=.78+Math.sin(seconds*(1.05+i*.19)+i)*.13;
-      if(typeof district==="function")district(now,true);
-      else district?.animate?.(now,true);
-      for(const animate of brandMotion)animate(now);
+      if(canPaint)district.animate(now,true);
       race?.animate(now,true);
     }
-    const idlePaint=motion&&station==="home"&&(now-lastPaint>(software?115:42));
-    if(driving||cameraMoving||Math.abs(delta)>.024||idlePaint||ticks===0){render();lastPaint=now;ticks++;}
+    const idlePaint=motion&&station==="home"&&mapPanel.hidden&&!lowDetail&&now-lastPaint>55;
+    if(canPaint&&(driving||cameraMoving||Math.abs(delta)>.024||idlePaint||ticks===0)){render();lastPaint=now;ticks++;}
     if(driving||cameraMoving||Math.abs(delta)>.024) schedule();
-    else if(motion&&station==="home"){
-      clearTimeout(idleTimer);idleTimer=setTimeout(schedule,software?115:42);
+    else if(motion&&!lowDetail&&station==="home"&&mapPanel.hidden){
+      clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);
     }else{
       // Flush the final camera pose on reduced-motion or after a paused transition.
       current.az=goal.az; current.el=goal.el; current.dist=goal.dist; current.look.copy(goal.look); render();
@@ -438,7 +481,8 @@ function createWorld(){
       render();schedule();
     }
   }
-  new ResizeObserver(resize).observe(view);
+  if("ResizeObserver" in window)new ResizeObserver(resize).observe(view);
+  else window.addEventListener("resize",resize,{passive:true});
   window.addEventListener("stationchange",event=>{
     clearInput();
     setMap(false);choose(event.detail);
@@ -446,6 +490,7 @@ function createWorld(){
   function setMap(open){
     if(open)clearInput();
     mapPanel.hidden=!open;
+    if(open){closeExtra();clearTimeout(idleTimer);}else schedule();
     reset.setAttribute("aria-expanded",String(open));
   }
   reset.addEventListener("click",()=>setMap(mapPanel.hidden));
@@ -468,6 +513,7 @@ function createWorld(){
         world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);
         updateMap();updateNearest();setRoaming(true);setDriveCamera();
         if(point.id==="links"){goal.look.set(.6,1.05,15.2);goal.dist=innerWidth<=760?24:23;goal.az=-.10;}
+        if(lowDetail){current.look.copy(goal.look);current.dist=goal.dist;current.az=goal.az;current.el=goal.el;}
         schedule();
       },{once:true});
       location.hash="home";
@@ -531,7 +577,12 @@ function createWorld(){
     const pos=surface.getBoundingClientRect();
     cursor.set((e.clientX-pos.left)/pos.width*2-1,1-(e.clientY-pos.top)/pos.height*2);
     ray.setFromCamera(cursor,cam);
-    return ray.intersectObjects(hit,false)[0]?.object?.userData?.action;
+    const visibleHits=hit.filter(object=>{
+      let cursor=object;
+      while(cursor.parent){cursor=cursor.parent;}
+      return cursor===scene;
+    });
+    return ray.intersectObjects(visibleHits,false)[0]?.object?.userData?.action;
   }
   surface.addEventListener("pointerdown",e=>{
     if(!e.isPrimary||e.button!==0||station!=="home"||!mapPanel.hidden)return;

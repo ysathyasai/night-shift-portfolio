@@ -27,8 +27,10 @@ export function chessPGN(ply){
 export function nextChessPly(ply,entry){
   return CHESS_MOVES[ply]?.san===entry.trim()?ply+1:ply;
 }
-function mount(doc){
+export function mount(doc){
   const pocket=doc.querySelector("#pocket-replay");
+  if(!pocket||!doc.querySelector("#chess-board")||pocket.dataset.ready)return;
+  pocket.dataset.ready="true";
   let stage=0;
   const stageButtons=[...pocket.querySelectorAll("[data-pocket-step]")];
   const showStage=()=>{
@@ -96,4 +98,3 @@ function mount(doc){
   });
   renderChess();
 }
-if(typeof document!=="undefined")mount(document);

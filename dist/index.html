@@ -15,13 +15,13 @@
 <link rel="stylesheet" href="maker.css">
 <link rel="stylesheet" href="race.css">
 <link rel="stylesheet" href="retro-nav.css">
+<link rel="stylesheet" href="mobile.css">
 <script src="config.js" defer></script><script src="app.js" defer></script>
 <script type="module" src="world.mjs"></script>
 <script type="module" src="workbench.mjs"></script>
 <script type="module" src="station-audio.mjs"></script>
 <script type="module" src="places.mjs"></script>
-<script type="module" src="journey.mjs"></script>
-<script type="module" src="maker.mjs"></script>
+<script type="module" src="exhibits.mjs"></script>
 <script type="module" src="retro-nav.mjs"></script>
 </head>
 <body>
@@ -54,10 +54,11 @@
 <div class="hero-kicker"><span></span> Hyderabad, IN</div>
 <h1>Yejju<br><em>Sathya Sai.</em></h1>
 <p>Second-year CSM student at VNRVJIET. I build student tools, experiment with Linux on a phone, and write about what I learn.</p>
-<div class="hero-links"><a href="#projects">View my work</a><a href="#pocket">Explore Maker Mile</a></div>
+<div class="hero-links"><a href="#projects">View my work</a><a class="hero-mile" href="#pocket">Explore Maker Mile</a><button id="start-driving" class="utility" type="button">Drive the rooftops <span aria-hidden="true">↗</span></button></div>
 </div>
 <div class="world-controls" aria-label="Workshop controls">
-<div class="control-meta"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button></div>
+<button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
+<div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="end-driving" class="utility" type="button">Back to welcome</button></div>
 <div class="drive-bar">
 <div class="dpad" aria-label="Move the cart">
 <button data-drive="forward" type="button" aria-label="Move forward">↑</button>
