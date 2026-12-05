@@ -98,13 +98,19 @@ with sync_playwright() as p:
             x, y = [round(pad[a] + pad[b] / 2) for a, b in [("x", "width"), ("y", "height")]]
             cdp = page.context.new_cdp_session(page)
             cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
-            page.wait_for_timeout(300)
-            cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
         else:
             page.keyboard.down("w")
-            page.wait_for_timeout(300)
-            page.keyboard.up("w")
-        page.wait_for_function("(x)=> Number(document.querySelector('#world').dataset.cartZ) < x - 0.10", arg=before)
+        try:
+            page.wait_for_function(
+                "(x)=> Number(document.querySelector('#world').dataset.cartZ) < x - 0.10",
+                arg=before, polling=50, timeout=7000,
+            )
+        finally:
+            if touch:
+                cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+                cdp.detach()
+            else:
+                page.keyboard.up("w")
         if not touch:
             page.keyboard.press("c")
             assert drive.get_attribute("data-camera") == "close"
