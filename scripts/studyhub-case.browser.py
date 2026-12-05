@@ -68,4 +68,23 @@ with sync_playwright() as p:
     expect(case.get_by_text("Key development contributor", exact=True)).to_be_visible()
     expect(case.get_by_role("link", name="Android release")).to_be_visible()
     print("Static case fallback passed", flush=True)
+    for enhanced in (True, False):
+        page = browser.new_page(viewport={"width": 320, "height": 640}, has_touch=True, is_mobile=True)
+        requests = []
+        page.on("request", lambda request: requests.append(request.url))
+        if not enhanced:
+            page.route("**/workbench.mjs?*", lambda route: route.abort())
+        page.goto(base + "#projects/night-shift", wait_until="domcontentloaded")
+        case = page.locator(".wb-case" if enhanced else ".night-shift-case")
+        for name, path in (
+            ("Inspect the route planner", "wayfind.mjs"),
+            ("Inspect the garage loader", "garage-start.js"),
+            ("Inspect the resolution controller", "quality.mjs"),
+        ):
+            link = case.get_by_role("link", name=name, exact=True)
+            expect(link).to_be_visible()
+            expect(link).to_have_attribute("href", f"https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/{path}")
+        assert not any("world.mjs" in u or "/vendor/three" in u for u in requests), requests
+        page.close()
+    print("Night Shift source links work in enhanced and static cases without loading 3D", flush=True)
     browser.close()
