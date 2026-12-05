@@ -19,10 +19,10 @@ const stops = Object.freeze([
   {
     date:"2025-11-23", label:"23 NOV 2025", tag:"Team capstone", title:"Development and documentation on StudyHub",
     summary:"Our capstone brought notes, tasks, and a timetable into one Flutter app.",
-    detail:"The date marks the public repository’s initial commit, not when we began the capstone. The team credits list my role as development and documentation.",
+    detail:"The date marks the public repository’s initial commit, not when we began the capstone. I contributed to development and wrote the setup, build, and usage guides.",
     links:[
-      ["See the team credits","https://github.com/ysathyasai/StudyHub#-project-team"],
-      ["See the initial commit","https://github.com/ysathyasai/StudyHub/commit/e53620ae"],
+      ["Read my StudyHub case study","#projects/studyhub"],
+      ["Inspect the notes service","https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/services/note_service.dart"],
     ],
   },
   {

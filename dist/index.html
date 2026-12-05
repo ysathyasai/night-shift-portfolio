@@ -63,11 +63,11 @@
 <link rel="stylesheet" href="portfolio.css?v=work-peers1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
-<script src="config.js" defer></script><script src="app.js?v=chat-lazy1" defer></script>
+<script src="config.js" defer></script><script src="app.js?v=studyhub-source1" defer></script>
 <script src="garage-start.js?v=route-cancel1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
-<script type="module" src="exhibits.mjs?v=chess-controls1"></script>
+<script type="module" src="exhibits.mjs?v=studyhub-source1"></script>
 <script type="module" src="retro-nav.mjs?v=unified1"></script>
 </head>
 <body data-station="home" data-home-view="portfolio" data-drive-requested="false">
@@ -237,6 +237,7 @@
 </div>
 <p class="subtitle">One place to plan a week of college.</p>
 <p>StudyHub brings notes, deadlines, and class schedules together instead of keeping them in separate apps.</p>
+<p class="studyhub-implementation"><strong>How the notes feature works:</strong> The app initializes Firebase at startup. The notes service filters the Firestore query by user ID, then listens for updates as a stream.</p>
 <dl><div><dt>Stack</dt><dd>Flutter, Dart, Firebase</dd></div></dl>
 <section class="studyhub-contributions" aria-label="My StudyHub contributions">
 <h4>What I documented</h4>
@@ -245,7 +246,7 @@
 <li><strong>Use the app.</strong> I documented how to sign in, create notes, manage tasks, and use the timetable.</li>
 </ul>
 </section>
-<div class="project-proof-links studyhub-proof-links"><a class="project-link" href="https://github.com/adithyasrivatsa/StudyHub/commit/5f86d951a3ccb1edcddfbf98fe83d6ad8893f982#diff-b335630551682c19a781afebcf4d07bf978fb1f8ac04c6bf87428ed5106870f5">My README changes <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub">Android release <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub">Team source <span class="studyhub-arrow" aria-hidden="true"></span></a></div>
+<div class="project-proof-links studyhub-proof-links"><a class="project-link" href="https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/main.dart">Flutter startup <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub">Android release <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/services/note_service.dart">Firestore notes <span class="studyhub-arrow" aria-hidden="true"></span></a></div>
 </div>
 <div class="studyhub-gallery" aria-label="StudyHub app screenshots">
 <p class="studyhub-gallery-label">App screenshots · Desktop capstone build</p>

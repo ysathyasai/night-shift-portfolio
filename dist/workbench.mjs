@@ -5,7 +5,7 @@ const projects = [
     line: "One place to plan a week of college.",
     detail: "StudyHub brings notes, deadlines, and class schedules together instead of keeping them in separate apps.",
     stack: ["Flutter", "Dart", "Firebase"],
-    url: "https://github.com/ysathyasai/StudyHub", urlLabel: "Open source repository",
+    url: "https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/main.dart", urlLabel: "Flutter startup",
     evidence: "https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub",
     evidenceLabel: "Android release",
     preview: "Reconstructed interface · sample data · not the live app",
@@ -168,7 +168,7 @@ const start = () => {
       const role = studyhubCase && proof.querySelector(".studyhub-role");
       if (role) caseArea.querySelector(".wb-role-slot").append(role.cloneNode(true));
       const selectors = studyhubCase
-        ? [".studyhub-contributions", ".studyhub-proof-links", ".studyhub-gallery"]
+        ? [".studyhub-implementation", ".studyhub-contributions", ".studyhub-proof-links", ".studyhub-gallery"]
         : [".build-decisions", ".night-shift-art"];
       for (const selector of selectors) {
         const piece = proof.querySelector(selector);
