@@ -267,9 +267,9 @@
 <p>I built the garage as an optional WebGL2 layer. The portfolio and station deep links render from the same HTML, so reading a case study never requires downloading the driving engine.</p>
 <dl><div><dt>Stack</dt><dd>JavaScript, Three.js, WebGL</dd></div><div><dt>Scope</dt><dd>12 stations, keyboard and touch</dd></div></dl>
 <ul class="build-decisions">
-<li><strong>Routing and driving share one collision map.</strong> An A* search builds a route on a half-unit grid from the truck’s drivable surfaces. Segment checks simplify the route without cutting through obstacles or crossing roof gaps.</li>
-<li><strong>Keep Three.js off the reading path.</strong> The welcome screen uses a static illustration; tapping Start engine loads the renderer. Station pages load their own modules and styles only when opened.</li>
-<li><strong>Cut rendering cost before cutting visibility.</strong> Nearby districts add detail as the truck approaches while distant landmarks stay visible. Sustained slow frames reduce the backing canvas resolution without changing the Middle camera or its view.</li>
+<li><strong>Routing and driving share one collision map.</strong> An A* search builds a route on a half-unit grid from the truck’s drivable surfaces. Segment checks simplify the route without cutting through obstacles or crossing roof gaps. <a href="https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/wayfind.mjs">Inspect the route planner</a>.</li>
+<li><strong>Keep Three.js off the reading path.</strong> The welcome screen uses a static illustration; tapping Start engine loads the renderer. Station pages load their own modules and styles only when opened. <a href="https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/garage-start.js">Inspect the garage loader</a>.</li>
+<li><strong>Cut rendering cost before cutting visibility.</strong> Nearby districts add detail as the truck approaches while distant landmarks stay visible. Sustained slow frames reduce the backing canvas resolution without changing the Middle camera or its view. <a href="https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/quality.mjs">Inspect the resolution controller</a>.</li>
 </ul>
 <a class="project-link" href="https://github.com/ysathyasai/night-shift-portfolio">Read the Night Shift source</a>
 </div>
