@@ -496,11 +496,12 @@ async function createWorld(){
     roaming=value;document.body.dataset.roaming=String(roaming);beam.visible=lampsOn&&roaming&&!crash;
     if(!value)closeExtra();
   }
-  window.addEventListener("nightshift:start-drive",()=>{
+  function startDrive(){
     goal.az=0;goal.el=cameraPresets[cameraMode].el;setRoaming(true);setDriveCamera();
     current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     updateNearest();render();schedule();
-  });
+  }
+  window.addEventListener("nightshift:start-drive",startDrive);
   function hideDrive(){
     clearInput();guide?.cancel();race?.cancel();pendingRoute++;returnToDrive=false;setMap(false);setRoaming(false);
     clearTimeout(idleTimer);
@@ -852,7 +853,10 @@ async function createWorld(){
     else choose(station,true);
     if(firstFrame){
       firstFrame=false;
-      render();schedule();
+      // An explicit launch should submit the driving camera, not a hidden overview.
+      if(station==="home"&&document.body.dataset.homeView==="garage"&&
+        document.body.dataset.driveRequested==="true")startDrive();
+      else {render();schedule();}
     }
   }
   if("ResizeObserver" in window)new ResizeObserver(resize).observe(view);
