@@ -37,19 +37,26 @@ Clone the repository and serve the static files over HTTP. No npm install or bun
 ```sh
 git clone https://github.com/ysathyasai/night-shift-portfolio.git
 cd night-shift-portfolio
-python3 -m http.server 4173 --directory dist
+python -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-Open <http://localhost:4173>. In another terminal, use Node.js 22 for the tests. The browser checks need Python Playwright and its Chromium browser.
+Open <http://127.0.0.1:4173>. Use `python3` in place of `python` if that is your Python 3 command.
+
+## Run the checks
+
+Run these commands from the repository root in PowerShell, Bash, or a similar shell. Use Node.js 22 and Python 3. The browser runner starts its own local server and shuts it down when the checks finish. No deploy credentials are needed.
 
 ```sh
-node --test scripts/*.test.mjs
-python -m pip install playwright
+node scripts/prepare-site.mjs
+node --test "scripts/*.test.mjs"
+python -m pip install playwright==1.62.0
 python -m playwright install chromium
-for test in scripts/*.browser.py; do
-  python "$test" http://localhost:4173 || exit 1
-done
+python scripts/run-browser-checks.py
 ```
+
+On Linux, use `python -m playwright install --with-deps chromium` if system libraries are missing. On Windows, if Node reports a permissions error while creating the deployment test’s symlink fixture, run the Node tests in WSL or on Linux instead.
+
+The [GitHub Actions workflow](.github/workflows/portfolio-checks.yml) runs the build, Node tests, and the same Chromium suites on pull requests targeting `main` and when changes land on `main`. Browser tests use a local static server and mock the contact form and chatbot requests.
 
 ## How it works
 
