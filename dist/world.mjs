@@ -84,7 +84,7 @@ async function createWorld(){
   let cityscape, shore, shoreTimer, cityRequest, shoreRequest;
   let surfaceSpeed=()=>1;
   function loadShore(){
-    shoreRequest ??= import("./shore.mjs?v=garage2").then(({createShore,shoreSpeed})=>{
+    shoreRequest ??= import("./shore.mjs?v=shared-roads1").then(({createShore,shoreSpeed})=>{
       shore=createShore({T,scene,box,mesh,flat,m,lowDetail});
       surfaceSpeed=shoreSpeed;world.dataset.shore="ready";render();schedule();
     }).catch(error=>console.warn("Optional lakeside scenery could not load",error));
@@ -902,7 +902,7 @@ async function createWorld(){
     const request=++pendingRoute, submit=routeForm.querySelector("button");
     submit.disabled=true;routeError.hidden=true;
     try{
-      guideLoad??=import("./route-guide.mjs?v=terminal1");
+      guideLoad??=import("./route-guide.mjs?v=shared-roads1");
       const mod=await guideLoad;
       if(request!==pendingRoute)return false;
       guide??=mod.createRouteGuide({T,scene,mesh,flat,schedule,openStation:id=>{location.hash=id;}});

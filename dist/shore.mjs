@@ -1,4 +1,4 @@
-import {SHORE_CONNECTOR, SHORE_GROUND} from "./roam.mjs?v=garage2";
+import {SHORE_CONNECTOR, SHORE_GROUND} from "./roam.mjs?v=nitro2";
 
 const grassLeft=23.8, grassRight=29.0, grassNorth=15.1, grassSouth=24.1;
 const sandLeft=32.4;

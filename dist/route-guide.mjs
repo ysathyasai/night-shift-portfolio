@@ -1,4 +1,4 @@
-import {findRoute,traceRoute,atDistance} from "./wayfind.mjs?v=terminal1";
+import {findRoute,traceRoute,atDistance} from "./wayfind.mjs?v=shared-roads1";
 export function createRouteGuide({T,scene,mesh,flat,schedule,openStation}){
   const hud=document.querySelector("#route-hud"), name=hud.querySelector("strong"),
     caption=hud.querySelector("#route-remaining"), arrow=hud.querySelector("#route-arrow"),
