@@ -63,7 +63,7 @@
 <link rel="stylesheet" href="portfolio.css?v=work-peers1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
-<script type="module" src="portfolio-chat.mjs?v=dude1"></script>
+<script type="module" src="portfolio-chat.mjs?v=compatible1"></script>
 <script src="config.js" defer></script><script src="app.js?v=exhibit-styles1" defer></script>
 <script src="garage-start.js?v=frame-pass1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
@@ -135,7 +135,7 @@
 <div class="hero folio-intro-copy">
 <div class="hero-kicker"><span aria-hidden="true"></span> Developer portfolio / Hyderabad, IN</div>
 <h1 id="folio-title">Yejju<br> <em>Sathya Sai</em></h1>
-<p>I build student tools, turn Android phones into Linux labs, and write about what I learn.</p>
+<p>I build Flutter apps, experiment with Linux on Android, and write setup guides others can follow.</p>
 <p class="folio-school">Computer Science (AI &amp; ML) student at VNRVJIET.</p>
 <p id="garage-load-status" class="garage-load-status" role="status" hidden></p>
 <div class="hero-links"><a href="#projects">View my work</a><a class="hero-contact" href="#contact">Contact me <span class="folio-arrow" aria-hidden="true"></span></a><button class="chat-launch" data-chat-launch type="button" aria-haspopup="dialog" hidden>Ask the portfolio</button></div>
@@ -154,10 +154,10 @@
 <section id="selected-work" class="folio-section" aria-labelledby="folio-work-title">
 <div class="folio-section-head"><div><p class="label">Portfolio</p><h2 id="folio-work-title">Selected work</h2></div><a href="#projects" class="folio-link">All projects <span class="folio-arrow" aria-hidden="true"></span></a></div>
 <div class="folio-work-grid">
-<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">01</span><p class="label">Team capstone</p><h3><a href="#projects/studyhub" aria-label="Read the StudyHub case study">StudyHub <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>A student workspace I helped build for notes, deadlines, and class schedules.</p><span class="folio-stack">Flutter · Dart · Firebase</span></article>
-<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">02</span><p class="label">Open-source documentation</p><h3><a href="#projects/termux">Termux Guide <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>Set up an Android phone for command-line development.</p><span class="folio-stack">Linux · Android · Shell</span></article>
-<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">03</span><p class="label">Monad Blitz hackathon</p><h3><a href="#projects/impactvault">ImpactVault <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>A team prototype for tracking what happens after a donation.</p><span class="folio-stack">Next.js · Solidity · IPFS</span></article>
-<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">04</span><p class="label">Python mini-project</p><h3><a href="#projects/chess">Terminal Chess <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>Keyboard-first chess with move validation, undo, and PGN exports.</p><span class="folio-stack">Python · python-chess</span></article>
+<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">01</span><p class="label">Team capstone</p><h3><a href="#projects/studyhub" aria-label="Read the StudyHub case study">StudyHub <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>I helped build a Flutter workspace for notes, deadlines, and timetables, and wrote its Firebase setup and Android build guides.</p><span class="folio-stack">Flutter · Dart · Firebase</span></article>
+<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">02</span><p class="label">Open-source documentation</p><h3><a href="#projects/termux">Termux Guide <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>I organized the guide into task-based recipes for installing packages, configuring shells, and setting up Git and language runtimes.</p><span class="folio-stack">Linux · Android · Shell</span></article>
+<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">03</span><p class="label">Monad Blitz hackathon</p><h3><a href="#projects/impactvault">ImpactVault <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>Our team linked donation activity on Monad Testnet to submitted evidence, keeping community attestations separate from the transfer record.</p><span class="folio-stack">Next.js · Solidity · IPFS</span></article>
+<article class="folio-work-item"><span class="folio-work-no" aria-hidden="true">04</span><p class="label">Python mini-project</p><h3><a href="#projects/chess">Terminal Chess <span class="folio-arrow" aria-hidden="true"></span></a></h3><p>I used python-chess to validate moves and built a terminal interface with algebraic notation, undo, and PGN export.</p><span class="folio-stack">Python · python-chess</span></article>
 </div>
 </section>
 <section class="folio-section folio-now" aria-label="Writing, practice and contact">
@@ -263,13 +263,13 @@
 <article class="feature night-shift-case" id="project-night-shift" aria-labelledby="night-shift-case-title">
 <div class="feature-copy">
 <p class="label">Interactive web portfolio</p><h3 id="night-shift-case-title">Night Shift</h3>
-<p class="subtitle">A portfolio you can drive through, with a fast way straight to the work.</p>
-<p>I wanted people to explore a small night city, without making anyone play a game to read my projects. The same work is available from the station menu and the 3D-free Projects view.</p>
+<p class="subtitle">A Three.js driving game and a static portfolio that share the same project routes.</p>
+<p>I built the garage as an optional WebGL2 layer. The portfolio and station deep links render from the same HTML, so reading a case study never requires downloading the driving engine.</p>
 <dl><div><dt>Stack</dt><dd>JavaScript, Three.js, WebGL</dd></div><div><dt>Scope</dt><dd>12 stations, keyboard and touch</dd></div></dl>
 <ul class="build-decisions">
-<li><strong>Use the actual roads.</strong> The tour plans routes against the same collision map the truck uses. Make a wrong turn and it can recalculate.</li>
-<li><strong>Open in the garage without blocking the work.</strong> The garage starts with lightweight artwork while the renderer loads. Direct station links and the static portfolio don’t need it.</li>
-<li><strong>Scale down the rendering work.</strong> The lighter mode caps render resolution, keeps distant roads visible with simple shapes, and pauses unnecessary redraws. The readable portfolio stays available if WebGL2 is unavailable.</li>
+<li><strong>Routing and driving share one collision map.</strong> An A* search builds a route on a half-unit grid from the truck’s drivable surfaces. Segment checks simplify the route without cutting through obstacles or crossing roof gaps.</li>
+<li><strong>Keep Three.js off the reading path.</strong> The welcome screen uses a static illustration; tapping Start engine loads the renderer. Station pages load their own modules and styles only when opened.</li>
+<li><strong>Cut rendering cost before cutting visibility.</strong> Nearby districts add detail as the truck approaches while distant landmarks stay visible. Sustained slow frames reduce the backing canvas resolution without changing the Middle camera or its view.</li>
 </ul>
 <a class="project-link" href="https://github.com/ysathyasai/night-shift-portfolio">Read the Night Shift source</a>
 </div>
