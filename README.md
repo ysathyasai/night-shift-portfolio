@@ -40,13 +40,15 @@ cd night-shift-portfolio
 python3 -m http.server 4173 --directory dist
 ```
 
-Open <http://localhost:4173>. In another terminal, use Node.js 22 for the tests. The optional browser test needs Python Playwright and its Chromium browser.
+Open <http://localhost:4173>. In another terminal, use Node.js 22 for the tests. The browser checks need Python Playwright and its Chromium browser.
 
 ```sh
 node --test scripts/*.test.mjs
 python -m pip install playwright
 python -m playwright install chromium
-python scripts/garage-first.browser.py http://localhost:4173
+for test in scripts/*.browser.py; do
+  python "$test" http://localhost:4173 || exit 1
+done
 ```
 
 ## How it works
@@ -57,6 +59,19 @@ python scripts/garage-first.browser.py http://localhost:4173
 | [`dist/district.mjs`](dist/district.mjs), [`dist/locality.mjs`](dist/locality.mjs), and [`dist/quality.mjs`](dist/quality.mjs) | Nearby districts are built as you approach and cached for the return trip. Distant detail gives way to lightweight landmarks; the lighter mode caps pixel density and skips ambient redraws when idle. |
 | [`dist/roam.mjs`](dist/roam.mjs) and [`dist/wayfind.mjs`](dist/wayfind.mjs) | The truck and the route planner use the same road and collision data. No external maps API is needed. |
 | [`dist/workbench.mjs`](dist/workbench.mjs) and [`dist/portfolio-guide.mjs`](dist/portfolio-guide.mjs) | Project case studies and the public facts used by the chat and its static fallback. |
+
+### Three paths through the app
+
+```text
+index.html ── app.js (hash routing)
+  ├─ #portfolio, #projects/...  → HTML and on-demand exhibit modules
+  ├─ Start engine / #play       → garage-start.js → world.mjs → Three.js
+  └─ #chat                      → portfolio-chat.mjs → local guide or /api/portfolio-chat
+```
+
+- **Fast to read, richer when you drive.** Cold links to the portfolio and case studies make no Three.js requests. An explicit garage launch submits its first WebGL frame from the Middle driving camera. During play, the resolution controller lowers the backing canvas scale after sustained slow frames; it does not change camera framing. See the [startup check](scripts/garage-reveal.browser.py) and [resolution tests](scripts/quality.test.mjs).
+- **One collision model for the truck and map.** The route planner derives a 0.5-unit grid from the same driveable surfaces and obstacles used by the truck. A* searches the grid, then segment checks permit shortcuts only where the truck can actually travel. The [routing tests](scripts/wayfind.test.mjs) cover collision clearance and route progress.
+- **Two reply paths in Dude.** Suggested questions resolve locally, with no API call. For other questions, the Netlify function validates the request and asks Gemini for a plain-text answer and known source IDs. The browser maps those IDs to links from the shared source catalog and uses the offline guide if the request fails. The API key stays server-side. See the [function tests](scripts/portfolio-chat.test.mjs) and [browser compatibility check](scripts/chat-compat.browser.py).
 
 **Inspiration:** [Bruno Simon’s 3D portfolio](https://bruno-simon.com/) and [Aditya Ramesh’s portfolio](https://adeeteya.me/). Night Shift does not bundle their code, models, or soundtrack. [Three.js](dist/vendor/three.LICENSE) (MIT) and [chess.js](dist/chess-engine.LICENSE) (BSD-2-Clause) are vendored. Profile marks use [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0) and [Bootstrap Icons](https://github.com/twbs/icons) (MIT); trademarks remain with their respective owners.
 
