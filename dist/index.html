@@ -64,7 +64,7 @@
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
 <script src="config.js" defer></script><script src="app.js?v=chat-lazy1" defer></script>
-<script src="garage-start.js?v=first-drive1" defer></script>
+<script src="garage-start.js?v=parked-sharpness1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=focus1"></script>
@@ -268,7 +268,7 @@
 <ul class="build-decisions">
 <li><strong>Routing and driving share one collision map.</strong> An A* search builds a route on a half-unit grid from the truck’s drivable surfaces. Segment checks simplify the route without cutting through obstacles or crossing roof gaps. <a href="https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/wayfind.mjs">Inspect the route planner</a>.</li>
 <li><strong>Keep Three.js off the reading path.</strong> The welcome screen uses a static illustration; tapping Start engine loads the renderer. Station pages load their own modules and styles only when opened. <a href="https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/garage-start.js">Inspect the garage loader</a>.</li>
-<li><strong>Cut rendering cost before cutting visibility.</strong> Nearby districts add detail as the truck approaches while distant landmarks stay visible. Sustained slow frames reduce the backing canvas resolution without changing the Middle camera or its view. <a href="https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/quality.mjs">Inspect the resolution controller</a>.</li>
+<li><strong>Cut rendering cost before cutting visibility.</strong> Nearby districts add detail as the truck approaches while distant landmarks stay visible. Sustained CPU-side rendering cost lowers the backing canvas resolution without changing the Middle camera or its view. The resolution can recover during inexpensive draws while the truck is parked. <a href="https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/quality.mjs">Inspect the resolution controller</a>.</li>
 </ul>
 <a class="project-link" href="https://github.com/ysathyasai/night-shift-portfolio">Read the Night Shift source</a>
 </div>
