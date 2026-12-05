@@ -52,7 +52,7 @@ function openProject(note) {
       document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
   };
   if (note) requestAnimationFrame(scroll);
-  workbench ??= import("./workbench.mjs?v=studyhub-role1").catch(() => { workbench = null; });
+  workbench ??= import("./workbench.mjs?v=studyhub-source1").catch(() => { workbench = null; });
   if (note) workbench.then(scroll);
 }
 function route(focus = true) {
@@ -212,7 +212,7 @@ let chatModule;
 let chatOpener;
 const chatLoadStatus = document.querySelector("#chat-load-status");
 const chatLoadFallback = document.querySelector("#chat-load-fallback");
-const loadChat = () => chatModule ??= import("./portfolio-chat.mjs?v=chat-lazy1");
+const loadChat = () => chatModule ??= import("./portfolio-chat.mjs?v=studyhub-source1");
 async function loadChatStation() {
   chatLoadStatus.hidden = false;
   chatLoadStatus.textContent = "Loading Dude…";

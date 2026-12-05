@@ -22,7 +22,7 @@ function preload(page){
   if(page==="pocket"||page==="chess"){
     if(!maker)maker=import("./maker.mjs").then(mod=>mod.mount(document)).catch(()=>{maker=null;});
   }else if(page==="journey"&&!journey){
-    journey=import("./journey.mjs").catch(()=>{journey=null;});
+    journey=import("./journey.mjs?v=studyhub-source1").catch(()=>{journey=null;});
   }
 }
 function fromHash(value){return value?.replace(/^#/,"").split("/")[0];}
