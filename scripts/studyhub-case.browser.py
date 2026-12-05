@@ -11,6 +11,19 @@ args = parser.parse_args()
 base = args.url.rstrip("/") + "/"
 url = base + "#projects/studyhub"
 
+def check_evidence(case):
+    source = "https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/"
+    proof = case.locator(".studyhub-proof-links a")
+    assert {item.get_attribute("href") for item in proof.all()} == {
+        source + "main.dart",
+        source + "services/note_service.dart",
+        "https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub",
+    }
+    expect(case.get_by_text("How the notes feature works:", exact=True)).to_be_visible()
+    expect(case.get_by_role("link", name="Flutter startup", exact=True)).to_be_visible()
+    expect(case.get_by_role("link", name="Firestore notes", exact=True)).to_be_visible()
+
+
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=args.chromium, args=["--no-sandbox"])
     for width, height in ((1280, 800), (390, 844), (320, 640)):
@@ -27,10 +40,7 @@ with sync_playwright() as p:
         expect(role).to_be_in_viewport()
         expect(case.get_by_text("I played a major part", exact=False)).to_be_visible()
         expect(case.get_by_role("heading", name="What I documented")).to_be_visible()
-        assert case.get_by_role("link", name="My README changes").get_attribute("href").startswith(
-            "https://github.com/adithyasrivatsa/StudyHub/commit/5f86d951a3ccb1edcddfbf98fe83d6ad8893f982")
-        assert case.get_by_role("link", name="Android release").get_attribute("href") == (
-            "https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub")
+        check_evidence(case)
         for link in case.locator(".studyhub-proof-links a").all():
             assert link.bounding_box()["height"] >= 44
         gallery = case.locator(".studyhub-gallery")
@@ -66,8 +76,18 @@ with sync_playwright() as p:
     case = fallback.locator(".studyhub-case#project-studyhub")
     expect(case.get_by_role("heading", name="StudyHub", exact=True)).to_be_visible()
     expect(case.get_by_text("Key development contributor", exact=True)).to_be_visible()
-    expect(case.get_by_role("link", name="Android release")).to_be_visible()
+    check_evidence(case)
     print("Static case fallback passed", flush=True)
+    journey = browser.new_page(viewport={"width": 390, "height": 844})
+    journey.goto(base + "#journey", wait_until="domcontentloaded")
+    milestone = journey.get_by_text("Development and documentation on StudyHub", exact=True)
+    milestone.click()
+    expect(journey.get_by_role("link", name="Read my StudyHub case study")).to_have_attribute(
+        "href", "#projects/studyhub")
+    expect(journey.get_by_role("link", name="Inspect the notes service")).to_have_attribute(
+        "href", "https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/services/note_service.dart")
+    assert journey.get_by_role("link", name="See the team credits").count() == 0
+    journey.close()
     for enhanced in (True, False):
         page = browser.new_page(viewport={"width": 320, "height": 640}, has_touch=True, is_mobile=True)
         requests = []
