@@ -544,7 +544,7 @@ async function createWorld(){
     updateNearest();schedule();
   }
   const ownsLayer={about:"west",contact:"east",links:"yard",garage:"garage",radio:"radio",field:"field",lookout:"race",pocket:"pocket",chess:"chess"};
-  function render(){
+  function render(moving=Math.hypot(velocity.x,velocity.z)>=.12){
     if(document.body.hasAttribute("data-engine-unavailable")) return;
     const center=station==="home"?(roaming||race?.active()?pos:START):goal.look;
     const anchorPoint=lowDetail&&station!=="home"?goal.look:current.look;
@@ -594,7 +594,7 @@ async function createWorld(){
     if(world.dataset.overview!==overviewMode)world.dataset.overview=overviewMode;
     guide?.update(pos,current.az);
     display.render(scene,cam);
-    const changed=resolution.sample(performance.now()-paintAt,roaming);
+    const changed=resolution.sample(performance.now()-paintAt,moving);
     if(changed){
       display.setPixelRatio(resolution.scale);display.setSize(width,height,false);
       world.dataset.renderScale=resolution.scale.toFixed(2);
@@ -835,13 +835,13 @@ async function createWorld(){
       race?.animate(now,true);
     }
     const idlePaint=motion&&station==="home"&&mapPanel.hidden&&!lowDetail&&now-lastPaint>55;
-    if(canPaint&&(driving||crashFrame||propFrame.changed||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.changed||shoreUpdate?.animating||idlePaint||ticks===0)){render();lastPaint=now;ticks++;}
+    if(canPaint&&(driving||crashFrame||propFrame.changed||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.changed||shoreUpdate?.animating||idlePaint||ticks===0)){render(driving||crashFrame);lastPaint=now;ticks++;}
     if(driving||(crash&&!crash.settled&&roaming&&station==="home")||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating) schedule();
     else if(motion&&!lowDetail&&roaming&&station==="home"&&mapPanel.hidden){
       clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);
     }else{
       // Flush the final camera pose on reduced-motion or after a paused transition.
-      current.az=goal.az; current.el=goal.el; current.dist=goal.dist; current.look.copy(goal.look); render();
+      current.az=goal.az; current.el=goal.el; current.dist=goal.dist; current.look.copy(goal.look); render(driving||crashFrame);
     }
   }
   let idleTimer;
