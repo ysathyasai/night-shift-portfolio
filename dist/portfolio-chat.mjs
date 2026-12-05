@@ -21,6 +21,7 @@ let atStation = false;
 let nextReplyStyle = 0;
 const isOpen = () => dialog.open || atStation;
 const quickLabel = "Dude · prewritten";
+const requestTimeoutMs = 20_000;
 
 function updateBusy(value) {
   // aria-disabled keeps the currently focused button reachable.
@@ -78,7 +79,7 @@ async function ask(raw) {
     addMessage(quickLabel, quick.answer, quick.sourceIds);
     return;
   }
-  const request = new AbortController();
+  const request = { controller: new AbortController(), canceled: false, deadline: undefined };
   pending = request;
   updateBusy(true);
   let reply;
@@ -86,13 +87,16 @@ async function ask(raw) {
   try {
     if (staticOnly || !/^https?:$/.test(location.protocol)) throw new Error("Static site");
     const replyStyle = (nextReplyStyle++ % 4).toString();
+    // Keep the deadline active while reading the response body too. A deadline
+    // should show the offline guide; leaving the chat should show nothing.
+    request.deadline = setTimeout(() => request.controller.abort(), requestTimeoutMs);
     const response = await fetch("/api/portfolio-chat", {
       method: "POST",
       mode: "same-origin",
       credentials: "omit",
       cache: "no-store",
       headers: { "Content-Type": "application/json", "X-Portfolio-Reply-Style": replyStyle },
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(20000)]),
+      signal: request.controller.signal,
       body: JSON.stringify({ question }),
     });
     // Some static hosts return a custom HTML page instead of a JSON 404.
@@ -107,20 +111,25 @@ async function ask(raw) {
     reply = answer;
     if (answer.mode === "prewritten") label = quickLabel;
   } catch {
-    if (request.signal.aborted) return;
+    if (request.canceled) return;
     reply = guideReply(question);
     label = "Dude · offline guide";
   } finally {
+    clearTimeout(request.deadline);
     if (pending === request) {
       pending = undefined;
       updateBusy(false);
     }
   }
-  if (!request.signal.aborted && isOpen()) addMessage(label, reply.answer, reply.sourceIds);
+  if (!request.canceled && isOpen()) addMessage(label, reply.answer, reply.sourceIds);
 }
 
 function clearChat() {
-  pending?.abort();
+  if (pending) {
+    pending.canceled = true;
+    clearTimeout(pending.deadline);
+    pending.controller.abort();
+  }
   pending = undefined;
   updateBusy(false);
   form.reset();
