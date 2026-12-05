@@ -139,6 +139,18 @@ window.addEventListener("nightshift:world-unavailable", fallback);
 motionPreference.addEventListener?.("change", fallback);
 dataPreference.addEventListener?.("change", fallback);
 navigator.connection?.addEventListener?.("change", fallback);
+// Keep the deadline alive through the response body, including on older browsers.
+async function fetchJSON(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {...options, signal:controller.signal});
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const ghUser = "ysathyasai";
 const repoEndpoint = "https://api.github.com/users/" + ghUser + "/repos";
 const repoList = document.querySelector("#repo-list"), repoState = document.querySelector("#repo-state"), filter = document.querySelector("#repo-filter"), refresh = document.querySelector("#repo-refresh");
@@ -175,9 +187,7 @@ async function loadRepos(force = false) {
   try {
     const all = [];
     for (let page = 1; page <= 100; page++) {
-      const response = await fetch(repoEndpoint+"?type=owner&sort=created&direction=desc&per_page=100&page="+page,{headers:{Accept:"application/vnd.github+json"},signal:AbortSignal.timeout(8500)});
-      if (!response.ok) throw new Error("GitHub returned "+response.status);
-      const rows = await response.json();
+      const rows = await fetchJSON(repoEndpoint+"?type=owner&sort=created&direction=desc&per_page=100&page="+page,{headers:{Accept:"application/vnd.github+json"}},8500);
       if (!Array.isArray(rows)) throw new Error("Invalid GitHub response");
       all.push(...rows.filter(r=>r?.private!==true).map(cleanRepo).filter(Boolean));
       if (rows.length < 100) break;
@@ -185,7 +195,10 @@ async function loadRepos(force = false) {
     repoData = [...new Map(all.map(r=>[r.name,r])).values()];
     refreshed=Date.now(); source="Live from GitHub"; saveCache(repoData);
   } catch {
-    if (Array.isArray(saved?.items)) { repoData=saved.items; source="Showing the last loaded list. GitHub is unavailable."; }
+    if (refreshed || Array.isArray(saved?.items)) {
+      if (!refreshed) repoData=saved.items;
+      source="Showing the last loaded list. GitHub is unavailable.";
+    }
     else { repoData=[]; source="GitHub is unavailable. Use the GitHub link or retry."; }
   } finally { fetching=false; refresh.disabled=false; renderRepos(); }
 }
@@ -205,9 +218,8 @@ if (/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(endpoint)) {
     if (submit.disabled || !form.reportValidity()) return;
     submit.disabled=true; formStatus.textContent="Sending…";
     try {
-      const result=await fetch(endpoint,{method:"POST",body:new FormData(form),headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});
-      const payload=await result.json();
-      if(!result.ok || payload.ok!==true) throw new Error("Submission not confirmed");
+      const payload=await fetchJSON(endpoint,{method:"POST",body:new FormData(form),headers:{Accept:"application/json"}},15000);
+      if(payload?.ok!==true) throw new Error("Submission not confirmed");
       form.reset(); formStatus.textContent="Message sent. Thanks for reaching out!";
     } catch { formStatus.textContent="Delivery couldn’t be confirmed. Your draft is still here. Try again or email me directly."; }
     finally { submit.disabled=false; }
