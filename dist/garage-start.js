@@ -80,7 +80,7 @@
       }
       wait.observe(state, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:renderer-failed", failed, {once:true});
-      import("./world.mjs?v=shared-roads1").catch(failed);
+      import("./world.mjs?v=route-cancel1").catch(failed);
     });
   }
   window.addEventListener("nightshift:renderer-failed", unavailable);

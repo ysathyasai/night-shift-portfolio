@@ -457,6 +457,11 @@ async function createWorld(){
   world.dataset.cartSpeed="0";
   const projected=new T.Vector3(),ray=new T.Raycaster(),cursor=new T.Vector2();
   let guide=null,guideLoad=null,pendingRoute=0;
+  const routeSubmit=document.querySelector("#route-picker button[type=submit]");
+  function cancelPendingRoute(){
+    pendingRoute++;
+    routeSubmit.disabled=false;
+  }
   const extra=document.querySelector("#drive-extra"), extraToggle=document.querySelector("#drive-options");
   const cameraPresets={
     high:{name:"High",el:1.02,wide:18.5,portrait:24.75,portraitFov:60,lead:1.40},
@@ -503,7 +508,7 @@ async function createWorld(){
   }
   window.addEventListener("nightshift:start-drive",startDrive);
   function hideDrive(){
-    clearInput();guide?.cancel();race?.cancel();pendingRoute++;returnToDrive=false;setMap(false);setRoaming(false);
+    clearInput();guide?.cancel();race?.cancel();returnToDrive=false;setMap(false);setRoaming(false);
     clearTimeout(idleTimer);
   }
   window.addEventListener("nightshift:viewchange",event=>{
@@ -696,7 +701,7 @@ async function createWorld(){
     const speed=Math.hypot(dx,dz)||1;
     crash={kind,dx:dx/speed,dz:dz/speed,elapsed:0,settled:false,
       x:pos.x,z:pos.z,yaw:Math.atan2(-dx,-dz)};
-    clearInput();guide?.cancel();pendingRoute++;
+    clearInput();guide?.cancel();cancelPendingRoute();
     updateNearest();
     beam.visible=false;shadow.visible=false;rings.visible=false;
     if(kind==="impact"){
@@ -864,7 +869,7 @@ async function createWorld(){
   window.addEventListener("stationchange",event=>{
     clearInput();
     if(event.detail!=="home"){
-      returnToDrive ||= roaming && !race?.active();pendingRoute++;guide?.cancel();
+      returnToDrive ||= roaming && !race?.active();guide?.cancel();
     }
     setMap(false);choose(event.detail);
     if(event.detail==="home"&&returnToDrive&&document.body.dataset.driveRequested==="true"){
@@ -875,6 +880,7 @@ async function createWorld(){
   });
   function setMap(open){
     if(open)clearInput();
+    else cancelPendingRoute();
     mapPanel.hidden=!open;
     if(open){closeExtra();clearTimeout(idleTimer);}else schedule();
     reset.setAttribute("aria-expanded",String(open));
@@ -899,12 +905,18 @@ async function createWorld(){
       routeError.hidden=false;return false;
     }
     if(race?.active()){setMap(true);routeError.textContent="Exit the time trial before setting a driving route.";routeError.hidden=false;return false;}
-    const request=++pendingRoute, submit=routeForm.querySelector("button");
-    submit.disabled=true;routeError.hidden=true;
+    const request=++pendingRoute;
+    routeSubmit.disabled=true;routeError.hidden=true;
     try{
-      guideLoad??=import("./route-guide.mjs?v=shared-roads1");
+      guideLoad??=import("./route-guide.mjs?v=shared-roads1").catch(()=>null);
       const mod=await guideLoad;
+      // Dismissing the map or switching views wins over a late import result.
       if(request!==pendingRoute)return false;
+      if(!mod){
+        setMap(true);routeError.hidden=false;
+        routeError.textContent="Couldn’t load Wayfinder. Reload the page to try again.";
+        return false;
+      }
       guide??=mod.createRouteGuide({T,scene,mesh,flat,schedule,openStation:id=>{location.hash=id;}});
       const label=numbered?String(STATIONS.indexOf(target)+1).padStart(2,"0")+" / "+STATIONS.length+" · "+target.name:undefined;
       if(!guide.set(target,pos,label))throw Error("No route from this position.");
@@ -912,10 +924,11 @@ async function createWorld(){
       (smallScreen.matches?pad[0]:reset).focus({preventScroll:true});
       return true;
     }catch(e){
-      guideLoad=null;setMap(true);routeError.hidden=false;
+      if(request!==pendingRoute)return false;
+      setMap(true);routeError.hidden=false;
       routeError.textContent="Couldn’t set a route here. Try moving onto a main lane first.";
       return false;
-    }finally{submit.disabled=false;}
+    }finally{if(request===pendingRoute)routeSubmit.disabled=false;}
   }
   routeForm.addEventListener("submit",event=>{
     event.preventDefault();
@@ -1122,7 +1135,7 @@ async function createWorld(){
   });
   world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);setLamps(lampsOn);
   function placeRaceCart(point,{az=Math.PI}={}){
-    clearInput();pendingRoute++;guide?.cancel();setMap(false);
+    clearInput();guide?.cancel();setMap(false);
     Object.assign(pos,{x:point.x,z:point.z});
     cart.position.set(pos.x,0,pos.z);rings.position.set(pos.x,-.144,pos.z);
     goal.az=az;cartYaw=az;cart.rotation.set(0,az,0);steer=0;
