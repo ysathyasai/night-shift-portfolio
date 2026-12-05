@@ -66,3 +66,35 @@ with sync_playwright() as p:
         expect(page.locator(".garage-welcome")).to_be_hidden()
         page.close()
     print("Original reveal: natural finish, immediate skip, delayed-engine navigation and Menu bounds pass.")
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page.add_init_script("""
+      window.firstGarageDraw = null;
+      const getContext = HTMLCanvasElement.prototype.getContext;
+      const seen = new WeakSet();
+      HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+        const ctx = getContext.call(this, type, ...args);
+        if (type === "webgl2" && ctx && !seen.has(ctx)) {
+          seen.add(ctx);
+          const clear = ctx.clear;
+          ctx.clear = function(...values) {
+            const world = document.querySelector("#world");
+            if (world?.contains(ctx.canvas) && window.firstGarageDraw === null) {
+              window.firstGarageDraw = {
+                roaming: document.body.dataset.roaming,
+                camera: world.dataset.camera,
+              };
+            }
+            return clear.apply(this, values);
+          };
+        }
+        return ctx;
+      };
+    """)
+    page.goto(base, wait_until="domcontentloaded")
+    assert page.evaluate("window.firstGarageDraw") is None
+    page.get_by_role("button", name="Start engine", exact=True).tap()
+    page.wait_for_function("window.firstGarageDraw !== null")
+    assert page.evaluate("window.firstGarageDraw") == {"roaming": "true", "camera": "middle"}
+    expect(page.locator("#arrival-film")).to_be_hidden()
+    page.close()
+    print("First garage draw uses the playing camera; no hidden overview is submitted.")
