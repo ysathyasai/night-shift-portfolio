@@ -63,8 +63,7 @@
 <link rel="stylesheet" href="portfolio.css?v=work-peers1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
-<script type="module" src="portfolio-chat.mjs?v=compatible1"></script>
-<script src="config.js" defer></script><script src="app.js?v=network-compat1" defer></script>
+<script src="config.js" defer></script><script src="app.js?v=chat-lazy1" defer></script>
 <script src="garage-start.js?v=first-drive1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
@@ -433,6 +432,7 @@
 <h2 id="chat-station-title">AI Terminal</h2>
 <p>Ask Dude about Yejju Sathya Sai’s projects, writing, or how to reach him.</p>
 <div id="chat-station-mount"></div>
+<p id="chat-load-status" role="status" hidden></p><p id="chat-load-fallback" hidden><button id="chat-load-retry" class="chat-button" type="button">Reload to retry</button> <a href="#projects">Browse projects instead</a></p>
 <noscript><p>Ask the portfolio requires JavaScript. <a href="#projects">Browse projects instead.</a></p></noscript>
 </section>
 <section class="page destination-page journey-page" id="journey" data-page="journey" aria-labelledby="journey-heading">

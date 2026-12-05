@@ -1,7 +1,6 @@
 import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, quickReply, sourceIds } from "./portfolio-guide.mjs?v=dude1";
 
 const dialog = document.querySelector("#portfolio-chat");
-const launchers = [...document.querySelectorAll("[data-chat-launch]")];
 const close = dialog.querySelector("#chat-close");
 const body = dialog.querySelector("#chat-body");
 const shell = dialog.querySelector(".chat-shell");
@@ -175,17 +174,15 @@ log.addEventListener("click", (event) => {
   location.hash = hash;
 });
 
+export function openChat(launcher) {
+  if (atStation || dialog.open) return;
+  openedBy = launcher;
+  dialog.showModal();
+  // Don't summon the on-screen keyboard until visitors choose to type.
+  close.focus({preventScroll: true});
+}
+
 if (typeof dialog.showModal === "function") {
-  for (const launcher of launchers) {
-    launcher.hidden = false;
-    launcher.addEventListener("click", () => {
-      if (atStation) return;
-      openedBy = launcher;
-      dialog.showModal();
-      // Don't summon the on-screen keyboard until visitors choose to type.
-      close.focus({preventScroll: true});
-    });
-  }
   close.addEventListener("click", () => closeChat());
   dialog.addEventListener("cancel", (event) => {
     event.preventDefault();

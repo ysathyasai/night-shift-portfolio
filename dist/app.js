@@ -206,6 +206,55 @@ filter.addEventListener("input",renderRepos);
 refresh.addEventListener("click",()=>loadRepos(true));
 document.addEventListener("workbench:archive",()=>loadRepos());
 window.addEventListener("hashchange",()=>route());
+
+// The reading and driving paths do not need the chat UI or its source catalog.
+let chatModule;
+let chatOpener;
+const chatLoadStatus = document.querySelector("#chat-load-status");
+const chatLoadFallback = document.querySelector("#chat-load-fallback");
+const loadChat = () => chatModule ??= import("./portfolio-chat.mjs?v=chat-lazy1");
+async function loadChatStation() {
+  chatLoadStatus.hidden = false;
+  chatLoadStatus.textContent = "Loading Dude…";
+  try {
+    await loadChat();
+    chatLoadStatus.hidden = true;
+  } catch {
+    chatLoadStatus.textContent = "The chat couldn’t load.";
+    chatLoadFallback.hidden = false;
+  }
+}
+window.addEventListener("stationchange", event => {
+  if (chatOpener) {
+    chatOpener.launcher.removeAttribute("aria-busy");
+    chatOpener = undefined;
+  }
+  if (event.detail === "chat") void loadChatStation();
+});
+document.querySelector("#chat-load-retry").addEventListener("click", () => location.reload());
+if (typeof document.querySelector("#portfolio-chat").showModal === "function") {
+  for (const launcher of document.querySelectorAll("[data-chat-launch]")) {
+    launcher.hidden = false;
+    launcher.addEventListener("click", async () => {
+      if (activePage === "chat" || chatOpener) return;
+      const origin = location.hash;
+      const request = {launcher};
+      chatOpener = request;
+      launcher.setAttribute("aria-busy", "true");
+      try {
+        const {openChat} = await loadChat();
+        if (chatOpener === request && location.hash === origin) openChat(launcher);
+      } catch {
+        if (chatOpener === request && location.hash === origin) location.hash = "chat";
+      } finally {
+        if (chatOpener === request) {
+          launcher.removeAttribute("aria-busy");
+          chatOpener = undefined;
+        }
+      }
+    });
+  }
+}
 route(false);
 
 const form = document.querySelector("#contact-form"), submit = document.querySelector("#contact-submit"), formStatus=document.querySelector("#form-status"), formInfo=document.querySelector("#contact-info");
