@@ -109,7 +109,13 @@ export function mountChess(doc=globalThis.document) {
   }
   const setStatus=text=>{status.textContent=text;};
   function save() {try{win.localStorage.setItem(storageKey,game.encode());}catch{}}
-  function focusBoard(square) { focusSquare=square; renderBoard(); squares.get(square)?.focus(); }
+  function setBoardTabStop(square) {
+    if(square===focusSquare)return;
+    squares.get(focusSquare).tabIndex=-1;
+    focusSquare=square;
+    squares.get(focusSquare).tabIndex=0;
+  }
+  function focusBoard(square) { setBoardTabStop(square); squares.get(square).focus(); }
   function renderBoard() {
     const last=game.moves.at(-1);
     const allowed=new Map(targets.map(move=>[move.to,move]));
@@ -183,7 +189,7 @@ export function mountChess(doc=globalThis.document) {
   }
   board.addEventListener("click",e=>{
     const square=e.target.closest("[data-ch-square]")?.dataset.chSquare;
-    if(square){focusSquare=square;pick(square);renderBoard();}
+    if(square){setBoardTabStop(square);pick(square);}
   });
   board.addEventListener("keydown",e=>{
     const square=e.target.closest("[data-ch-square]")?.dataset.chSquare;
@@ -200,6 +206,10 @@ export function mountChess(doc=globalThis.document) {
   promo.addEventListener("keydown",e=>{
     if(e.key!=="Escape")return;
     e.stopPropagation();action("cancel-promotion").click();
+  });
+  root.addEventListener("keydown",e=>{
+    if(e.key!=="Escape"||confirm.hidden)return;
+    e.preventDefault();action("cancel-reset").click();
   });
   root.addEventListener("click",e=>{
     const use=e.target.closest("[data-ch-action],[data-promote]");
