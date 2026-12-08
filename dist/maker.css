@@ -6,7 +6,10 @@
 .maker-panel .label{color:var(--maker-accent)}
 .maker-panel output,.maker-panel code {font:600 .85rem/1.55 var(--mono);overflow-wrap:anywhere}
 .maker-panel .maker-command{display:block;padding:.8rem;background:#0a151c;border-left:2px solid var(--maker-accent);margin:.8rem 0;color:var(--maker-accent)}
-.maker-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+.pocket-stage{border-top:1px solid #526883}
+.pocket-stage>summary{min-height:44px;padding:.7rem .15rem;cursor:pointer;font-weight:650}
+.pocket-stage>summary span{color:var(--maker-accent);font-family:var(--mono)}
+.pocket-stage[open]{padding-bottom:.6rem}
 .maker-panel button,.maker-panel input {min-height:44px}
 .maker-panel [aria-pressed=true]{border-color:var(--maker-accent);background:#293747;color:#fff}
 .maker-crosslinks{display:flex;flex-wrap:wrap;gap:.55rem 1.2rem}

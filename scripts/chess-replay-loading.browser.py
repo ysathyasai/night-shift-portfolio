@@ -55,11 +55,6 @@ with sync_playwright() as p:
         summary.click()
         expect(replay.locator("#chess-board tr")).to_have_count(8)
         assert requests.count("/maker.mjs") == 1
-        page.evaluate("location.hash = '#pocket'")
-        pocket = page.locator("#pocket")
-        pocket.locator("[data-pocket-step='1']").click()
-        expect(pocket.locator("[data-pocket-step='1']")).to_have_attribute("aria-pressed", "true")
-        assert requests.count("/maker.mjs") == 1
         page.close()
 
     page, requests = load_fixture(browser, 390, blocked="**/chess-play.mjs?*")
@@ -80,10 +75,5 @@ with sync_playwright() as p:
     expect(page.locator("[data-ch-square]")).to_have_count(64)
     page.close()
 
-    page, requests = load_fixture(browser, 1280)
-    page.goto(base + "#pocket")
-    expect(page.locator("#pocket-replay")).to_have_attribute("data-ready", "true")
-    expect(page.locator("#chess-board tr")).to_have_count(0)
-    assert requests.count("/maker.mjs") == 1
     browser.close()
-    print("Chess replay loads only when open, handles failure, and shares code with Pocket Lab")
+    print("Chess replay loads only when open, handles failure, and stays separate from live chess")

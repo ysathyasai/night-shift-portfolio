@@ -3,7 +3,7 @@ let maker,journey,chess,replayLoad;
 const replay=document.querySelector("details.chess-replay");
 const replayStatus=document.querySelector("#chess-replay-load-status");
 const replayBody=document.querySelector("#chess-replay-content");
-const loadMaker=()=>maker??=import("./maker.mjs?v=split-exhibits1").catch(error=>{maker=null;throw error;});
+const loadMaker=()=>maker??=import("./maker.mjs?v=chess-replay-only1").catch(error=>{maker=null;throw error;});
 
 function loadReplay(){
   if(!replay?.open||replayLoad||!replayStatus||!replayBody)return;
@@ -38,9 +38,7 @@ function openRoute(page){
   if(page==="chess")loadChess();
 }
 function preload(page){
-  if(page==="pocket"){
-    void loadMaker().then(mod=>mod.mountPocket(document)).catch(()=>{});
-  }else if(page==="journey"&&!journey){
+  if(page==="journey"&&!journey){
     journey=import("./journey.mjs?v=studyhub-source1").catch(()=>{journey=null;});
   }
 }
