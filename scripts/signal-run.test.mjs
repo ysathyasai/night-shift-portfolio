@@ -117,3 +117,69 @@ test("invalid or unavailable local storage doesn't block a time trial",()=>{
  assert.equal(result.phase,"finished");
  assert.equal(run.best("sprint").ms,result.elapsedMs);
 });
+
+function crossFixture(run, id, step, start=0) {
+ let result;
+ for(const [i,gate] of COURSES[id].gates.entries()){
+  const from={x:gate.x,z:gate.z},to={...from};
+  from[gate.axis]-=.2*gate.dir;
+  to[gate.axis]+=.2*gate.dir;
+  result=run.update(from,to,start+(i+1)*step);
+ }
+ return result;
+}
+
+test("stale races retain the fastest saved time and that record's complete splits",()=>{
+ const store=mockStorage(), read=store.getItem, write=store.setItem;
+ let reads=0,writes=0;
+ store.getItem=id=>{reads++;return read(id);};
+ store.setItem=(id,value)=>{writes++;write(id,value);};
+ const a=createSignalRun({storage:store}), b=createSignalRun({storage:store});
+ a.start("sprint",0);
+ b.start("sprint",0);
+ const first=crossFixture(a,"sprint",1000);
+ assert.equal(first.elapsedMs,7000);
+ const midrunReads=reads;
+ for(let i=0;i<16;i++)b.snapshot(50*i);
+ assert.equal(reads,midrunReads,"HUD snapshots should not read storage");
+ const slower=crossFixture(b,"sprint",1250);
+ assert.equal(slower.elapsedMs,8750);
+ assert.equal(slower.newBest,false,"a stale tab must not announce a slower personal best");
+ assert.equal(slower.bestMs,7000);
+ assert.equal(slower.splitDeltaMs,null,"split target does not change mid-run");
+ assert.equal(writes,1);
+ assert.deepEqual(JSON.parse(read(key("sprint"))),{ms:7000,splits:first.splitsMs});
+
+ assert.equal(b.start("sprint",10000).bestMs,7000);
+ const faster=crossFixture(b,"sprint",900,10000);
+ assert.equal(faster.newBest,true);
+ assert.equal(faster.splitDeltaMs,-700);
+ assert.equal(faster.bestMs,6300);
+ assert.equal(writes,2);
+ assert.deepEqual(a.best("sprint"),{ms:6300,splits:faster.splitsMs});
+ assert.equal(a.best("circuit"),null);
+ assert.equal(read(key("circuit")),null);
+});
+
+test("refreshing from invalid or slower storage never erases an in-memory best",()=>{
+ const backing=mockStorage();
+ let blocked=true;
+ const store={
+  getItem(id){if(blocked)throw Error("read blocked");return backing.getItem(id);},
+  setItem(id,value){if(blocked)throw Error("write blocked");backing.setItem(id,value);},
+ };
+ const run=createSignalRun({storage:store});
+ run.start("sprint",0);
+ const local=crossFixture(run,"sprint",1000);
+ assert.equal(local.newBest,true);
+ blocked=false;
+ backing.setItem(key("sprint"),JSON.stringify({ms:8400,splits:[1200,2400,3600,4800,6000,7200,8400]}));
+ const expected={ms:7000,splits:local.splitsMs};
+ assert.deepEqual(run.best("sprint"),expected);
+ backing.setItem(key("sprint"),"invalid JSON");
+ assert.deepEqual(run.best("sprint"),expected);
+ run.start("sprint",10000);
+ const next=crossFixture(run,"sprint",900,10000);
+ assert.equal(next.splitDeltaMs,-700);
+ assert.deepEqual(JSON.parse(backing.getItem(key("sprint"))),{ms:6300,splits:next.splitsMs});
+});

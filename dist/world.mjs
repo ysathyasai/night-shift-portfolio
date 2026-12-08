@@ -1167,7 +1167,7 @@ async function createWorld(){
     event.preventDefault();event.stopPropagation();location.hash="play";
   },true);
   let raceLoad;
-  globalThis.nightShiftRace=()=>raceLoad??=import("./race-overlay.mjs?v=garage-first").then(({createRaceOverlay})=>{
+  globalThis.nightShiftRace=()=>raceLoad??=import("./race-overlay.mjs?v=fastest-record1").then(({createRaceOverlay})=>{
     race=createRaceOverlay({T,box,group,flat,mesh,placeCart:placeRaceCart,getPosition:()=>pos,getHeading:()=>goal.az,schedule});
   }).catch(error=>{raceLoad=null;throw error;});
   document.querySelector("#race-open").addEventListener("click",()=>{location.hash="lookout";});
