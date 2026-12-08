@@ -21,6 +21,7 @@ let nextReplyStyle = 0;
 const isOpen = () => dialog.open || atStation;
 const quickLabel = "Dude · prewritten";
 const requestTimeoutMs = 20_000;
+const followTailWithinPx = 32;
 
 function updateBusy(value) {
   // aria-disabled keeps the currently focused button reachable.
@@ -28,7 +29,9 @@ function updateBusy(value) {
   status.textContent = value ? "Checking the portfolio…" : "";
 }
 
-function addMessage(label, text, ids = []) {
+function addMessage(label, text, ids = [], { outgoing = false } = {}) {
+  // Follow an incoming reply only if the reader is already near the end.
+  const followTail = outgoing || body.scrollHeight - body.clientHeight - body.scrollTop <= followTailWithinPx;
   const item = document.createElement("article");
   item.className = "chat-message";
   const title = document.createElement("p");
@@ -54,7 +57,7 @@ function addMessage(label, text, ids = []) {
   }
   if (log.children.length >= 16) log.firstElementChild.remove();
   log.append(item);
-  body.scrollTop = body.scrollHeight;
+  if (followTail) body.scrollTop = body.scrollHeight;
 }
 
 async function ask(raw) {
@@ -72,7 +75,7 @@ async function ask(raw) {
   }
   input.value = "";
   status.textContent = "";
-  addMessage("You", question);
+  addMessage("You", question, [], { outgoing: true });
   const quick = quickReply(question);
   if (quick) {
     addMessage(quickLabel, quick.answer, quick.sourceIds);
