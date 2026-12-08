@@ -66,7 +66,7 @@ const matchers = [
 ];
 
 export function sourceIds(values) {
-  return Array.isArray(values) ? [...new Set(values.filter((id) => typeof id === "string" && Object.hasOwn(portfolioSources, id)))].slice(0, 3) : [];
+  return Array.isArray(values) ? [...new Set(values.filter((id) => typeof id === "string" && Object.prototype.hasOwnProperty.call(portfolioSources, id)))].slice(0, 3) : [];
 }
 
 export function guideReply(question) {
