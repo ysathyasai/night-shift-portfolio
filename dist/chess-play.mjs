@@ -62,6 +62,7 @@ export function mountChess(doc=globalThis.document) {
   root.innerHTML=`
     <p class="label">Local two-player / White vs Black</p>
     <p class="ch-live-status" id="ch-live-status" role="status"></p>
+    <p class="ch-help" id="ch-save-status" role="status"></p>
     <p class="ch-help" id="ch-live-help">Tap a piece, then a highlighted square. Use arrow keys on the board and Enter to select or move.</p>
     <div class="ch-live-board" role="group" aria-label="Chess board" aria-describedby="ch-live-help"></div>
     <div class="ch-promotion" role="group" aria-label="Choose a promotion piece" hidden>
@@ -93,7 +94,7 @@ export function mountChess(doc=globalThis.document) {
       </div>
     </div>
     <details class="ch-record"><summary>Move history <span class="ch-counter"></span></summary><ol></ol></details>
-    <p class="ch-help">Games are saved in this browser. In this casual mode, threefold repetition and the fifty-move rule are automatic draws.</p>
+    <p class="ch-help">In this casual mode, threefold repetition and the fifty-move rule are automatic draws.</p>
   `;
   const q=selector=>root.querySelector(selector);
   const board=q(".ch-live-board"), status=q("#ch-live-status"), form=q(".ch-entry"), input=q("#ch-live-notice");
@@ -108,7 +109,31 @@ export function mountChess(doc=globalThis.document) {
     squares.set(square,b); board.append(b);
   }
   const setStatus=text=>{status.textContent=text;};
-  function save() {try{win.localStorage.setItem(storageKey,game.encode());}catch{}}
+  const saveStatus=q("#ch-save-status");
+  const saveInfo="This browser can autosave one game.";
+  const saveUnavailable="This board couldn’t be saved. Use Download PGN to keep your moves.";
+  function showSaveStatus(text) {
+    if (saveStatus.textContent!==text) saveStatus.textContent=text;
+  }
+  showSaveStatus(saved===undefined ? saveUnavailable : saveInfo);
+  function save() {
+    // Without a starting snapshot, don't replace a save this tab could not read.
+    if (saved===undefined) return;
+    try {
+      const storage=win.localStorage;
+      // Guard against an older tab overwriting a newer save. This is not a cross-tab lock.
+      if (storage.getItem(storageKey)!==saved) {
+        showSaveStatus("Another tab changed the saved game. This board wasn’t saved. Use Download PGN to keep your moves.");
+        return;
+      }
+      const next=game.encode();
+      storage.setItem(storageKey,next);
+      saved=next;
+      showSaveStatus(saveInfo);
+    } catch {
+      showSaveStatus(saveUnavailable);
+    }
+  }
   function setBoardTabStop(square) {
     if(square===focusSquare)return;
     squares.get(focusSquare).tabIndex=-1;
