@@ -1,6 +1,15 @@
-import {enhanceSocialLinks} from "./social.mjs?v=profiles2";
-
-enhanceSocialLinks();
+// Native Links Yard anchors and their text icons are already in the HTML.
+// Keep the shared 3D brand catalog off the reading path until it is needed.
+let socialIcons;
+function loadSocialIcons(){
+  socialIcons ??= import("./social.mjs?v=profiles2")
+    .then(({enhanceSocialLinks})=>enhanceSocialLinks())
+    .catch(()=>{}); // The links and text icons still work.
+}
+window.addEventListener("stationchange",event=>{
+  if(event.detail==="links") loadSocialIcons();
+});
+if(document.body.dataset.station==="links") loadSocialIcons();
 const tabs=[...document.querySelectorAll("[data-field]")];
 const list=document.querySelector("#field-list"),phone=document.querySelector("#field-phone");
 for(const button of tabs)button.addEventListener("click",()=>{
