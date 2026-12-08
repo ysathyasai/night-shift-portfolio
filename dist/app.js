@@ -54,7 +54,7 @@ function openProject(note) {
   };
   if (note) requestAnimationFrame(scroll);
   workbench ??= import("./workbench.mjs?v=impactvault-proof1").catch(() => {
-    if (fallbackGallery) fallbackGallery.hidden = false;
+    // Route keeps the native gallery scoped to the selected project.
     workbench = null;
   });
   if (note) workbench.then(scroll);

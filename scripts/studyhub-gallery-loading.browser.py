@@ -63,6 +63,38 @@ with sync_playwright() as p:
             assert images == assets
             page.close()
 
+    for width in (390, 1280):
+        page, images = scene(browser, width, block_workbench=True)
+        page.goto(base + "#projects/chess", wait_until="networkidle")
+        expect(page.locator('[id="projects/chess"]')).to_be_in_viewport()
+        gallery = page.locator(".studyhub-case .studyhub-gallery")
+        assert not images, (width, "blocked Chess fallback", images)
+        expect(gallery).to_be_hidden()
+        page.evaluate("location.hash = '#projects/studyhub'")
+        check_gallery(gallery)
+        assert images == assets
+        page.evaluate("location.hash = '#projects/chess'")
+        expect(gallery).to_be_hidden()
+        expect(page.locator('[id="projects/chess"]')).to_be_in_viewport()
+        page.close()
+
+        page, images = scene(browser, width)
+        pending = []
+        page.route("**/workbench.mjs?*", lambda route: pending.append(route))
+        with page.expect_request("**/workbench.mjs?*"):
+            page.goto(base + "#projects/termux", wait_until="domcontentloaded")
+        expect(page.locator('[id="projects/termux"]')).to_be_in_viewport()
+        page.evaluate("location.hash = '#projects/chess'")
+        expect(page.locator('[id="projects/chess"]')).to_be_in_viewport()
+        gallery = page.locator(".studyhub-case .studyhub-gallery")
+        expect(gallery).to_be_hidden()
+        with page.expect_event("requestfailed", lambda request: urlparse(request.url).path == "/workbench.mjs"):
+            pending.pop().abort()
+        page.wait_for_load_state("networkidle")
+        assert not images, (width, "late failure after switching to Chess", images)
+        expect(gallery).to_be_hidden()
+        page.close()
+
     for path, block, javascript in (
         ("#projects", False, True),
         ("#projects/studyhub", False, True),
@@ -76,4 +108,4 @@ with sync_playwright() as p:
         assert images == assets
         page.close()
     browser.close()
-    print("StudyHub images are absent on other initial routes and decode on intended and fallback paths")
+    print("StudyHub screenshots load only where intended, including blocked or delayed Workbench imports")
