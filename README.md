@@ -56,7 +56,7 @@ python scripts/run-browser-checks.py
 
 On Linux, use `python -m playwright install --with-deps chromium` if system libraries are missing. On Windows, if Node reports a permissions error while creating the deployment test’s symlink fixture, run the Node tests in WSL or on Linux instead.
 
-The [GitHub Actions workflow](.github/workflows/portfolio-checks.yml) runs the build, Node tests, and the same Chromium suites on pull requests targeting `main` and when changes land on `main`. Browser tests use a local static server and mock the contact form and chatbot requests.
+The [GitHub Actions workflow](.github/workflows/portfolio-checks.yml) runs the build, Node tests, and the same Chromium suites on pull requests targeting `main` and when changes land on `main`. Browser tests use a local static server and mock the contact form and chatbot requests. The [reading-path check](scripts/reading-assets.browser.py) also verifies which resources stay off the initial page, and that the portrait, race and directions load when needed.
 
 ## How it works
 
@@ -76,7 +76,7 @@ index.html ── app.js (hash routing)
   └─ #chat                      → portfolio-chat.mjs → local guide or /api/portfolio-chat
 ```
 
-- **Fast to read, richer when you drive.** Cold links to the portfolio and case studies make no Three.js requests. An explicit garage launch submits its first WebGL frame from the Middle driving camera. During play, sustained CPU-side rendering cost lowers the backing canvas scale. Inexpensive draws can restore sharpness once the truck is parked, without changing camera framing or scheduling extra draws. See the [startup check](scripts/garage-reveal.browser.py) and [resolution tests](scripts/quality.test.mjs).
+- **Fast to read, richer when you drive.** Cold links to the portfolio and case studies make no Three.js requests. Race and route styles wait for the relevant 3D path; the About portrait is fetched only when About opens. An explicit garage launch submits its first WebGL frame from the Middle driving camera. During play, sustained CPU-side rendering cost lowers the backing canvas scale. Inexpensive draws can restore sharpness once the truck is parked, without changing camera framing or scheduling extra draws. See the [startup check](scripts/garage-reveal.browser.py) and [resolution tests](scripts/quality.test.mjs).
 - **One collision model for the truck and map.** The route planner derives a 0.5-unit grid from the same driveable surfaces and obstacles used by the truck. A* searches the grid, then segment checks permit shortcuts only where the truck can actually travel. The [routing tests](scripts/wayfind.test.mjs) cover collision clearance and route progress.
 - **Two reply paths in Dude.** Suggested questions resolve locally, with no API call. For other questions, the Netlify function validates the request and asks Gemini for a plain-text answer and known source IDs. The browser maps those IDs to links from the shared source catalog and uses the offline guide if the request fails. The API key stays server-side. See the [function tests](scripts/portfolio-chat.test.mjs) and [browser compatibility check](scripts/chat-compat.browser.py).
 

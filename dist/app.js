@@ -283,8 +283,15 @@ const photoPath=globalThis.PORTFOLIO_CONFIG?.profilePhoto || "";
 if(portrait && /^assets\/[a-z0-9._-]+\.(avif|webp|png|jpe?g)$/i.test(photoPath)){
   const picture=portrait.querySelector("img");
   picture.addEventListener("load",()=>{portrait.hidden=false;},{once:true});
-  picture.src=photoPath;
-  if(picture.complete && picture.naturalWidth) portrait.hidden=false;
+  const loadPortrait = () => {
+    if (!picture.hasAttribute("src")) picture.src=photoPath;
+    if(picture.complete && picture.naturalWidth) portrait.hidden=false;
+  };
+  picture.addEventListener("error",()=>picture.removeAttribute("src"));
+  window.addEventListener("stationchange",event=>{
+    if(event.detail==="about") loadPortrait();
+  });
+  if(activePage==="about") loadPortrait();
   let direction=1,animation;
   portrait.addEventListener("click",()=>{
     if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
