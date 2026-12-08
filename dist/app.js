@@ -267,9 +267,18 @@ if (/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(endpoint)) {
     if (submit.disabled || !form.reportValidity()) return;
     submit.disabled=true; formStatus.textContent="Sending…";
     try {
-      const payload=await fetchJSON(endpoint,{method:"POST",body:new FormData(form),headers:{Accept:"application/json"}},15000);
+      const sent=new FormData(form);
+      const payload=await fetchJSON(endpoint,{method:"POST",body:sent,headers:{Accept:"application/json"}},15000);
       if(payload?.ok!==true) throw new Error("Submission not confirmed");
-      form.reset(); formStatus.textContent="Message sent. Thanks for reaching out!";
+      // These fields contain text only. Compare snapshots, including changes without input events.
+      const current=Array.from(new FormData(form)), previous=Array.from(sent);
+      const unchanged=current.length===previous.length &&
+        current.every(([name,value],i)=>name===previous[i][0] && value===previous[i][1]);
+      if (unchanged) {
+        form.reset(); formStatus.textContent="Message sent. Thanks for reaching out!";
+      } else {
+        formStatus.textContent="Your earlier message was sent. Your new edits haven’t been sent.";
+      }
     } catch { formStatus.textContent="Delivery couldn’t be confirmed. Your draft is still here. Try again or email me directly."; }
     finally { submit.disabled=false; }
   });
