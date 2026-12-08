@@ -66,7 +66,7 @@
 <link rel="stylesheet" href="portfolio.css?v=work-peers1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
-<script src="config.js" defer></script><script src="app.js?v=chat-reading1" defer></script>
+<script src="config.js" defer></script><script src="app.js?v=impactvault-proof1" defer></script>
 <script src="garage-start.js?v=route-focus1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=links-on-demand1"></script>
@@ -289,7 +289,12 @@
 </article>
 <article class="project impact" id="project-impactvault">
 <div hidden class="project-art flow" aria-hidden="true"><span>Donate</span><i></i><span>Track</span><i></i><span>Verify</span></div>
-<div class="project-copy"><p class="label">Monad Blitz hackathon</p><h3 id="projects/impactvault">ImpactVault</h3><p>A team prototype that tracks the steps after a donation. It records campaign activity on Monad Testnet and lets participants submit evidence and attest to it.</p><p class="stack">Solidity · Monad · Next.js · IPFS</p><details class="project-note"><summary>How the prototype works</summary><p>The app links campaign activity on Monad Testnet with evidence submitted after the donation. The goal is to make that evidence reviewable, not to claim that a blockchain record alone proves a real-world outcome.</p></details><a class="project-link" href="https://www.linkedin.com/posts/ysathyasai_monad-monadblitz-web3-activity-7496897983679168512-qZP3">Read the ImpactVault project post</a> <a class="project-link" href="https://github.com/Yashwanthkumar-68/ImpactVault">View the team source</a></div>
+<div class="project-copy"><p class="label">Monad Blitz hackathon</p><h3 id="projects/impactvault">ImpactVault</h3><p>A team prototype that tracks the steps after a donation. It records campaign activity on Monad Testnet and lets participants submit evidence and attest to it.</p><p class="stack">Solidity · Monad · Next.js · IPFS</p><section class="impactvault-proof">
+<h4>What the contract records</h4>
+<p>The team’s Solidity contract keeps campaigns, donations, impact updates, and attestations as separate records. An impact update stores an IPFS reference and a fingerprint for the submitted evidence. That makes the submission traceable; it doesn’t prove the outcome happened off-chain.</p>
+<div class="project-proof-links"><a class="project-link" href="https://github.com/Yashwanthkumar-68/ImpactVault">View the team source</a><a class="project-link" href="https://github.com/Yashwanthkumar-68/ImpactVault/blob/65f335178c57fa36dc43122f4d861a47bfe3d778/contracts/contracts/ImpactVault.sol">Inspect the Solidity contract</a></div>
+</section>
+<a class="project-link" href="https://www.linkedin.com/posts/ysathyasai_monad-monadblitz-web3-activity-7496897983679168512-qZP3">Read the ImpactVault project post</a></div>
 </article>
 </div>
 <article class="archive" id="project-chess"><div><p class="label">Python mini-project</p><h3 id="projects/chess">Terminal Chess</h3><p>A keyboard-first Python chess game with move validation, undo, and PGN exports.</p></div><a class="project-link" href="https://github.com/ysathyasai/Chess-Mini-Python-Project">View the repository</a></article>
