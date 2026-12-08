@@ -878,14 +878,26 @@ async function createWorld(){
       render();schedule();
     }
   });
-  function setMap(open){
-    if(open)clearInput();
-    else cancelPendingRoute();
+  const routeOpener=document.querySelector("#route-picker-open");
+  let mapOpener=reset;
+  function setMap(open,opener){
+    if(open){
+      if(opener||mapPanel.hidden)mapOpener=opener||reset;
+      clearInput();
+    }else{
+      mapOpener=reset;
+      cancelPendingRoute();
+    }
     mapPanel.hidden=!open;
     if(open){closeExtra();clearTimeout(idleTimer);}else schedule();
     reset.setAttribute("aria-expanded",String(open));
   }
-  reset.addEventListener("click",()=>setMap(mapPanel.hidden));
+  function dismissMap(){
+    const opener=mapOpener===routeOpener&&smallScreen.matches?extraToggle:mapOpener;
+    setMap(false);
+    (opener.getClientRects().length?opener:reset).focus({preventScroll:true});
+  }
+  reset.addEventListener("click",()=>{if(mapPanel.hidden)setMap(true,reset);else dismissMap();});
   const routeForm=document.querySelector("#route-picker"),routeSelect=document.querySelector("#route-destination"),
     routeError=document.querySelector("#route-error"), routeContext=document.querySelector("#route-stop-context");
   const descriptions={projects:"Try StudyHub and explore the featured projects.",writing:"Read the notes behind the builds.",about:"Meet the maker and open My Journey.",contact:"Send a message from the relay station.",links:"Find the real profile and contact links.",garage:"See how the cart and the 3D site work.",radio:"Pick one of the original tracks.",field:"Trace a linked list, one step at a time.",lookout:"Try the rooftop time trials.",pocket:"Replay the TinyLlama experiment on Android.",chess:"Play the terminal chess finish and export a PGN.",chat:"Ask about Yejju Sathya Sai’s public work at the workshop’s AI Terminal."};
@@ -896,8 +908,8 @@ async function createWorld(){
   routeSelect.value="pocket";
   function describeRoute(){routeContext.textContent=descriptions[routeSelect.value];routeError.hidden=true;}
   describeRoute();routeSelect.addEventListener("change",describeRoute);
-  document.querySelector("#route-picker-open").addEventListener("click",()=>{
-    setMap(true);routeSelect.focus();
+  routeOpener.addEventListener("click",()=>{
+    setMap(true,routeOpener);routeSelect.focus();
   });
   async function driveRoute(target,{numbered=false}={}){
     if(crash){
@@ -975,7 +987,7 @@ async function createWorld(){
       location.hash="play";
     });
   }
-  mapPanel.querySelector("button[aria-label='Close map']").addEventListener("click",()=>{setMap(false);reset.focus();});
+  mapPanel.querySelector("button[aria-label='Close map']").addEventListener("click",dismissMap);
 
   function visitNearest(){
     if(race?.active()||crash)return;
@@ -1108,13 +1120,18 @@ async function createWorld(){
   surface.addEventListener("lostpointercapture",cancelDrag);
   const driveKey={arrowup:"forward",w:"forward",arrowdown:"back",s:"back",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
   window.addEventListener("keydown",e=>{
-    if(!roaming||station!=="home"||document.querySelector("#portfolio-chat[open],.retro-dock[data-open=true]")||e.altKey||e.ctrlKey||e.metaKey||e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
+    if(!roaming||station!=="home"||e.defaultPrevented||document.querySelector("#portfolio-chat[open],.retro-dock[data-open=true]")||e.altKey||e.ctrlKey||e.metaKey)return;
     const key=e.key.toLowerCase();
+    if(key==="escape"&&!mapPanel.hidden){
+      // A native select popup gets Escape first. A closed select should not swallow it.
+      if(globalThis.CSS?.supports?.("selector(select:open)")&&e.target.matches?.("select:open"))return;
+      e.preventDefault();dismissMap();return;
+    }
+    if(e.target.closest?.("input,textarea,select,[contenteditable=true]"))return;
     if(key==="r"&&!e.repeat){resetCart();return;}
     if(key==="c"&&!e.repeat&&mapPanel.hidden){selectCamera(cameraOrder[(cameraOrder.indexOf(cameraMode)+1)%cameraOrder.length]);return;}
     if(key==="l"&&!e.repeat){setLamps(!lampsOn);schedule();return;}
     if(key==="escape"){
-      if(!mapPanel.hidden){setMap(false);reset.focus();return;}
       if(extra.dataset.open==="true"){closeExtra();extraToggle.focus();return;}
       return;
     }
