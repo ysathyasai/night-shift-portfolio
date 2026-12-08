@@ -1,4 +1,4 @@
-import {COURSES,createSignalRun} from "./signal-run.mjs";
+import {COURSES,createSignalRun} from "./signal-run.mjs?v=fastest-record1";
 
 function time(ms){
   if(!Number.isFinite(ms))return "—";
@@ -149,7 +149,11 @@ export function createRaceOverlay(world){
   }
   function stationChanged(e){
     if(e.detail==="home"&&pending)arm(pending);
-    else if(e.detail!=="home"){pending=null;stop({showSummary:e.detail==="lookout"});}
+    else if(e.detail!=="home"){
+      pending=null;
+      if(selected)stop({showSummary:e.detail==="lookout"});
+      else if(e.detail==="lookout")updateRecords();
+    }
   }
   function moved(from,to){
     if(!selected||Math.hypot(to.x-from.x,to.z-from.z)<.001)return;

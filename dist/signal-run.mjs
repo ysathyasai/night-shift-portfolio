@@ -100,22 +100,26 @@ export function createSignalRun({storage=null,now=clock}={}) {
   if(Number.isFinite(value))return value;
   try{const reading=now();return Number.isFinite(reading)?reading:clock();}catch{return clock();}
  }
- function bestRecord(id){
+ function bestRecord(id,refresh=false){
   const target=courseFor(id);if(!target)return null;
-  if(mem.has(id))return mem.get(id);
-  let found=null;
-  try{found=safeBest(JSON.parse(storage?.getItem(prefix+id)??"null"),target);}catch{}
+  const cached=mem.get(id)??null;
+  if(!refresh&&mem.has(id))return cached;
+  let stored=null;
+  try{stored=safeBest(JSON.parse(storage?.getItem(prefix+id)??"null"),target);}catch{}
+  // Keep the winning record whole so the splits always belong to its time.
+  const found=stored&&(!cached||stored.ms<cached.ms||
+    (stored.ms===cached.ms&&stored.splits.length>cached.splits.length))?stored:cached;
   mem.set(id,found);
   return found;
  }
  function best(id){
-  const rec=bestRecord(id);
+  const rec=bestRecord(id,true);
   return rec?{ms:rec.ms,splits:[...rec.splits]}:null;
  }
  function startRace(id,at){
   const target=courseFor(id);if(!target)return snapshot(at);
   selected=target;startedAt=timestamp(at);lastAt=startedAt;phase="running";
-  finishMs=null;splits=[];newBest=false;previousBest=bestRecord(id);
+  finishMs=null;splits=[];newBest=false;previousBest=bestRecord(id,true);
   return snapshot(startedAt);
  }
  function restart(at){return selected?startRace(selected.id,at):snapshot(at);}
@@ -150,7 +154,8 @@ export function createSignalRun({storage=null,now=clock}={}) {
   lastAt=stamp;
   if(splits.length===selected.gates.length){
    phase="finished";finishMs=Math.max(1,splits.at(-1));splits[splits.length-1]=finishMs;
-   const currentBest=bestRecord(selected.id);
+   // A sequential finish in another tab may have changed this course's record.
+   const currentBest=bestRecord(selected.id,true);
    if(!currentBest||finishMs<currentBest.ms){
     const record={ms:finishMs,splits:[...splits]};
     mem.set(selected.id,record);newBest=true;
