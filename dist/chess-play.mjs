@@ -227,7 +227,12 @@ export function mountChess(doc=globalThis.document) {
     const row=Math.min(7,Math.max(0,Math.floor(index/8)+offset[0])), col=Math.min(7,Math.max(0,index%8+offset[1]));
     focusBoard(order[row*8+col]);
   });
-  form.addEventListener("submit",e=>{e.preventDefault();if(!promotion)commit(input.value);});
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    if(promotion)return;
+    const focusInForm=form.contains(doc.activeElement);
+    if(commit(input.value)&&input.disabled&&focusInForm)action("undo").focus();
+  });
   promo.addEventListener("keydown",e=>{
     if(e.key!=="Escape")return;
     e.stopPropagation();action("cancel-promotion").click();
