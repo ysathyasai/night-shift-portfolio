@@ -219,7 +219,7 @@ let chatModule;
 let chatOpener;
 const chatLoadStatus = document.querySelector("#chat-load-status");
 const chatLoadFallback = document.querySelector("#chat-load-fallback");
-const loadChat = () => chatModule ??= import("./portfolio-chat.mjs?v=reading-position1");
+const loadChat = () => chatModule ??= import("./portfolio-chat.mjs?v=own-compat1");
 async function loadChatStation() {
   chatLoadStatus.hidden = false;
   chatLoadStatus.textContent = "Loading Dude…";

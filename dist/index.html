@@ -45,7 +45,7 @@
     const links = new Map();
     const fixedSlots = {"race.css": "race-style-slot", "route.css": "route-style-slot"};
     window.nightShiftExhibitStyles = page => {
-      for (const href of Object.hasOwn(files, page) ? files[page] : []) {
+      for (const href of Object.prototype.hasOwnProperty.call(files, page) ? files[page] : []) {
         if (links.has(href)) continue;
         const link = document.createElement("link");
         link.rel = "stylesheet";
@@ -66,7 +66,7 @@
 <link rel="stylesheet" href="portfolio.css?v=work-peers1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=station-fallback1">
-<script src="config.js" defer></script><script src="app.js?v=impactvault-proof1" defer></script>
+<script src="config.js" defer></script><script src="app.js?v=own-compat1" defer></script>
 <script src="garage-start.js?v=station-fallback1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=field-focus1"></script>

@@ -1,4 +1,4 @@
-import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, quickReply, sourceIds } from "./portfolio-guide.mjs?v=studyhub-source1";
+import { answerLimit, guideReply, hasContactDetails, portfolioSources, questionLimit, quickReply, sourceIds } from "./portfolio-guide.mjs?v=own-compat1";
 
 const dialog = document.querySelector("#portfolio-chat");
 const close = dialog.querySelector("#chat-close");
