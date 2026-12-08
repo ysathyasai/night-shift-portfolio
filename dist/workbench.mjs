@@ -42,7 +42,7 @@ const projects = [
     line: "Show what happens after a donation.",
     detail: "Our hackathon prototype links donation activity on Monad Testnet with submitted evidence and community attestations. An on-chain record can make activity traceable; it cannot by itself prove that an outcome happened off-chain.",
     stack: ["Solidity", "Monad Testnet", "Next.js", "IPFS"],
-    url: "https://www.linkedin.com/posts/ysathyasai_monad-monadblitz-web3-activity-7496897983679168512-qZP3", urlLabel: "Read the project announcement",
+    url: "https://www.linkedin.com/posts/ysathyasai_monad-monadblitz-web3-activity-7496897983679168512-qZP3", urlLabel: "Read the ImpactVault project post",
     preview: "Conceptual flow · no wallet or transactions here",
     sections: [
       {tab:"Donate", title:"Record campaign activity", type:"flow", step:1, comment:"The original prototype uses MetaMask and MON on Monad Testnet."},
@@ -77,6 +77,7 @@ const start = () => {
   const proofById = new Map(original
     .filter(entry => entry.id === "project-studyhub" || entry.id === "project-night-shift")
     .map(entry => [entry.id, entry]));
+  const impactProof = page.querySelector("#project-impactvault .impactvault-proof");
   const shell = document.createElement("div");
   shell.className = "wb-shell";
   shell.innerHTML = `
@@ -179,6 +180,8 @@ const start = () => {
         }
       }
     }
+    if (project.id === "impactvault" && impactProof)
+      caseArea.querySelector(".wb-proof").append(impactProof.cloneNode(true));
     if (!project.sections) return;
     function selectStep(step) {
       const section = project.sections[step];

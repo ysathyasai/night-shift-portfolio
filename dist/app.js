@@ -53,7 +53,7 @@ function openProject(note) {
       document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
   };
   if (note) requestAnimationFrame(scroll);
-  workbench ??= import("./workbench.mjs?v=studyhub-gallery1").catch(() => {
+  workbench ??= import("./workbench.mjs?v=impactvault-proof1").catch(() => {
     if (fallbackGallery) fallbackGallery.hidden = false;
     workbench = null;
   });
