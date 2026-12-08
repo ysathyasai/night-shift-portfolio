@@ -45,6 +45,7 @@ const drawer = document.querySelector("#drawer");
 const drawerBody = document.querySelector("#drawer-body");
 const stationLabels = {chat:"12 / AI TERMINAL",projects:"01 / WORKBENCH",writing:"02 / BOOKSHELF",about:"03 / OBSERVATORY",contact:"04 / CONTACT",links:"05 / LINK YARD",garage:"06 / BUILD GARAGE",radio:"07 / RADIO BOOTH",field:"08 / FIELD LAB",lookout:"09 / SIGNAL RUN",pocket:"10 / POCKET LAB",chess:"11 / CHESS ARCADE",journey:"PERSONAL LOG / MY JOURNEY"};
 const closeStation = drawer.querySelector(".close");
+const fallbackGallery = document.querySelector("#projects .studyhub-case .studyhub-gallery");
 let workbench;
 function openProject(note) {
   const scroll = () => {
@@ -52,7 +53,10 @@ function openProject(note) {
       document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
   };
   if (note) requestAnimationFrame(scroll);
-  workbench ??= import("./workbench.mjs?v=archive-focus1").catch(() => { workbench = null; });
+  workbench ??= import("./workbench.mjs?v=studyhub-gallery1").catch(() => {
+    if (fallbackGallery) fallbackGallery.hidden = false;
+    workbench = null;
+  });
   if (note) workbench.then(scroll);
 }
 function route(focus = true) {
@@ -74,6 +78,9 @@ function route(focus = true) {
     history.replaceState({...history.state,nightShiftView:{homeView,explicitGarage}}, "");
 
   if (from === "home" && priorView === "portfolio" && (changed || homeView !== priorView)) portfolioScroll = window.scrollY;
+  // While Workbench loads, avoid painting StudyHub evidence for another selected case.
+  if (name === "projects" && fallbackGallery && !pages.get(name).classList.contains("wb-ready"))
+    fallbackGallery.hidden = Boolean(note && note !== "studyhub");
   for (const [key, value] of pages) value.hidden = key !== name;
   document.body.dataset.station = name;
   document.body.dataset.homeView = homeView;
