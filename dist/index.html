@@ -38,9 +38,12 @@
       journey: ["journey.css"],
       pocket: ["maker.css"],
       chess: ["maker.css", "chess-play.css"],
+      lookout: ["race.css"],
+      drive: ["race.css", "route.css"],
     };
     const order = ["workbench.css?v=studyhub-role1", "journey.css", "maker.css", "chess-play.css"];
     const links = new Map();
+    const fixedSlots = {"race.css": "race-style-slot", "route.css": "route-style-slot"};
     window.nightShiftExhibitStyles = page => {
       for (const href of Object.hasOwn(files, page) ? files[page] : []) {
         if (links.has(href)) continue;
@@ -50,21 +53,21 @@
         link.addEventListener("error", () => { links.delete(href); link.remove(); }, {once:true});
         const later = order.slice(order.indexOf(href) + 1).map(name => links.get(name)).find(Boolean);
         links.set(href, link);
-        (later || slot).before(link);
+        (document.getElementById(fixedSlots[href]) || later || slot).before(link);
       }
     };
-    window.nightShiftExhibitStyles(location.hash.slice(1).split("/")[0]);
   })();
 </script>
-<link rel="stylesheet" href="race.css">
+<template id="race-style-slot"></template>
 <link rel="stylesheet" href="retro-nav.css?v=arrival4">
 <link rel="stylesheet" href="mobile.css?v=focus1">
-<link rel="stylesheet" href="route.css">
+<template id="route-style-slot"></template>
+<script>window.nightShiftExhibitStyles(location.hash.slice(1).split("/")[0]);</script>
 <link rel="stylesheet" href="portfolio.css?v=work-peers1">
 <link rel="stylesheet" href="portfolio-chat.css?v=terminal1">
 <link rel="stylesheet" href="garage-first.css?v=wreck1">
-<script src="config.js" defer></script><script src="app.js?v=studyhub-source1" defer></script>
-<script src="garage-start.js?v=route-cancel1" defer></script>
+<script src="config.js" defer></script><script src="app.js?v=about-portrait2" defer></script>
+<script src="garage-start.js?v=drive-styles2" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=profiles2"></script>
 <script type="module" src="exhibits.mjs?v=studyhub-source1"></script>
@@ -285,7 +288,7 @@
 </article>
 <article class="project impact" id="project-impactvault">
 <div hidden class="project-art flow" aria-hidden="true"><span>Donate</span><i></i><span>Track</span><i></i><span>Verify</span></div>
-<div class="project-copy"><p class="label">Monad Blitz hackathon</p><h3 id="projects/impactvault">ImpactVault</h3><p>A team prototype that tracks the steps after a donation. It records campaign activity on Monad Testnet and lets participants submit evidence and attest to it.</p><p class="stack">Solidity · Monad · Next.js · IPFS</p><details class="project-note"><summary>How the prototype works</summary><p>The app links campaign activity on Monad Testnet with evidence submitted after the donation. The goal is to make that evidence reviewable, not to claim that a blockchain record alone proves a real-world outcome.</p></details><a class="project-link" href="https://www.linkedin.com/posts/ysathyasai_monad-monadblitz-web3-activity-7496897983679168512-qZP3">Read the ImpactVault project post</a></div>
+<div class="project-copy"><p class="label">Monad Blitz hackathon</p><h3 id="projects/impactvault">ImpactVault</h3><p>A team prototype that tracks the steps after a donation. It records campaign activity on Monad Testnet and lets participants submit evidence and attest to it.</p><p class="stack">Solidity · Monad · Next.js · IPFS</p><details class="project-note"><summary>How the prototype works</summary><p>The app links campaign activity on Monad Testnet with evidence submitted after the donation. The goal is to make that evidence reviewable, not to claim that a blockchain record alone proves a real-world outcome.</p></details><a class="project-link" href="https://www.linkedin.com/posts/ysathyasai_monad-monadblitz-web3-activity-7496897983679168512-qZP3">Read the ImpactVault project post</a> <a class="project-link" href="https://github.com/Yashwanthkumar-68/ImpactVault">View the team source</a></div>
 </article>
 </div>
 <article class="archive" id="project-chess"><div><p class="label">Python mini-project</p><h3 id="projects/chess">Terminal Chess</h3><p>A keyboard-first Python chess game with move validation, undo, and PGN exports.</p></div><a class="project-link" href="https://github.com/ysathyasai/Chess-Mini-Python-Project">View the repository</a></article>
@@ -308,6 +311,7 @@
 <div><p>I’m a second-year Computer Science and Engineering (AI &amp; ML) student at VNR Vignana Jyothi Institute of Engineering &amp; Technology in Hyderabad. I’m interested in system design, Linux, and automating things I’d otherwise have to do by hand.</p>
 <div class="about-log"><div><p class="label">Current focus</p><h3>Data structures in C++</h3><p>I’m learning to choose the right structure for a problem and explain the tradeoffs, not just memorize the solution. I practice for interviews and competitive programming. <a class="project-link" href="https://leetcode.com/u/ysathyasai/">My LeetCode profile</a>.</p></div>
 <div><p class="label">How I work</p><h3>Build it, then document it.</h3><p>StudyHub is where I worked on a real team capstone. My Termux guide grew out of turning an Android phone into a Linux lab. Writing down the setup is what makes the experiment useful to someone besides me.</p></div>
+<div><p class="label">Merged contributions</p><h3>Systems and developer tools</h3><p>For <a class="project-link" href="https://github.com/adithyasrivatsa/MicroKernel-OS/pull/1">MicroKernel-OS</a>, I reorganized the 32-bit x86 build and documented how to launch it in QEMU. For <a class="project-link" href="https://github.com/adithyasrivatsa/LocalDevServer/pull/1">LocalDevServer</a>, I added a sortable JavaScript file list and documented the Python dependency setup. Both links go to the merged pull requests.</p></div>
 <div><p class="label">What’s next</p><h3>Software internships</h3><p>I want to contribute to a team that ships useful software and get better at the decisions behind it. If that sounds like your team, <a class="project-link" href="#contact">reach out</a>.</p></div></div>
 <div class="skills"><p class="label">Tools I’ve used</p><ul class="skill-list"><li>Flutter / Dart</li><li>Python</li><li>C++</li><li>TypeScript / React</li><li>Linux / Shell</li><li>Git</li><li>Firebase</li><li>Solidity</li></ul></div>
 <div class="writing"><p class="label">Where it started</p><a class="project-link" href="#journey">Read my journey</a></div>
@@ -354,7 +358,7 @@
 <p class="garage-credit">Creative reference: <a href="https://bruno-simon.com/" target="_blank" rel="noopener noreferrer">Bruno Simon’s portfolio</a> and <a href="https://github.com/brunosimon/folio-2025" target="_blank" rel="noopener noreferrer">published source</a>. The Night Shift world and audio are original.</p>
 </section>
 <section class="page destination-page radio-page" id="radio" data-page="radio" aria-labelledby="radio-title">
-<p class="label">Radio booth / 91.7 night band</p><h2 id="radio-title">Tune the night.</h2><p>Three original loops and sound cues for the drive. Sound starts off on every visit.</p>
+<p class="label">Radio booth / 91.7 night band</p><h2 id="radio-title">Tune the night.</h2><p>Three original loops and sound cues for the drive. Audio starts after you launch the garage unless you’ve muted it. You can also turn it on or off here.</p>
 <div class="radio-console">
 <div class="radio-screen"><span id="radio-state">STANDBY / MUTED</span><strong id="radio-track">Night Shift Radio</strong><div class="radio-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 <div class="radio-buttons"><button id="radio-prev" class="utility" type="button">Previous</button><button id="radio-toggle" class="button" type="button" aria-pressed="false">Enable audio</button><button id="radio-next" class="utility" type="button">Next track</button></div>

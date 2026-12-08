@@ -58,6 +58,7 @@
   }
   function engine() {
     if (dead) return Promise.reject(Error("3D unavailable"));
+    window.nightShiftExhibitStyles?.("drive");
     if (ready()) return Promise.resolve();
     return world ??= new Promise((resolve, reject) => {
       let settled = false;
