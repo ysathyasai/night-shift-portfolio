@@ -183,3 +183,26 @@ body[data-engine-unavailable] .folio-play .folio-play-unavailable { display: blo
   .folio-work-item,.folio-play { border-color: CanvasText; }
   .folio .hero-links a:first-child,.folio-play .folio-play-start { border: 1px solid ButtonText; }
 }
+
+/* Always-visible launch controls, terminal markers and usable native dialog fallback. */
+.chat-launch,
+.chat-button {
+  min-height: 44px;
+  border: 1px solid #849981;
+  border-radius: .28rem;
+  background: #243a34;
+  color: var(--paper);
+  padding: .44rem .68rem;
+  font: 650 .82rem/1.25 var(--mono);
+  cursor: pointer;
+}
+.chat-launch:hover, .chat-button:hover { color: var(--lime); border-color: var(--lime); }
+.chat-drawer-launch { padding: .36rem 1rem; border-top: 1px solid var(--line); }
+body[data-roaming="true"] .chat-drawer-launch,
+.chat-drawer-launch:has([hidden]) { display: none; }
+/* Physical terminal: reuse the same form, privacy notice, and answers inline. */
+.chat-marker { --terminal-ink: #ded3ff; color: var(--terminal-ink); }
+.chat-marker i, .chat-map-dot { background: #cbb9ff; fill: #cbb9ff; }
+.chat-map-dot { stroke: #37254f; stroke-width: .25; }
+body[data-station="chat"] .chat-drawer-launch { display: none; }
+#portfolio-chat { max-width: calc(100% - 1rem); max-height: calc(100% - 1rem); overflow: auto; }

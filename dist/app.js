@@ -219,7 +219,24 @@ let chatModule;
 let chatOpener;
 const chatLoadStatus = document.querySelector("#chat-load-status");
 const chatLoadFallback = document.querySelector("#chat-load-fallback");
-const loadChat = () => chatModule ??= import("./portfolio-chat.mjs?v=own-compat1");
+let chatStyle;
+function loadChatStyle() {
+  return chatStyle ??= new Promise(resolve => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = "portfolio-chat.css?v=chat-on-demand1";
+    // Keep the native dialog and inline form usable on a slow or failed request.
+    const deadline = setTimeout(finish, 1200);
+    function finish() { clearTimeout(deadline); resolve(); }
+    link.addEventListener("load", finish, {once:true});
+    link.addEventListener("error", finish, {once:true});
+    document.getElementById("chat-style-slot").before(link);
+  });
+}
+const loadChat = () => chatModule ??= Promise.all([
+  loadChatStyle(),
+  import("./portfolio-chat.mjs?v=own-compat1"),
+]).then(([,module]) => module);
 async function loadChatStation() {
   chatLoadStatus.hidden = false;
   chatLoadStatus.textContent = "Loading Dude…";

@@ -1,19 +1,4 @@
-.chat-launch,
-.chat-button {
-  min-height: 44px;
-  border: 1px solid #849981;
-  border-radius: .28rem;
-  background: #243a34;
-  color: var(--paper);
-  padding: .44rem .68rem;
-  font: 650 .82rem/1.25 var(--mono);
-  cursor: pointer;
-}
-.chat-launch:hover, .chat-button:hover { color: var(--lime); border-color: var(--lime); }
 .chat-button[aria-disabled="true"] { color: #bcc9a7; cursor: progress; }
-.chat-drawer-launch { padding: .36rem 1rem; border-top: 1px solid var(--line); }
-body[data-roaming="true"] .chat-drawer-launch,
-.chat-drawer-launch:has([hidden]) { display: none; }
 #portfolio-chat {
   position: fixed;
   box-sizing: border-box;
@@ -65,11 +50,6 @@ body[data-roaming="true"] .chat-drawer-launch,
 #chat-send { background: var(--lime); color: #152923; border-color: var(--lime); padding-inline: .85rem; }
 #chat-send:hover { background: #fff4c5; border-color: #fff4c5; }
 
-/* Physical terminal: reuse the same form, privacy notice, and answers inline. */
-.chat-marker { --terminal-ink: #ded3ff; color: var(--terminal-ink); }
-.chat-marker i, .chat-map-dot { background: #cbb9ff; fill: #cbb9ff; }
-.chat-map-dot { stroke: #37254f; stroke-width: .25; }
-body[data-station="chat"] .chat-drawer-launch { display: none; }
 #chat-station-mount {
   overflow: hidden;
   border: 1px solid #9a8db9;
