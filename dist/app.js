@@ -52,7 +52,7 @@ function openProject(note) {
       document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
   };
   if (note) requestAnimationFrame(scroll);
-  workbench ??= import("./workbench.mjs?v=studyhub-source1").catch(() => { workbench = null; });
+  workbench ??= import("./workbench.mjs?v=archive-focus1").catch(() => { workbench = null; });
   if (note) workbench.then(scroll);
 }
 function route(focus = true) {

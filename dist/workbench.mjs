@@ -287,12 +287,14 @@ function enhanceArchive(archive) {
   sort.addEventListener("change", reFilter);
   kind.addEventListener("change", reFilter);
   search.addEventListener("input", reFilter);
-  more.addEventListener("click", () => {
+  more.addEventListener("click", event => {
     const priorLimit = limit;
     limit += pageSize;
     paint();
-    // A disappearing control must not strand keyboard focus.
-    if (more.hidden) Array.from(list.children).filter(row => !row.hidden)[priorLimit]?.querySelector("a")?.focus();
+    // Keyboard activation starts at the new links, which precede this button in tab order.
+    // On the last batch, move focus before the now-hidden control strands it.
+    if (event.detail === 0 || more.hidden)
+      Array.from(list.children).filter(row => !row.hidden)[priorLimit]?.querySelector("a")?.focus();
   });
   paint();
 }
