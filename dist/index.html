@@ -27,7 +27,7 @@
 <noscript>
 <link rel="stylesheet" href="workbench.css?v=studyhub-role1">
 <link rel="stylesheet" href="journey.css">
-<link rel="stylesheet" href="maker.css">
+<link rel="stylesheet" href="maker.css?v=pocket-native1">
 <link rel="stylesheet" href="chess-play.css">
 </noscript>
 <script id="exhibit-style-slot">
@@ -36,12 +36,12 @@
     const files = {
       projects: ["workbench.css?v=studyhub-role1"],
       journey: ["journey.css"],
-      pocket: ["maker.css"],
-      chess: ["maker.css", "chess-play.css"],
+      pocket: ["maker.css?v=pocket-native1"],
+      chess: ["maker.css?v=pocket-native1", "chess-play.css"],
       lookout: ["race.css"],
       drive: ["race.css", "route.css"],
     };
-    const order = ["workbench.css?v=studyhub-role1", "journey.css", "maker.css", "chess-play.css"];
+    const order = ["workbench.css?v=studyhub-role1", "journey.css", "maker.css?v=pocket-native1", "chess-play.css"];
     const links = new Map();
     const fixedSlots = {"race.css": "race-style-slot", "route.css": "route-style-slot"};
     window.nightShiftExhibitStyles = page => {
@@ -70,7 +70,7 @@
 <script src="garage-start.js?v=fastest-record1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=field-focus1"></script>
-<script type="module" src="exhibits.mjs?v=replay-on-demand1"></script>
+<script type="module" src="exhibits.mjs?v=pocket-native1"></script>
 <script type="module" src="retro-nav.mjs?v=unified1"></script>
 </head>
 <body data-station="home" data-home-view="portfolio" data-drive-requested="false">
@@ -409,13 +409,10 @@
 <button class="utility station-jump" type="button" data-drive-start="pocket">Drive from Pocket Lab</button>
 <div class="maker-panel" id="pocket-replay">
 <p class="label">Interactive replay · No live AI</p>
-<div class="maker-steps" role="group" aria-label="Experiment stages">
-<button class="utility" type="button" data-pocket-step="0">01 · Termux</button>
-<button class="utility" type="button" data-pocket-step="1">02 · Load TinyLlama</button>
-<button class="utility" type="button" data-pocket-step="2">03 · Run locally</button>
-<button class="utility" type="button" data-pocket-step="3">04 · What happened</button>
-</div>
-<div aria-live="polite"><code class="maker-command">proot-distro login debian</code><h3>Android stays in control.</h3><p class="maker-explanation">Termux opened a Debian user space on Android.</p></div>
+<details class="pocket-stage" open><summary><span aria-hidden="true">01 · </span>Termux</summary><code class="maker-command">proot-distro login debian</code><h3>Android stays in control.</h3><p>Termux provides the terminal. Sai used proot-distro to open a Debian user space, rather than rooting the phone or compiling the entire stack on-device.</p></details>
+<details class="pocket-stage"><summary><span aria-hidden="true">02 · </span>Load TinyLlama</summary><code class="maker-command">ollama pull tinyllama</code><h3>The download wasn’t the whole wait.</h3><p>He installed Ollama inside Debian and pulled TinyLlama. The article singles out unpacking and preparation as the slow part.</p></details>
+<details class="pocket-stage"><summary><span aria-hidden="true">03 · </span>Run locally</summary><code class="maker-command">ollama serve   /   ollama run tinyllama</code><h3>The second session talks to the first.</h3><p>One Termux session ran Ollama’s server. A second Debian session opened the model locally. The browser replay doesn’t execute commands or contact any model.</p></details>
+<details class="pocket-stage"><summary><span aria-hidden="true">04 · </span>What happened</summary><code class="maker-command">RESULT  /  ON-DEVICE INFERENCE</code><h3>It worked. That didn’t make it practical.</h3><p>Sai reported roughly 30 seconds for his first response and a phone that got warm. That’s one observation from his experiment, not a benchmark.</p></details>
 </div>
 <nav class="maker-crosslinks" aria-label="Continue from Pocket Lab"><a class="project-link" href="#writing/local-ai">Read the field note and original source</a><a class="project-link" href="#chess">Next on Maker Mile: Chess Arcade</a></nav>
 </section>

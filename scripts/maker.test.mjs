@@ -1,14 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {POCKET_STAGES,CHESS_MOVES,chessPosition,chessPGN,nextChessPly} from "../dist/maker.mjs";
+import {CHESS_MOVES,chessPosition,chessPGN,nextChessPly} from "../dist/maker.mjs";
 
-test("Pocket Lab replay distinguishes the native environment, model loading, local inference and measured anecdote",()=>{
-  assert.equal(POCKET_STAGES.length,4);
-  assert.match(POCKET_STAGES[0].command,/proot-distro/);
-  assert.match(POCKET_STAGES[1].command,/pull tinyllama/);
-  assert.match(POCKET_STAGES[2].command,/ollama serve/);
-  assert.match(POCKET_STAGES[3].body,/reported roughly 30 seconds/);
-});
 test("the chess replay validates notation, updates the board and produces reversible PGN",()=>{
   assert.equal(Object.keys(chessPosition(0)).length,32);
   assert.equal(chessPosition(3).d8,"q");

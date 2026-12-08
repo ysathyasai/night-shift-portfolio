@@ -1,10 +1,3 @@
-export const POCKET_STAGES = [
-  {label:"Start in Termux",command:"proot-distro login debian",title:"Android stays in control.",body:"Termux provides the terminal. Sai used proot-distro to open a Debian user space, rather than rooting the phone or compiling the entire stack on-device."},
-  {label:"Load the model",command:"ollama pull tinyllama",title:"The download wasn’t the whole wait.",body:"He installed Ollama inside Debian and pulled TinyLlama. The article singles out unpacking and preparation as the slow part."},
-  {label:"Run locally",command:"ollama serve   /   ollama run tinyllama",title:"The second session talks to the first.",body:"One Termux session ran Ollama’s server. A second Debian session opened the model locally. The browser replay doesn’t execute commands or contact any model."},
-  {label:"Read the result",command:"RESULT  /  ON-DEVICE INFERENCE",title:"It worked. That didn’t make it practical.",body:"Sai reported roughly 30 seconds for his first response and a phone that got warm. That’s one observation from his experiment, not a benchmark."}
-];
-
 export const CHESS_MOVES=[
   {san:"f3",from:"f2",to:"f3",note:"White moves the f-pawn, opening a diagonal toward the king."},
   {san:"e5",from:"e7",to:"e5",note:"Black clears the way for the queen."},
@@ -27,23 +20,6 @@ export function chessPGN(ply){
 export function nextChessPly(ply,entry){
   return CHESS_MOVES[ply]?.san===entry.trim()?ply+1:ply;
 }
-export function mountPocket(doc){
-  const pocket=doc.querySelector("#pocket-replay");
-  if(!pocket||pocket.dataset.ready)return;
-  pocket.dataset.ready="true";
-  let stage=0;
-  const stageButtons=[...pocket.querySelectorAll("[data-pocket-step]")];
-  const showStage=()=>{
-    const data=POCKET_STAGES[stage];
-    pocket.querySelector("code").textContent=data.command;
-    pocket.querySelector("h3").textContent=data.title;
-    pocket.querySelector(".maker-explanation").textContent=data.body;
-    stageButtons.forEach((button,i)=>button.setAttribute("aria-pressed",String(i===stage)));
-  };
-  stageButtons.forEach((button,i)=>button.addEventListener("click",()=>{stage=i;showStage();}));
-  showStage();
-}
-
 export function mountReplay(doc){
   const display=doc.querySelector("#chess-board");
   if(!display||display.dataset.ready)return;
