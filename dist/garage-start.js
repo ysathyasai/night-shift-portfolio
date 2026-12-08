@@ -10,6 +10,10 @@
   const mobileTour = document.getElementById("tour-mobile");
   const mobileControls = matchMedia("(max-width: 760px), (pointer: coarse)");
   const raceLoad = document.getElementById("race-load");
+  const tourNext = document.getElementById("tour-next");
+  const stationLaunchers = [tourNext, raceLoad, ...document.querySelectorAll("[data-drive-start]")];
+  const stationFallback = document.getElementById("station-engine-fallback");
+  const fallbackLink = document.getElementById("station-engine-fallback-link");
   const recover = document.getElementById("wreck-recover");
   recover.addEventListener("click", () => {
     const focused = document.activeElement === recover;
@@ -53,7 +57,11 @@
     welcomeStatus.hidden = true;
     indicator.textContent = "3D is unavailable here. All projects and contact details are still accessible.";
     indicator.hidden = false;
-    raceLoad.disabled = true;
+    const moveFocus = state.dataset.station !== "home" &&
+      stationLaunchers.includes(document.activeElement);
+    for (const button of stationLaunchers) button.disabled = true;
+    stationFallback.hidden = false;
+    if (moveFocus) fallbackLink.focus();
     window.dispatchEvent(new Event("nightshift:world-unavailable"));
   }
   function engine() {
@@ -125,9 +133,9 @@
   syncView();
 
   // Direct station links never start the engine; these activities opt in on click.
-  const tourNext = document.getElementById("tour-next");
-  for (const button of [tourNext, raceLoad, ...document.querySelectorAll("[data-drive-start]")]) {
+  for (const button of stationLaunchers) {
     button.addEventListener("click", async event => {
+      if (dead) return;
       if (ready() && button !== raceLoad) return;
       event.preventDefault();
       event.stopImmediatePropagation();

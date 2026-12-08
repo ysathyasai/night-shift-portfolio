@@ -25,9 +25,10 @@ function fixture({station = "home", homeView = "garage", reduced = false, reques
     click() { this.dispatchEvent(new Event("click", {cancelable:true})); }
     focus() { document.activeElement=this; }
   }
-  for (const id of ["arrival-film","arrival-skip","garage-signal-text","garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","world-status","wreck-recover","cart-reset","content"])
+  for (const id of ["arrival-film","arrival-skip","garage-signal-text","garage-load-status","garage-welcome-status","tour-mobile","tour-next","race-load","station-engine-fallback","station-engine-fallback-link","world-status","wreck-recover","cart-reset","content"])
     elements.set(id,new Element());
   elements.get("arrival-film").hidden=true;
+  elements.get("station-engine-fallback").hidden=true;
   window.addEventListener("nightshift:start-drive",()=>{starts++;body.dataset.roaming="true";});
   runInNewContext(harnessSource, {
     document,window,Event,matchMedia:query=>Object.assign(new EventTarget(), {matches:reduced&&query.includes("prefers-reduced-motion")}),
@@ -116,6 +117,18 @@ test("failed launch leaves the portfolio accessible and the 3D launch disabled",
   assert.equal(f.body.dataset.engineUnavailable,"true");
   assert.equal(f.element("race-load").disabled,true);
   assert.match(f.element("garage-load-status").textContent,/projects and contact details are still accessible/);
+});
+
+test("a failed station launch moves focus to an available fallback and disables 3D controls",async()=>{
+  const f=fixture({station:"lookout",homeView:"portfolio"});
+  const race=f.element("race-load");
+  race.focus();
+  race.click();
+  await f.fail();
+  assert.equal(race.disabled,true);
+  assert.equal(f.element("tour-next").disabled,true);
+  assert.equal(f.element("station-engine-fallback").hidden,false);
+  assert.equal(f.document.activeElement,f.element("station-engine-fallback-link"));
 });
 
 test("direct race link loads the engine and its optional course module only on request",async()=>{
