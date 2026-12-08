@@ -24,7 +24,7 @@ with sync_playwright() as p:
         page.goto(url, wait_until="domcontentloaded")
         root = page.locator("#live-chess")
         board = root.get_by_role("group", name="Chess board")
-        status = root.get_by_role("status")
+        status = root.locator("#ch-live-status")
         sq = lambda pos: board.locator(f"[data-ch-square='{pos}']")
         btn = lambda name: root.get_by_role("button", name=name, exact=True)
         expect(board.locator("[data-ch-square]")).to_have_count(64)
