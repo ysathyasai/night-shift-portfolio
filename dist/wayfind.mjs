@@ -68,29 +68,46 @@ class Heap{
   }
 }
 export function findRoute(start,goal){
+  return searchRoute(start,goal,dist);
+}
+
+// Reuse exactly the production graph and search. The zero-heuristic baseline
+// keeps all other choices (including endpoint attachments and direct paths).
+export function measureRouteSearch(start,goal,{dijkstra=false}={}){
+  const stats={cost:null,expansions:0,direct:false};
+  const route=searchRoute(start,goal,dijkstra?()=>0:dist,stats);
+  return {...stats,route};
+}
+
+function searchRoute(start,goal,heuristic,stats){
   if(!start||!goal||!canDrive(start.x,start.z)||!canDrive(goal.x,goal.z))return null;
-  if(clearSegment(start,goal))return [{x:start.x,z:start.z},{x:goal.x,z:goal.z}];
+  if(clearSegment(start,goal)){
+    if(stats){stats.direct=true;stats.cost=dist(start,goal);}
+    return [{x:start.x,z:start.z},{x:goal.x,z:goal.z}];
+  }
   grid??=makeGrid();
   const starts=attach(start),finishes=new Map(attach(goal));
   if(!starts.length||!finishes.size)return null;
   const costs=new Float64Array(W*H);costs.fill(Infinity);
   const previous=new Int32Array(W*H);previous.fill(-1);
   const heap=new Heap();
-  for(const [i,cost] of starts){costs[i]=cost;heap.push([i,cost+dist(at(i),goal),cost]);}
+  for(const [i,cost] of starts){costs[i]=cost;heap.push([i,cost+heuristic(at(i),goal),cost]);}
   let best=Infinity,end=-1;
   while(heap.data.length){
     const [i,score,cost]=heap.pop();
     if(score>=best)break;
     if(cost!==costs[i])continue;
+    if(stats)stats.expansions++;
     const finalStep=finishes.get(i);
     if(finalStep!==undefined&&cost+finalStep<best){best=cost+finalStep;end=i;}
     for(const [j,moveCost] of grid.edges[i]){
       const next=cost+moveCost;
       if(next>=costs[j])continue;
-      costs[j]=next;previous[j]=i;heap.push([j,next+dist(at(j),goal),next]);
+      costs[j]=next;previous[j]=i;heap.push([j,next+heuristic(at(j),goal),next]);
     }
   }
   if(end<0)return null;
+  if(stats)stats.cost=best;
   const route=[{x:goal.x,z:goal.z}];
   for(let i=end;i>=0;i=previous[i])route.push(at(i));
   route.push({x:start.x,z:start.z});route.reverse();
