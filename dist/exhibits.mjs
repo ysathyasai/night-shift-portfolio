@@ -26,7 +26,7 @@ function loadChess() {
   if(!status||!retry)return;
   status.textContent="Loading the playable board…";
   retry.hidden=true;
-  chess=import("./chess-play.mjs?v=save-guard1").then(mod=>mod.mountChess(document)).catch(()=>{
+  chess=import("./chess-play.mjs?v=end-focus1").then(mod=>mod.mountChess(document)).catch(()=>{
     chess=null;
     status.textContent="The chess board couldn’t load. Reload this page to try again.";
     retry.hidden=false;
