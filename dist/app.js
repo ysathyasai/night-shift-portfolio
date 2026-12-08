@@ -326,8 +326,21 @@ if(portrait && /^assets\/[a-z0-9._-]+\.(avif|webp|png|jpe?g)$/i.test(photoPath))
   });
   if(activePage==="about") loadPortrait();
   let direction=1,animation;
-  portrait.addEventListener("click",()=>{
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const animateButton=portrait.querySelector("button");
+  const canAnimate=()=>!motionPreference.matches && typeof picture.animate==="function";
+  function syncPortraitControl(){
+    const available=canAnimate();
+    if(!available){
+      animation?.cancel();
+      animation=null;
+      if(document.activeElement===animateButton)picture.focus({preventScroll:true});
+    }
+    animateButton.hidden=!available;
+  }
+  syncPortraitControl();
+  motionPreference.addEventListener?.("change",syncPortraitControl);
+  animateButton.addEventListener("click",()=>{
+    if(!canAnimate())return;
     direction*=-1;animation?.cancel();
     animation=picture.animate([
       {transform:"perspective(500px) rotateY(0) rotateZ(0)"},

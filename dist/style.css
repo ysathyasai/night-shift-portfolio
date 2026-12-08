@@ -87,9 +87,9 @@ body[data-roaming="true"] .marker{opacity:.9}
 .about-log>div{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem}.about-log h3{font-size:clamp(1.28rem,2.65vw,2.22rem)}.about-log p:last-child{margin-bottom:.8rem}
 @media(max-width:760px){#district-map{bottom:8.9rem;right:.7rem;width:min(24rem,calc(100vw - 1.4rem))}.map-links{font-size:.67rem}}
 
-#profile-portrait{display:grid;gap:.45rem;max-width:min(14rem,100%);background:#122a2b;border:1px solid #8d9e86;border-radius:.3rem;color:var(--paper);padding:.58rem}
+#profile-portrait{position:relative;max-width:min(14rem,100%);background:#122a2b;border:1px solid #8d9e86;border-radius:.3rem;color:var(--paper);padding:.58rem}
 #profile-portrait img{display:block;width:100%;height:auto;object-fit:cover;aspect-ratio:1;border-radius:.17rem}
-#profile-portrait span{font:.65rem/1.2 var(--mono);letter-spacing:.08em}
+#profile-portrait button{position:absolute;inset:0;width:100%;padding:0;background:none;border:0;border-radius:inherit;cursor:pointer}
 
 /* Signal district: a skippable in-world arrival and practical desktop controls. */
 @media (min-width:761px) and (pointer:fine){.dpad{display:none}.drive-tools{flex-direction:row}.world-controls{bottom:3.2rem}}
