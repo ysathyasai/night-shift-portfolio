@@ -104,7 +104,7 @@ const start = () => {
     for (const duplicate of entry.querySelectorAll("[id^='project-']")) duplicate.removeAttribute("id");
   }
   page.classList.add("wb-ready");
-  let index = 0;
+  let index = -1;
 
   function changeView(view) {
     const showingFeatured = view !== "archive";
@@ -172,7 +172,11 @@ const start = () => {
         : [".build-decisions", ".night-shift-art"];
       for (const selector of selectors) {
         const piece = proof.querySelector(selector);
-        if (piece) target.append(piece.cloneNode(true));
+        if (piece) {
+          const copy = piece.cloneNode(true);
+          if (selector === ".studyhub-gallery") copy.hidden = false;
+          target.append(copy);
+        }
       }
     }
     if (!project.sections) return;
@@ -204,6 +208,7 @@ const start = () => {
     if (!button) return;
     const view = button.dataset.wbView;
     changeView(view);
+    if (view === "featured" && index < 0) selectProject(0);
     setAddress(view === "archive" ? "archive" : projects[index].id);
   });
   shell.querySelector(".wb-projects").addEventListener("click", event => {
@@ -223,7 +228,6 @@ const start = () => {
     const next = Math.max(0, match);
     if (next !== index) selectProject(next);
   }
-  selectProject(0);
   onRoute();
   window.addEventListener("hashchange", onRoute);
   enhanceArchive(archive);
