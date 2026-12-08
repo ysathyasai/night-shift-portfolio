@@ -67,6 +67,14 @@ The [GitHub Actions workflow](.github/workflows/portfolio-checks.yml) runs the b
 | [`dist/roam.mjs`](dist/roam.mjs) and [`dist/wayfind.mjs`](dist/wayfind.mjs) | The truck and the route planner use the same road and collision data. No external maps API is needed. |
 | [`dist/workbench.mjs`](dist/workbench.mjs) and [`dist/portfolio-guide.mjs`](dist/portfolio-guide.mjs) | Project case studies and the public facts used by the chat and its static fallback. |
 
+### Reproduce the routing comparison
+
+```sh
+node scripts/route-search-benchmark.mjs
+```
+
+The benchmark compares A* with straight-line distance against the same half-unit grid search with its heuristic set to zero (Dijkstra). It checks all 156 ordered pairs between spawn and the 12 stations. The two searches match pre-smoothing graph costs on the 128 non-direct pairs; the other 28 are clear-segment shortcuts. A* expands 120,102 nodes versus 511,639 (76.5% fewer). Spawn to Radio Booth takes 208 versus 2,486 expansions at the same graph cost. Returned segments pass the static collision check. These are node counts on this map, not elapsed time, frame rate, or device performance.
+
 ### Three paths through the app
 
 ```text

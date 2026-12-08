@@ -104,6 +104,10 @@ with sync_playwright() as p:
             link = case.get_by_role("link", name=name, exact=True)
             expect(link).to_be_visible()
             expect(link).to_have_attribute("href", f"https://github.com/ysathyasai/night-shift-portfolio/blob/main/dist/{path}")
+        benchmark = case.get_by_role("link", name="Reproduce the routing benchmark")
+        expect(benchmark).to_be_visible()
+        expect(benchmark).to_have_attribute("href", "https://github.com/ysathyasai/night-shift-portfolio/blob/main/scripts/route-search-benchmark.mjs")
+        expect(case.get_by_text("This measures search work, not load times or FPS.", exact=False)).to_be_visible()
         assert not any("world.mjs" in u or "/vendor/three" in u for u in requests), requests
         page.close()
     print("Night Shift source links work in enhanced and static cases without loading 3D", flush=True)
