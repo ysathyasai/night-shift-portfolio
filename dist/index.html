@@ -70,7 +70,7 @@
 <script src="garage-start.js?v=drive-styles2" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=links-on-demand1"></script>
-<script type="module" src="exhibits.mjs?v=chess-save1"></script>
+<script type="module" src="exhibits.mjs?v=replay-on-demand1"></script>
 <script type="module" src="retro-nav.mjs?v=unified1"></script>
 </head>
 <body data-station="home" data-home-view="portfolio" data-drive-requested="false">
@@ -424,12 +424,16 @@
 <noscript><p>Enable JavaScript to play on this page.</p></noscript>
 </section>
 <details class="maker-panel chess-replay"><summary>Original replay: find mate in one</summary>
+<p id="chess-replay-load-status" role="status"></p>
+<noscript><p>Enable JavaScript to play the replay. <a href="#writing/chess">Read the original field note</a>.</p></noscript>
+<div id="chess-replay-content" hidden>
 <p class="label">Replay / Find the recorded move</p>
 <table class="chess-board" aria-label="Chess position, white pieces at the bottom"><thead><tr><th scope="col" aria-label="Rank"></th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">d</th><th scope="col">e</th><th scope="col">f</th><th scope="col">g</th><th scope="col">h</th></tr></thead><tbody id="chess-board"></tbody></table>
 <form id="chess-entry"><label for="chess-san">Type the move in chess notation</label><input id="chess-san" maxlength="12" spellcheck="false" autocapitalize="off" autocomplete="off" required><button class="button" type="submit">Play</button></form>
 <p id="chess-status" role="status">Black to move. Find checkmate in one.</p>
 <div class="chess-actions"><button class="utility" id="chess-hint" type="button">Hint</button><button class="utility" id="chess-undo" type="button">Undo</button><button class="utility" id="chess-reset" type="button">Reset puzzle</button><button class="utility" id="chess-export" type="button">Download PGN</button></div>
 <p>Move record: <code id="chess-pgn">1. f3 e5 2. g4 *</code></p>
+</div>
 </details>
 <button class="utility station-jump" type="button" data-drive-start="chess">Drive from Chess Arcade</button>
 <nav class="maker-crosslinks" aria-label="Continue from Chess Arcade"><a class="project-link" href="#writing/chess">Read the field note and original source</a><a class="project-link" href="#garage">Next: Build Garage</a></nav>

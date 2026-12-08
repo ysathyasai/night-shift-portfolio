@@ -27,9 +27,9 @@ export function chessPGN(ply){
 export function nextChessPly(ply,entry){
   return CHESS_MOVES[ply]?.san===entry.trim()?ply+1:ply;
 }
-export function mount(doc){
+export function mountPocket(doc){
   const pocket=doc.querySelector("#pocket-replay");
-  if(!pocket||!doc.querySelector("#chess-board")||pocket.dataset.ready)return;
+  if(!pocket||pocket.dataset.ready)return;
   pocket.dataset.ready="true";
   let stage=0;
   const stageButtons=[...pocket.querySelectorAll("[data-pocket-step]")];
@@ -42,8 +42,12 @@ export function mount(doc){
   };
   stageButtons.forEach((button,i)=>button.addEventListener("click",()=>{stage=i;showStage();}));
   showStage();
+}
 
-  const display=doc.querySelector("#chess-board"), form=doc.querySelector("#chess-entry"), entry=doc.querySelector("#chess-san"),
+export function mountReplay(doc){
+  const display=doc.querySelector("#chess-board");
+  if(!display||display.dataset.ready)return;
+  const form=doc.querySelector("#chess-entry"), entry=doc.querySelector("#chess-san"),
     submit=form.querySelector("button"), status=doc.querySelector("#chess-status"), notation=doc.querySelector("#chess-pgn"),
     undo=doc.querySelector("#chess-undo"), exportButton=doc.querySelector("#chess-export"), hint=doc.querySelector("#chess-hint");
   const pieces={p:["♟","black pawn"],r:["♜","black rook"],n:["♞","black knight"],b:["♝","black bishop"],q:["♛","black queen"],k:["♚","black king"],P:["♙","white pawn"],R:["♖","white rook"],N:["♘","white knight"],B:["♗","white bishop"],Q:["♕","white queen"],K:["♔","white king"]};
@@ -97,4 +101,5 @@ export function mount(doc){
     setTimeout(()=>URL.revokeObjectURL(href),1000);
   });
   renderChess();
+  display.dataset.ready="true";
 }
