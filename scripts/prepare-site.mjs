@@ -65,6 +65,12 @@ async function main() {
       });
     }
 
+    const engineDir=join(staging,"vendor","chess-opponent");
+    if((await lstat(engineDir).catch(()=>null))?.isDirectory()){
+      const {prepareChessEngine}=await import("./prepare-chess-engine.mjs");
+      await prepareChessEngine(engineDir);
+    }
+
     const profilePhoto = encodedPortrait ? `assets/sathya-${portraitHash.toLowerCase().slice(0, 16)}.webp` : portrait;
     if(encodedPortrait){
       await mkdir(join(staging,"assets"),{recursive:true});
