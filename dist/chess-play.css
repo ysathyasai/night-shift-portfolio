@@ -29,3 +29,8 @@
   .ch-square.ch-target::after { background:Highlight; forced-color-adjust:none; }
   .ch-square.ch-capture::after { background:transparent; border-color:Highlight; }
 }
+
+.ch-mode { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .75rem; margin-bottom:.35rem; }
+.ch-mode label { color:var(--paper); font-weight:700; }
+.ch-mode select { max-width:100%; min-height:44px; border:1px solid #82947d; border-radius:.45rem; background:#101f25; color:#f2e8cc; padding:.4rem .65rem; font:inherit; }
+.ch-mode select:focus-visible { outline:2px solid #dfd3ac; outline-offset:2px; }

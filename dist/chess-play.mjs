@@ -58,9 +58,22 @@ export function mountChess(doc=globalThis.document) {
   const win=doc.defaultView;
   let saved;
   try {saved=win.localStorage.getItem(storageKey);} catch {}
-  let game=newChessGame({saved}), selected="", targets=[], flipped=false, focusSquare="e2", promotion=null;
+  const botGames=new Map();
+  let localGame=newChessGame({saved});
+  let mode="local", worker=null, botTimeout=null, botFailed=false;
+  let game=localGame, selected="", targets=[], flipped=false, focusSquare="e2", promotion=null;
   root.innerHTML=`
-    <p class="label">Local two-player / White vs Black</p>
+    <div class="ch-mode">
+      <label for="ch-mode">Opponent</label>
+      <select id="ch-mode" aria-describedby="ch-mode-help">
+        <option value="local">Two players on this device</option>
+        <option value="400">Bot · ≈400 Elo</option>
+        <option value="1000">Bot · ≈1000 Elo</option>
+        <option value="1500">Bot · ≈1500 Elo</option>
+        <option value="1800">Bot · ≈1800 Elo</option>
+      </select>
+    </div>
+    <p class="ch-help" id="ch-mode-help">Against the bot you play White. Ratings are calibrated against other engines, not Chess.com, Lichess, or FIDE. Bot games stay open until reload; download PGN to keep them. <a href="vendor/chess-opponent/SOURCES.md">Calibration and source</a>.</p>
     <p class="ch-live-status" id="ch-live-status" role="status"></p>
     <p class="ch-help" id="ch-save-status" role="status"></p>
     <p class="ch-help" id="ch-live-help">Tap a piece, then a highlighted square. Use arrow keys on the board and Enter to select or move.</p>
@@ -98,6 +111,7 @@ export function mountChess(doc=globalThis.document) {
   `;
   const q=selector=>root.querySelector(selector);
   const board=q(".ch-live-board"), status=q("#ch-live-status"), form=q(".ch-entry"), input=q("#ch-live-notice");
+  const opponent=q("#ch-mode");
   const promo=q(".ch-promotion"), confirm=q(".ch-confirm"), record=q(".ch-record ol"), counter=q(".ch-counter");
   const action=name=>q(`[data-ch-action="${name}"]`);
   const squares=new Map();
@@ -117,6 +131,7 @@ export function mountChess(doc=globalThis.document) {
   }
   showSaveStatus(saved===undefined ? saveUnavailable : saveInfo);
   function save() {
+    if (mode!=="local") return;
     // Without a starting snapshot, don't replace a save this tab could not read.
     if (saved===undefined) return;
     try {
@@ -163,12 +178,51 @@ export function mountChess(doc=globalThis.document) {
       face.dataset.color=piece?.color??"";
     }
   }
+  const botTurn=()=>mode!=="local"&&game.engine.turn()==="b"&&!game.state().over;
+  function cancelBot() {
+    if(botTimeout!==null)win.clearTimeout(botTimeout);
+    botTimeout=null;
+    worker?.terminate();
+    worker=null;
+    botFailed=false;
+  }
+  function statusText() {
+    const facts=game.state();
+    if(facts.over||!botTurn())return facts.text;
+    return botFailed ? "Bot unavailable. Undo to retry, or switch opponents." : `Bot ${mode} is thinking…`;
+  }
+  function requestReply() {
+    if(!botTurn()||botTimeout!==null||botFailed)return;
+    let pending;
+    function fail() {
+      cancelBot();
+      botFailed=true;
+      render();
+    }
+    try {
+      pending=worker??new win.Worker(new URL("./vendor/chess-opponent/worker.mjs",import.meta.url),{type:"module"});
+      worker=pending;
+      pending.onmessage=({data})=>{
+        if(worker!==pending)return;
+        win.clearTimeout(botTimeout);
+        botTimeout=null;
+        if(!botTurn()||typeof data!=="string"||!commit(data,{fromBot:true}))fail();
+      };
+      pending.onerror=event=>{
+        if(worker!==pending)return;
+        event.preventDefault();
+        fail();
+      };
+      botTimeout=win.setTimeout(()=>{if(worker===pending)fail();},15000);
+      pending.postMessage({fen:game.engine.fen(),level:mode});
+    } catch {fail();}
+  }
   function render() {
     renderBoard();
     const facts=game.state();
-    setStatus(facts.text);
+    setStatus(statusText());
     action("undo").disabled=action("pgn").disabled=!game.moves.length;
-    input.disabled=form.querySelector("button").disabled=facts.over||Boolean(promotion);
+    input.disabled=form.querySelector("button").disabled=facts.over||Boolean(promotion)||botTurn();
     const items=[];
     for(let i=0;i<game.moves.length;i+=2){
       const item=doc.createElement("li");
@@ -179,18 +233,21 @@ export function mountChess(doc=globalThis.document) {
     counter.textContent=game.moves.length?`(${game.moves.length} half-moves)`:"";
   }
   function clearSelection() {selected="";targets=[];promotion=null;promo.hidden=true;}
-  function commit(move,{focus=false}={}) {
+  function commit(move,{focus=false,fromBot=false}={}) {
+    if(!fromBot&&botTurn())return false;
     const made=game.play(move);
     if (!made){setStatus("Illegal move. "+game.state().text);return false;}
     clearSelection();
-    focusSquare=made.to;
+    // A worker reply must not move the keyboard tab stop or steal focus.
+    if(!fromBot)focusSquare=made.to;
     input.value="";
     save();render();
     if(focus)squares.get(focusSquare).focus();
+    requestReply();
     return true;
   }
   function pick(square) {
-    if(promotion||game.state().over)return;
+    if(promotion||game.state().over||botTurn())return;
     const from=game.engine.get(square);
     if(square===selected){clearSelection();render();return;}
     if(from?.color===game.engine.turn()){
@@ -212,6 +269,21 @@ export function mountChess(doc=globalThis.document) {
     }
     setStatus(selected?"That square is not a legal destination.":"Choose a piece belonging to the side on move.");
   }
+  opponent.addEventListener("change",()=>{
+    cancelBot();
+    clearSelection();
+    confirm.hidden=true;
+    mode=opponent.value;
+    if(mode==="local")game=localGame;
+    else {
+      if(!botGames.has(mode))botGames.set(mode,newChessGame());
+      game=botGames.get(mode);
+    }
+    input.value="";
+    saveStatus.hidden=mode!=="local";
+    render();
+    requestReply();
+  });
   board.addEventListener("click",e=>{
     const square=e.target.closest("[data-ch-square]")?.dataset.chSquare;
     if(square){setBoardTabStop(square);pick(square);}
@@ -248,6 +320,8 @@ export function mountChess(doc=globalThis.document) {
     switch(use.dataset.chAction){
       case "cancel-promotion": clearSelection();render();focusBoard(focusSquare);break;
       case "undo": {
+        cancelBot();
+        if(mode!=="local"&&game.engine.turn()==="w")game.undo();
         const move=game.undo();
         clearSelection(); save();render();
         if(move){setStatus(`Undid ${move.san}. ${game.state().text}`);if(action("undo").disabled)focusBoard(move.from);}
@@ -255,7 +329,7 @@ export function mountChess(doc=globalThis.document) {
       }
       case "flip":
         flipped=!flipped;board.append(...visualOrder().map(square=>squares.get(square)));
-        renderBoard();setStatus(`${flipped?"Black":"White"} pieces at the bottom. ${game.state().text}`);break;
+        renderBoard();setStatus(`${flipped?"Black":"White"} pieces at the bottom. ${statusText()}`);break;
       case "pgn": {
         const href=URL.createObjectURL(new Blob([game.exportPgn()],{type:"application/x-chess-pgn"}));
         const link=doc.createElement("a");link.href=href;link.download="night-shift-chess.pgn";link.click();
@@ -267,7 +341,11 @@ export function mountChess(doc=globalThis.document) {
         confirm.hidden=false;action("cancel-reset").focus();break;
       case "cancel-reset":confirm.hidden=true;action("reset").focus();break;
       case "confirm-reset":
-        game=newChessGame(); clearSelection(); confirm.hidden=true; input.value=""; save();render();focusBoard("e2");break;
+        cancelBot();
+        game=newChessGame();
+        if(mode==="local")localGame=game;
+        else botGames.set(mode,game);
+        clearSelection(); confirm.hidden=true; input.value=""; save();render();focusBoard("e2");break;
     }
   });
   root.dataset.ready="true";

@@ -23,7 +23,10 @@ def main():
         parser.error("Could not find dist/index.html and browser suites.")
     browser = ["--chromium", str(args.chromium.resolve())] if args.chromium else []
 
-    handler = partial(QuietHandler, directory=str(root / "dist"))
+    site = root / "site-output"
+    if not (site / "vendor/chess-opponent/stockfish-19-lite-single.wasm").is_file():
+        parser.error("Build the site and chess engine first: node scripts/prepare-site.mjs")
+    handler = partial(QuietHandler, directory=str(site))
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

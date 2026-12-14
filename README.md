@@ -14,7 +14,7 @@ I wanted a portfolio you could drive through without making anyone play a game t
 
 - **[The Workbench](https://ysathyasai.netlify.app/#projects):** Read the [StudyHub case study](https://ysathyasai.netlify.app/#projects/studyhub) for my contributions, real screenshots, and the Android release. The GitHub archive loads separately when you open it.
 - **[Signal Run](https://ysathyasai.netlify.app/#lookout):** Run Field Sprint or Night Circuit through ordered checkpoints. Your best times stay in the current browser. In free drive, **Map → Set route** puts gold arrows on the road to a stop and updates the route if you take a different road.
-- **Maker Mile:** [Pocket Lab](https://ysathyasai.netlify.app/#pocket) replays my Android TinyLlama experiment (not live inference). [Chess Arcade](https://ysathyasai.netlify.app/#chess) has a same-device two-player game with legal move hints, typed notation, local resume, and PGN export. The original mate-in-one puzzle is still there.
+- **Maker Mile:** [Pocket Lab](https://ysathyasai.netlify.app/#pocket) replays my Android TinyLlama experiment (not live inference). [Chess Arcade](https://ysathyasai.netlify.app/#chess) has same-device two-player and four browser-only bot opponents targeting 400, 1000, 1500, and 1800 engine Elo, with legal move hints, typed notation, and PGN export. Stockfish 19 Lite loads only when a bot game starts. Fixed search budgets and move selection reuse [measured engine presets](dist/vendor/chess-opponent/SOURCES.md), not human-platform ratings. The two-player game resumes on reload, while bot games last for the open page. The original mate-in-one puzzle is still there.
 - **[Ask the portfolio](https://ysathyasai.netlify.app/#chat):** Ask about a project or choose a suggested question for an instant, prewritten answer. It works without the 3D garage.
 
 ## Driving controls
@@ -37,10 +37,11 @@ Clone the repository and serve the static files over HTTP. No npm install or bun
 ```sh
 git clone https://github.com/ysathyasai/night-shift-portfolio.git
 cd night-shift-portfolio
-python -m http.server 4173 --bind 127.0.0.1 --directory dist
+node scripts/prepare-site.mjs
+python -m http.server 4173 --bind 127.0.0.1 --directory site-output
 ```
 
-Open <http://127.0.0.1:4173>. Use `python3` in place of `python` if that is your Python 3 command.
+Open <http://127.0.0.1:4173>. The build fetches and verifies the two Stockfish files; the browser fetches them only when a bot game begins. Use `python3` in place of `python` if that is your Python 3 command.
 
 ## Run the checks
 
