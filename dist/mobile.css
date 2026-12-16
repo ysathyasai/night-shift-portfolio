@@ -22,6 +22,12 @@
   #start-driving{pointer-events:auto;color:#e3ead6;background:#223941;border-color:#7a9286}
   body[data-station="home"]:not([data-roaming="true"]) .world-controls,body[data-station="home"]:not([data-roaming="true"]) .world-hint{display:none}
   body[data-station="home"][data-roaming="true"] .hero{display:none}
+  #drawer{inset:4.1rem .62rem max(.62rem,env(safe-area-inset-bottom))}
+  #drawer-body .project-link{white-space:normal;overflow-wrap:anywhere}
+  #world::after{background:linear-gradient(0deg,#0a171f8c 0%,#0a171f2a 33%,transparent 60%)}
+}
+/* Keep this in sync with mobileControls in garage-start.js, including rotation. */
+@media (max-width:760px), (pointer:coarse) {
   .world-controls{bottom:max(.7rem,env(safe-area-inset-bottom));left:.65rem;right:.65rem;display:flex;justify-content:space-between;align-items:end;gap:.32rem}
   .drive-bar{display:contents}
   .dpad{padding:.31rem;gap:.24rem;background:#0d2027e8;border:1px solid #617e75;border-radius:.44rem}
@@ -31,19 +37,32 @@
   #world-use{grid-column:1}
   #tour-mobile[hidden]{display:none}
   #tour-mobile{grid-column:2;grid-row:1}
+  #drive-extra #tour-control{display:none}
   .world-controls button#tour-mobile{border-color:#bdab7e;color:#f7edc8}
   #drive-options{display:block;min-width:45px}
   #drive-extra{display:none;position:absolute;left:0;bottom:calc(100% + .32rem);max-width:min(17rem,100%);z-index:4;padding:.35rem;background:#11252cf5;border:1px solid #617e75;border-radius:.37rem}
   #drive-extra[data-open="true"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #end-driving{display:block;grid-column:1/-1}
   .world-hint{display:none}
-  #district-map{bottom:calc(max(.7rem,env(safe-area-inset-bottom)) + 7.15rem);max-height:calc(100dvh - 11.2rem);overflow:auto}
-  #district-map>div button{width:44px;height:44px}
+  #district-map{
+    --map-bottom:calc(max(.7rem,env(safe-area-inset-bottom)) + 7.15rem);
+    bottom:var(--map-bottom);max-height:calc(100dvh - var(--map-bottom) - 4.1rem);
+    overflow:auto;scroll-padding-top:3rem;
+  }
+  #district-map>div{position:sticky;top:0;z-index:1;background:#14292b}
+  #district-map>div button{min-width:44px;height:44px}
   .map-links a{display:grid;place-items:center;min-height:44px;padding:0 .12rem}
-  #drawer{inset:4.1rem .62rem max(.62rem,env(safe-area-inset-bottom))}
-  #drawer-body .project-link{white-space:normal;overflow-wrap:anywhere}
   .drawer-header .close,.drawer-header .utility{min-height:44px;display:inline-flex;align-items:center}
-  #world::after{background:linear-gradient(0deg,#0a171f8c 0%,#0a171f2a 33%,transparent 60%)}
+  @media (max-height:535px) and (orientation:landscape) {
+    .world-controls{left:max(.6rem,env(safe-area-inset-left));right:max(.6rem,env(safe-area-inset-right))}
+    #district-map{
+      left:max(.6rem,env(safe-area-inset-left));right:auto;
+      max-width:calc(100vw - 8rem);max-height:calc(100dvh - var(--map-bottom) - max(.6rem,env(safe-area-inset-top)));
+    }
+    #drive-extra[data-open="true"]{
+      left:auto;right:0;width:min(25rem,100%);max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+  }
 }
 @media(max-width:340px){
   .hero{left:.65rem;right:.65rem;padding:.7rem .75rem}
@@ -56,6 +75,20 @@
   .hero{max-width:20rem}
   .hero h1{font-size:1.85rem}
   .hero p{margin-bottom:.28rem}
-  .world-controls{left:.6rem;right:.6rem}
-  #district-map{max-height:calc(100dvh - 8.1rem)}
+}
+@media (pointer:coarse) and (max-height:535px) and (orientation:landscape) {
+  /* Let project evidence use the available width on a rotated phone. */
+  body[data-station="projects"] #drawer {
+    inset-inline:max(.62rem,env(safe-area-inset-left)) max(.62rem,env(safe-area-inset-right));
+    width:auto; max-width:49rem; margin-inline:auto;
+  }
+  body[data-station="projects"] .drawer-header { padding-block:.25rem; }
+  @media (max-height:350px) {
+    /* On the shortest screens the garage menu fits beside the drawer. */
+    body[data-home-view="garage"][data-station="projects"] #drawer {
+      top:max(.62rem,env(safe-area-inset-top));
+      right:calc(max(var(--edge),env(safe-area-inset-right)) + 6.65rem);
+    }
+    body[data-station="projects"] #drawer-body { padding-inline:.65rem; }
+  }
 }

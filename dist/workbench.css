@@ -414,9 +414,14 @@
   }
   #projects .studyhub-gallery .studyhub-gallery-label { grid-column: 1 / -1; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (pointer:coarse) and (max-height:535px) {
   #projects .wb-casefile#project-studyhub .wb-command { display: none; }
   #projects .wb-casefile#project-studyhub .wb-casehead { margin-block-start: .1rem; }
+}
+@media (pointer:coarse) and (max-height:535px) and (orientation:landscape) {
+  #projects .wb-casefile#project-studyhub { padding-block-start: .5rem; }
+  #projects #project-studyhub .wb-casehead { display:flex; align-items:center; gap:.2rem .8rem; flex-wrap:wrap; }
+  #projects #project-studyhub .studyhub-role { margin-top: .5rem; padding-block: .5rem; }
 }
 @container (max-width: 350px) {
   #projects .studyhub-proof-links a { flex: 1 1 8.5rem; }

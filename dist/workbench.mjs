@@ -97,6 +97,8 @@ const start = () => {
   const featured = shell.querySelector(".wb-featured");
   const archiveView = shell.querySelector(".wb-archive");
   const caseArea = shell.querySelector(".wb-case");
+  const priorFocus = page.querySelector("article[id^='project-'] :focus");
+  const priorCase = priorFocus?.closest("article").id;
   page.insertBefore(shell, original[0]);
   archiveView.append(archive); // Move the existing live feed, preserving its listeners and IDs.
   for (const entry of original) {
@@ -147,7 +149,7 @@ const start = () => {
       <article class="wb-casefile" id="project-${project.id}" aria-labelledby="wb-case-title">
         <div class="wb-command" aria-hidden="true"><span>nightshift:~</span> <span>$</span> open ${project.suffix}</div>
         <div class="wb-casehead"><span class="label">${project.kind}</span>
-          <h3 id="wb-case-title">${project.name}</h3>
+          <h3 id="wb-case-title" tabindex="-1">${project.name}</h3>
         </div>
         ${studyhubCase ? '<div class="wb-role-slot"></div>' : ""}
         <p class="wb-tagline">${project.line}</p>
@@ -232,6 +234,14 @@ const start = () => {
     if (next !== index) selectProject(next);
   }
   onRoute();
+  // Keyboard readers may already be using the HTML case when this module arrives.
+  if (priorFocus && caseArea.firstElementChild?.id === priorCase) {
+    const replacement = priorFocus.matches("a")
+      ? Array.from(caseArea.querySelectorAll("a")).find(link => link.href === priorFocus.href)
+      : caseArea.querySelector("h3");
+    replacement?.focus({preventScroll:true});
+    if (priorFocus.matches("a")) replacement?.scrollIntoView({block:"center"});
+  }
   window.addEventListener("hashchange", onRoute);
   enhanceArchive(archive);
 };

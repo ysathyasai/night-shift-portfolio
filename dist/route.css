@@ -16,7 +16,7 @@
 #route-hud[data-phase="arrived"] #route-arrow::after{content:"✓";font-size:1.35rem}
 #route-cancel{height:36px;min-width:36px;margin-left:.22rem;font-size:1.1rem}
 body:not([data-station="home"]) #route-hud,body.arriving #route-hud,body[data-racing="true"] #route-hud{display:none}
-@media(max-width:760px){
+@media(max-width:760px), (pointer:coarse){
   #route-hud{top:3.65rem;right:.65rem}
   #route-cancel,#route-arrive,.route-picker-controls select,.route-picker-controls button{min-height:44px}
   #route-cancel{min-width:44px}

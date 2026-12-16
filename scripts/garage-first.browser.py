@@ -128,6 +128,20 @@ with sync_playwright() as p:
                 picker.select_option(option)
                 expect(drive).to_have_attribute("data-camera",option)
                 expect(picker).to_be_hidden()
+            if width == 390:
+                # Rotation crosses the 760px breakpoint while the pointer stays coarse.
+                page.set_viewport_size({"width": height, "height": width})
+                expect(page.locator("#drive-extra")).to_be_hidden()
+                expect(page.locator("#tour-mobile")).to_be_visible()
+                assert page.locator("#world-use").bounding_box()["height"] >= 44
+                page.locator("#drive-options").tap()
+                expect(page.locator("#tour-control")).to_be_hidden()
+                expect(picker).to_have_value("middle")
+                page.locator("#drive-options").tap()
+                page.locator("#orbit-reset").tap()
+                page.get_by_role("button", name="Close map").tap()
+                expect(page.locator("#district-map")).to_be_hidden()
+                page.set_viewport_size({"width": width, "height": height})
 
         open_menu()
         nav.get_by_role("link", name="AI Terminal").click()
