@@ -39,11 +39,11 @@
       pocket: ["maker.css?v=pocket-native1"],
       chess: ["maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"],
       lookout: ["race.css"],
-      drive: ["race.css", "route.css?v=touch-tools1"],
+      drive: ["race.css", "route.css?v=touch-tools2"],
     };
     const order = ["workbench.css?v=landscape-case3", "journey.css", "maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"];
     const links = new Map();
-    const fixedSlots = {"race.css": "race-style-slot", "route.css?v=touch-tools1": "route-style-slot"};
+    const fixedSlots = {"race.css": "race-style-slot", "route.css?v=touch-tools2": "route-style-slot"};
     window.nightShiftExhibitStyles = page => {
       for (const href of Object.prototype.hasOwnProperty.call(files, page) ? files[page] : []) {
         if (links.has(href)) continue;
@@ -60,7 +60,7 @@
 </script>
 <template id="race-style-slot"></template>
 <link rel="stylesheet" href="retro-nav.css?v=arrival4">
-<link rel="stylesheet" href="mobile.css?v=touch-tools2">
+<link rel="stylesheet" href="mobile.css?v=drive-wrap1">
 <template id="route-style-slot"></template>
 <script>window.nightShiftExhibitStyles(location.hash.slice(1).split("/")[0]);</script>
 <link rel="stylesheet" href="portfolio.css?v=chat-on-demand1">
@@ -196,7 +196,7 @@
 </div>
 </div>
 <section id="district-map" aria-label="District map" hidden>
-<div><p class="label">Night Shift / District map</p><button type="button" aria-label="Close map">×</button></div>
+<div><p class="label"><span>Night Shift / </span>District map</p><button type="button" aria-label="Close map">×</button></div>
 <svg viewBox="-43 -48 87 79" role="img" aria-label="District map with twelve stations and a moving cart marker">
 <g class="schematic-road"><path d="M-31 2H29M0 4v10m15-12v-14M-30 2v-29m1 0h40q1 0 1 1v13m5 2h12v13"/></g>
 <g class="schematic-road"><path d="M29.7 4.5v11.5q0 3 2.5 3h1.4"/></g>

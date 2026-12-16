@@ -17,9 +17,22 @@
 #route-cancel{height:36px;min-width:36px;margin-left:.22rem;font-size:1.1rem}
 body:not([data-station="home"]) #route-hud,body.arriving #route-hud,body[data-racing="true"] #route-hud{display:none}
 @media(max-width:760px), (pointer:coarse){
-  #route-hud{top:3.65rem;right:.65rem}
+  #route-hud{top:3.65rem;right:.65rem;gap:min(.55rem,9px);padding:min(.38rem,7px) min(.42rem,8px)}
+  #route-hud>div{min-width:0;overflow-wrap:anywhere}
+  #route-arrow{margin:0;width:min(1.65rem,44px)}
   #route-cancel,#route-arrive,.route-picker-controls select,.route-picker-controls button{min-height:44px}
-  #route-cancel{min-width:44px}
+  #route-cancel{display:grid;place-content:center;flex:none;width:44px;margin:0;padding:0}
   #route-hud strong{font-size:.79rem}
+  /* Keep the arrival action below the destination and leave room for Cancel. */
+  #route-hud:where([data-phase="arrived"]){display:grid;grid-template-columns:minmax(0,1fr) auto}
+  #route-hud[data-phase="arrived"] :is(#route-arrow,.label){display:none}
+  #route-hud[data-phase="arrived"] #route-cancel{grid-area:1/2}
+  #route-arrive{grid-column:1/-1;padding-block:.15rem}
   #district-map svg{max-height:min(36vh,18rem)}
+  @media (max-height:535px) and (orientation:landscape) {
+    #route-hud{
+      top:max(.6rem,env(safe-area-inset-top));left:max(.6rem,env(safe-area-inset-left));right:auto;
+      max-width:calc(100vw - 8rem);
+    }
+  }
 }

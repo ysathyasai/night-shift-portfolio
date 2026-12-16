@@ -28,30 +28,56 @@
 }
 /* Keep this in sync with mobileControls in garage-start.js, including rotation. */
 @media (max-width:760px), (pointer:coarse) {
-  .world-controls{bottom:max(.7rem,env(safe-area-inset-bottom));left:.65rem;right:.65rem;display:flex;justify-content:space-between;align-items:end;gap:.32rem}
-  .drive-bar{display:contents}
+  .world-controls{
+    bottom:max(.7rem,env(safe-area-inset-bottom));left:.65rem;right:.65rem;
+    display:flex;flex-wrap:wrap;align-items:end;gap:.32rem;container:driving / inline-size;
+  }
+  /* Reserve three 44 px arrows plus room for two text buttons. Let Options wrap first. */
+  .drive-bar{flex:1 1 calc(140px + 6.5rem);min-width:0;gap:.25rem}
   .dpad{padding:.31rem;gap:.24rem;background:#0d2027e8;border:1px solid #617e75;border-radius:.44rem}
   .world-controls .dpad button{width:44px;height:44px;font-size:1.25rem}
-  .drive-tools{margin-left:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.24rem}
+  .drive-tools{margin-left:auto;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.24rem}
   .world-controls button.utility{min-height:44px;padding:.25rem .44rem;font-size:.67rem;white-space:normal}
   #world-use{grid-column:1}
   #tour-mobile[hidden]{display:none}
   #tour-mobile{grid-column:2;grid-row:1}
   #drive-extra #tour-control{display:none}
   .world-controls button#tour-mobile{border-color:#bdab7e;color:#f7edc8}
-  #drive-options{display:block;min-width:45px}
+  .world-controls #drive-options{display:block;flex:none;min-width:max-content;padding-inline:.25rem}
+  .world-controls .drive-tools button.utility{padding-inline:.22rem;overflow-wrap:anywhere}
+  @container driving (width < 13rem) {
+    .world-controls .drive-bar .dpad{padding:2px;gap:2px}
+    .world-controls .drive-tools{gap:3px}
+    .world-controls .drive-tools button.utility{padding-inline:1px}
+  }
   #drive-extra{display:none;position:absolute;left:0;bottom:calc(100% + .32rem);max-width:min(17rem,100%);z-index:4;padding:.35rem;background:#11252cf5;border:1px solid #617e75;border-radius:.37rem}
-  #drive-extra[data-open="true"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #drive-extra[data-open="true"]{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    max-height:calc(100dvh - 100% - 5rem - env(safe-area-inset-bottom));
+    overflow-y:auto;overscroll-behavior:contain;
+  }
+  #drive-extra .camera-choice{flex-wrap:wrap}
+  #drive-camera{width:auto;flex:1 0 5.5em}
   #end-driving{display:block;grid-column:1/-1}
   .world-hint{display:none}
   #district-map{
-    --map-bottom:calc(max(.7rem,env(safe-area-inset-bottom)) + 7.15rem);
+    /* The cart pauses with the map open. Keep at least one row of controls below it. */
+    --map-bottom:calc(max(.7rem,env(safe-area-inset-bottom)) + clamp(44px,100dvh - 14rem,7.15rem));
     bottom:var(--map-bottom);max-height:calc(100dvh - var(--map-bottom) - 4.1rem);
-    overflow:auto;scroll-padding-top:3rem;
+    container:district / inline-size;padding:min(.75rem,12px) min(.86rem,14px);
+    overflow:auto;scroll-padding-block:max(48px,2rem) 1.25rem;
   }
-  #district-map>div{position:sticky;top:0;z-index:1;background:#14292b}
+  #district-map>div{position:sticky;top:0;z-index:1;background:#14292b;box-shadow:0 -12px #14292b}
+  #district-map>div .label{font-size:.7rem;line-height:1.15;letter-spacing:.04em}
   #district-map>div button{min-width:44px;height:44px}
-  .map-links a{display:grid;place-items:center;min-height:44px;padding:0 .12rem}
+  .map-links{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.9rem),1fr))}
+  .map-links a{display:grid;place-items:center;min-height:44px;padding:0 .12rem;overflow-wrap:anywhere}
+  #overview-action{max-width:100%;white-space:normal}
+  @container district (width < 18rem) {
+    #district-map>div .label span{display:none}
+    #district-map #route-picker label{font-size:.72rem;line-height:1.15;letter-spacing:.04em}
+    #district-map .route-picker-controls{grid-template-columns:minmax(0,1fr)}
+  }
   .drawer-header .close,.drawer-header .utility{min-height:44px;display:inline-flex;align-items:center}
   @media (max-height:535px) and (orientation:landscape) {
     .world-controls{left:max(.6rem,env(safe-area-inset-left));right:max(.6rem,env(safe-area-inset-right))}
@@ -60,14 +86,19 @@
       max-width:calc(100vw - 8rem);max-height:calc(100dvh - var(--map-bottom) - max(.6rem,env(safe-area-inset-top)));
     }
     #drive-extra[data-open="true"]{
-      left:auto;right:0;width:min(25rem,100%);max-width:none;grid-template-columns:repeat(3,minmax(0,1fr));
+      /* Keep the panel to the left of Menu and scroll it on short screens. */
+      width:min(25rem,100% - 6.6rem);max-width:none;max-height:calc(100dvh - 100% - 1.7rem - env(safe-area-inset-bottom));
+      grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+    @container driving (width < 24rem) {
+      #drive-extra[data-open="true"]{grid-template-columns:repeat(2,minmax(0,1fr))}
     }
   }
 }
 @media(max-width:340px){
   .hero{left:.65rem;right:.65rem;padding:.7rem .75rem}
   .hero p{font-size:.78rem}
-  .world-controls{left:.45rem;right:.45rem;gap:.24rem}
+  .world-controls{left:min(.45rem,10px);right:min(.45rem,10px);gap:.24rem}
   .world-controls .dpad{gap:.12rem;padding:.21rem}
   .world-controls button.utility{padding-inline:.32rem}
 }
