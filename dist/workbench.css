@@ -434,8 +434,12 @@ body[data-station="projects"] #drawer { container: case-panel / size; }
   .drawer-tools { margin-inline-start: auto; gap: .35rem; }
   .drawer-header .utility { padding-inline: .2rem; }
   body[data-station="projects"] #drawer-body, #projects .wb-casefile, #projects .studyhub-role { padding-inline: .35rem; }
-  #projects .wb-shell { overflow-wrap: anywhere; }
+  #projects { overflow-wrap: anywhere; }
   #drawer .chat-drawer-launch { padding-inline: .3rem; }
+}
+@container case-panel (width < 10rem) {
+  /* Give wide system fonts the full line before breaking a project name. */
+  #drawer #drawer-body, #projects .wb-casefile { padding-inline: .12rem; }
 }
 @container case-panel (height < 12rem) {
   #drawer .drawer-header { flex-shrink: 0; padding-block: .1rem; }
