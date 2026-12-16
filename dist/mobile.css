@@ -83,7 +83,7 @@
     width:auto; max-width:49rem; margin-inline:auto;
   }
   body[data-station="projects"] .drawer-header { padding-block:.25rem; }
-  @media (max-height:350px) {
+  @media (max-height:365px) {
     /* On the shortest screens the garage menu fits beside the drawer. */
     body[data-home-view="garage"][data-station="projects"] #drawer {
       top:max(.62rem,env(safe-area-inset-top));

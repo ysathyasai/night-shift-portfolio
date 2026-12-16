@@ -30,13 +30,14 @@ body[data-home-view="garage"][data-station="home"][data-drive-requested="false"]
 .garage-welcome h1 em { display: block; white-space: normal; }
 .garage-bio { max-width:33ch; font-size:clamp(.9rem,1.25vw,1.13rem); line-height:1.45; color:#e8ecdc; margin-bottom:1rem; }
 .garage-choices { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; pointer-events:auto; }
-.garage-choices #start-driving { width:auto;min-height:44px;white-space:nowrap; }
+.garage-choices #start-driving { width:auto;max-width:100%;min-height:44px;white-space:normal; }
 .garage-choices :is(a,button) { min-height:44px; font:750 .8rem/1.25 var(--mono); padding:.55rem .72rem; text-shadow:none; }
 /* Put the featured project on the illustrated garage door, before WebGL loads. */
 .workbench-sign {
   position: fixed;
   left: 65%;
   top: 47%;
+  max-width: 38vw;
   transform: translate(-50%,-50%);
   display: flex;
   align-items: center;
@@ -52,7 +53,7 @@ body[data-home-view="garage"][data-station="home"][data-drive-requested="false"]
   text-shadow: none;
   pointer-events: auto;
 }
-.workbench-sign svg { flex-shrink: 0; }
+.workbench-sign svg { min-width: 0; }
 .workbench-sign strong { display: block; color: var(--paper); font: 750 1.23rem/1.2 system-ui,sans-serif; letter-spacing: -.03em; }
 .workbench-sign > span:last-child { font-size: 1.4rem; }
 .workbench-sign:is(:hover,:focus-visible) { border-color: var(--lime); background: #204038; }
@@ -103,6 +104,8 @@ body[data-home-view="garage"] #drawer { top: 4.1rem; }
 }
 @media (max-width: 760px) and (max-height: 520px) and (orientation: landscape) {
   .garage-bio { display: none; }
+  .workbench-sign { padding-inline: 1.2vw; gap: 1vw; }
+  .workbench-sign > span:last-child { display: none; }
 }
 
 .folio .garage-load-status { margin: .55rem 0 0; color: #f1cc8c; font-size: .79rem; }

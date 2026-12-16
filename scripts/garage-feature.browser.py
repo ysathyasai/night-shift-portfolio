@@ -42,6 +42,18 @@ with sync_playwright() as pw:
             check_case(page)
         page.go_back()
         expect(link).to_be_visible()
+        if touch:
+            # Simulate twice the root text size, including the shortest landscape panel.
+            page.evaluate("document.documentElement.style.fontSize = '32px'")
+            for w, h in [(height, width), (width, height)]:
+                page.set_viewport_size({"width": w, "height": h})
+                assert link.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+                link.tap()
+                title = page.locator(".wb-casefile#project-studyhub h3")
+                expect(title).to_be_in_viewport(ratio=.99)
+                assert page.locator(".drawer-header").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+                page.get_by_role("link", name="Close station").tap()
+                expect(link).to_be_visible()
         assert not any("world.mjs" in url or "/vendor/three" in url for url in requests)
         assert not errors, errors
         page.close()
