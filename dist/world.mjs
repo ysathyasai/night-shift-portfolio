@@ -644,11 +644,11 @@ async function createWorld(){
     world.dataset.nitro=label;jets.visible=active;
     schedule();
   }
-  function pressDrive(id,kind,action){
-    const now=performance.now();
+  // A slow frame can delay delivery of one tap more than the next.
+  function pressDrive(id,kind,action,pressedAt){
     if(action==="back"){nitro.cancel();syncNitro(false);}
     if(action!=="forward" || crash || race?.active() || effectiveActions().has("forward"))return;
-    if(!nitro.press(id,kind,now))return;
+    if(!nitro.press(id,kind,pressedAt))return;
     syncNitro(true);
     status.textContent="Nitro engaged.";
     window.dispatchEvent(new Event("nitroboost"));
@@ -1023,13 +1023,13 @@ async function createWorld(){
   for(const button of pad){
     button.addEventListener("pointerdown",e=>{
       if(station!=="home"||!roaming||crash||!mapPanel.hidden||e.button!==0||pointerActions.has(e.pointerId))return;
-      pressDrive(`pointer:${e.pointerId}`,"touch",button.dataset.drive);
+      pressDrive(`pointer:${e.pointerId}`,"touch",button.dataset.drive,e.timeStamp);
       button.setPointerCapture(e.pointerId);pointerActions.set(e.pointerId,button.dataset.drive);
       button.dataset.held="true";advanceCart(effectiveActions(),.05,true);schedule();
     });
     function release(e){
       if(!pointerActions.delete(e.pointerId))return;
-      nitro.release(`pointer:${e.pointerId}`,performance.now(),e.type!=="pointerup");
+      nitro.release(`pointer:${e.pointerId}`,e.timeStamp,e.type!=="pointerup");
       syncNitro(nitro.active());
       if(![...pointerActions.values()].includes(button.dataset.drive))delete button.dataset.held;
     }
@@ -1141,14 +1141,14 @@ async function createWorld(){
     e.preventDefault();
     // Do not restart a cleared key from OS auto-repeat after a pause.
     if(!crash&&!e.repeat&&!keyboardActions.has(key)){
-      pressDrive(`key:${key}`,"keyboard",driveKey[key]);
+      pressDrive(`key:${key}`,"keyboard",driveKey[key],e.timeStamp);
       keyboardActions.set(key,driveKey[key]);
     }
     schedule();
   });
   window.addEventListener("keyup",e=>{
     const key=e.key.toLowerCase();
-    if(keyboardActions.delete(key))nitro.release(`key:${key}`,performance.now());
+    if(keyboardActions.delete(key))nitro.release(`key:${key}`,e.timeStamp);
   });
   world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);setLamps(lampsOn);
   function placeRaceCart(point,{az=Math.PI}={}){
