@@ -89,7 +89,7 @@
       }
       wait.observe(state, {attributes:true, attributeFilter:["class"]});
       window.addEventListener("nightshift:renderer-failed", failed, {once:true});
-      import("./world.mjs?v=workbench-crt1").catch(failed);
+      import("./world.mjs?v=drive-labels1").catch(failed);
     });
   }
   window.addEventListener("nightshift:renderer-failed", unavailable);

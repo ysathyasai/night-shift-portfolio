@@ -412,7 +412,6 @@ async function createWorld(){
   document.querySelector("#drive-extra").prepend(lampButton);
   function setLamps(on){
     lampsOn=on;lampButton.textContent=on?"Lights on":"Lights off";
-    lampButton.setAttribute("aria-label",on?"Turn headlights off":"Turn headlights on");
     lampButton.setAttribute("aria-pressed",String(on));
     for(const lamp of lamps)lamp.material=on?palette.amber:lampOff;
     cartLight.visible=on;beam.visible=on&&roaming&&!crash;
@@ -789,9 +788,13 @@ async function createWorld(){
   }
   function nearestAction(){return socialAt(pos)??nearestStation(pos);}
   function updateNearest(){
-    const nearest=crash?null:nearestAction();use.disabled=!nearest;use.textContent=nearest?.id.startsWith("link:")?"Open "+nearest.name:"Enter";
+    const nearest=crash?null:nearestAction();
+    const isLink=nearest?.id.startsWith("link:");
+    use.disabled=!nearest;
+    use.textContent=isLink?"Open "+nearest.name:"Enter";
     use.title=nearest?"Open "+nearest.name:"Move closer to a station";
-    use.setAttribute("aria-label",nearest?"Open "+nearest.name:"Open nearest station");
+    if(isLink)use.removeAttribute("aria-label");
+    else use.setAttribute("aria-label",nearest?"Enter "+nearest.name:"Enter nearest station");
   }
   function tick(now){
     frame=0;

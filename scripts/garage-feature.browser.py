@@ -62,6 +62,32 @@ with sync_playwright() as pw:
         page.close()
     print("StudyHub opens in one action, including on rotated phones, without 3D", flush=True)
 
+    # Exercise the real Tab order from page load, before the expanding menu.
+    for mode in ("garage", "reduced", "no-js"):
+        page = browser.new_page(viewport={"width": 360, "height": 780},
+                                reduced_motion="reduce" if mode == "reduced" else "no-preference",
+                                java_script_enabled=mode != "no-js")
+        page.goto(base)
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("link", name="Skip to projects")).to_be_focused()
+        page.keyboard.press("Tab")
+        shortcut = page.get_by_role("link", name="Skip to StudyHub")
+        expect(shortcut).to_be_focused()
+        expect(shortcut).to_be_in_viewport(ratio=.99)
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(base + "#projects/studyhub")
+        if mode != "no-js":
+            expect(page.locator("#wb-case-title")).to_be_focused()
+        case = page.locator("#project-studyhub")
+        expect(case.get_by_role("group", name="StudyHub app screenshots")).to_be_visible()
+        page.keyboard.press("Tab")
+        expect(case.get_by_role("link", name="Flutter startup")).to_be_focused()
+        if mode != "no-js":
+            page.keyboard.press("Escape")
+            expect(shortcut).to_be_focused()
+        page.close()
+    print("Two Tabs reach StudyHub on garage, reduced-motion and no-JavaScript entry", flush=True)
+
     for mode in ("ready", "delayed", "blocked"):
         page = browser.new_page()
         pending = []

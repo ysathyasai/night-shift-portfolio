@@ -41,6 +41,19 @@ with sync_playwright() as p:
         expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "true")
 
         expect(page.locator(".garage-welcome")).to_be_hidden()
+        expect(page.get_by_role("link", name="Skip to StudyHub")).to_have_count(0)
+        expect(page.get_by_role("group", name="Workshop controls")).to_be_visible()
+        expect(page.get_by_role("button", name="Enter Workbench")).to_be_enabled()
+        if touch:
+            expect(page.get_by_role("group", name="Move the cart")).to_be_visible()
+        else:
+            lights = page.locator("#headlights")
+            expect(lights).to_have_accessible_name("Lights on")
+            lights.click()
+            expect(lights).to_have_accessible_name("Lights off")
+            expect(lights).to_have_attribute("aria-pressed", "false")
+            lights.click()
+            expect(lights).to_have_attribute("aria-pressed", "true")
         assert page.locator('#world').get_attribute("data-camera") == "middle"
         assert page.locator("#world").get_attribute("data-overview") == "local"
         assert "Sound on" in page.locator("#sound-toggle").text_content()
@@ -175,7 +188,7 @@ with sync_playwright() as p:
         page.locator('#home').wait_for()
         assert page.url.endswith("#portfolio")
         assert not page.locator('#world').is_visible()
-        expect(page.get_by_role("link", name="Portfolio home", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Yejju Sathya Sai, portfolio home", exact=True)).to_be_visible()
         page.go_back(wait_until="domcontentloaded")
         ready(page)
         assert not errors, errors
