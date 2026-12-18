@@ -15,6 +15,8 @@ createWorld().catch(error=>{
   window.dispatchEvent(new Event("nightshift:renderer-failed"));
 });
 async function createWorld(){
+  // A late import can finish after the launch deadline switched to the static portfolio.
+  if(document.body.hasAttribute("data-engine-unavailable"))return;
   const canvas=document.createElement("canvas"), options={antialias:true,alpha:true,powerPreference:"low-power"};
   let display;
   try {const context=canvas.getContext("webgl2",options);if(context)display=new T.WebGLRenderer({...options,canvas,context});} catch {}
@@ -128,7 +130,7 @@ async function createWorld(){
   box(bench,[.56,.36,.43],[-.55,1.57,-.33],palette.plastic,2,"projects");
   box(bench,[2.19,1.60,1.34],[-.55,2.35,-.48],palette.plastic,2,"projects");
   box(bench,[1.93,1.07,.10],[-.55,2.44,.209],palette.dark,3,"projects");
-  const crtIdle=sign(["NIGHTSHIFT.OS","$ ls projects","4 featured builds"],"#183b2b","#cbf6a3",480,230,39);
+  const crtIdle=sign(["NIGHTSHIFT.OS","$ open StudyHub","Flutter + Firebase"],"#183b2b","#cbf6a3",480,230,39);
   const crtOpen=sign(["WORKBENCH ONLINE","$ explore build","TERMINAL ACTIVE"],"#183b2b","#e3ffc4",480,230,39);
   const crtScreen=box(bench,[1.71,.88,.025],[-.55,2.44,.271],crtIdle,4,"projects");
   box(bench,[.27,.039,.045],[.19,1.75,.222],palette.green,5,"projects");
@@ -412,7 +414,6 @@ async function createWorld(){
   document.querySelector("#drive-extra").prepend(lampButton);
   function setLamps(on){
     lampsOn=on;lampButton.textContent=on?"Lights on":"Lights off";
-    lampButton.setAttribute("aria-label",on?"Turn headlights off":"Turn headlights on");
     lampButton.setAttribute("aria-pressed",String(on));
     for(const lamp of lamps)lamp.material=on?palette.amber:lampOff;
     cartLight.visible=on;beam.visible=on&&roaming&&!crash;
@@ -644,11 +645,11 @@ async function createWorld(){
     world.dataset.nitro=label;jets.visible=active;
     schedule();
   }
-  function pressDrive(id,kind,action){
-    const now=performance.now();
+  // A slow frame can delay delivery of one tap more than the next.
+  function pressDrive(id,kind,action,pressedAt){
     if(action==="back"){nitro.cancel();syncNitro(false);}
     if(action!=="forward" || crash || race?.active() || effectiveActions().has("forward"))return;
-    if(!nitro.press(id,kind,now))return;
+    if(!nitro.press(id,kind,pressedAt))return;
     syncNitro(true);
     status.textContent="Nitro engaged.";
     window.dispatchEvent(new Event("nitroboost"));
@@ -789,9 +790,13 @@ async function createWorld(){
   }
   function nearestAction(){return socialAt(pos)??nearestStation(pos);}
   function updateNearest(){
-    const nearest=crash?null:nearestAction();use.disabled=!nearest;use.textContent=nearest?.id.startsWith("link:")?"Open "+nearest.name:"Enter";
+    const nearest=crash?null:nearestAction();
+    const isLink=nearest?.id.startsWith("link:");
+    use.disabled=!nearest;
+    use.textContent=isLink?"Open "+nearest.name:"Enter";
     use.title=nearest?"Open "+nearest.name:"Move closer to a station";
-    use.setAttribute("aria-label",nearest?"Open "+nearest.name:"Open nearest station");
+    if(isLink)use.removeAttribute("aria-label");
+    else use.setAttribute("aria-label",nearest?"Enter "+nearest.name:"Enter nearest station");
   }
   function tick(now){
     frame=0;
@@ -839,15 +844,19 @@ async function createWorld(){
       if(canPaint)district.animate(now,true);
       race?.animate(now,true);
     }
-    const idlePaint=motion&&station==="home"&&mapPanel.hidden&&!lowDetail&&now-lastPaint>55;
-    if(canPaint&&(driving||crashFrame||propFrame.changed||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.changed||shoreUpdate?.animating||idlePaint||ticks===0)){render(driving||crashFrame);lastPaint=now;ticks++;}
-    if(driving||(crash&&!crash.settled&&roaming&&station==="home")||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating) schedule();
-    else if(motion&&!lowDetail&&roaming&&station==="home"&&mapPanel.hidden){
-      clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);
-    }else{
-      // Flush the final camera pose on reduced-motion or after a paused transition.
-      current.az=goal.az; current.el=goal.el; current.dist=goal.dist; current.look.copy(goal.look); render(driving||crashFrame);
+    const animating=driving||(crash&&!crash.settled&&roaming&&station==="home")||
+      propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating;
+    const ambient=motion&&!lowDetail&&roaming&&station==="home"&&mapPanel.hidden;
+    const settled=!animating&&!ambient;
+    if(settled){
+      // Snap before painting so the final pose only needs one draw, even on a throttled tick.
+      current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     }
+    if(settled||(canPaint&&(animating||crashFrame||propFrame.changed||shoreUpdate?.changed||now-lastPaint>55||ticks===0))){
+      render(driving||crashFrame);lastPaint=now;ticks++;
+    }
+    if(animating)schedule();
+    else if(ambient){clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);}
   }
   let idleTimer;
   function resize(){
@@ -1023,13 +1032,13 @@ async function createWorld(){
   for(const button of pad){
     button.addEventListener("pointerdown",e=>{
       if(station!=="home"||!roaming||crash||!mapPanel.hidden||e.button!==0||pointerActions.has(e.pointerId))return;
-      pressDrive(`pointer:${e.pointerId}`,"touch",button.dataset.drive);
+      pressDrive(`pointer:${e.pointerId}`,"touch",button.dataset.drive,e.timeStamp);
       button.setPointerCapture(e.pointerId);pointerActions.set(e.pointerId,button.dataset.drive);
       button.dataset.held="true";advanceCart(effectiveActions(),.05,true);schedule();
     });
     function release(e){
       if(!pointerActions.delete(e.pointerId))return;
-      nitro.release(`pointer:${e.pointerId}`,performance.now(),e.type!=="pointerup");
+      nitro.release(`pointer:${e.pointerId}`,e.timeStamp,e.type!=="pointerup");
       syncNitro(nitro.active());
       if(![...pointerActions.values()].includes(button.dataset.drive))delete button.dataset.held;
     }
@@ -1141,14 +1150,14 @@ async function createWorld(){
     e.preventDefault();
     // Do not restart a cleared key from OS auto-repeat after a pause.
     if(!crash&&!e.repeat&&!keyboardActions.has(key)){
-      pressDrive(`key:${key}`,"keyboard",driveKey[key]);
+      pressDrive(`key:${key}`,"keyboard",driveKey[key],e.timeStamp);
       keyboardActions.set(key,driveKey[key]);
     }
     schedule();
   });
   window.addEventListener("keyup",e=>{
     const key=e.key.toLowerCase();
-    if(keyboardActions.delete(key))nitro.release(`key:${key}`,performance.now());
+    if(keyboardActions.delete(key))nitro.release(`key:${key}`,e.timeStamp);
   });
   world.dataset.cartX=pos.x.toFixed(2);world.dataset.cartZ=pos.z.toFixed(2);setLamps(lampsOn);
   function placeRaceCart(point,{az=Math.PI}={}){

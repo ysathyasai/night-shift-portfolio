@@ -41,6 +41,19 @@ with sync_playwright() as p:
         expect(page.locator("#sound-toggle")).to_have_attribute("aria-pressed", "true")
 
         expect(page.locator(".garage-welcome")).to_be_hidden()
+        expect(page.get_by_role("link", name="Skip to StudyHub")).to_have_count(0)
+        expect(page.get_by_role("group", name="Workshop controls")).to_be_visible()
+        expect(page.get_by_role("button", name="Enter Workbench")).to_be_enabled()
+        if touch:
+            expect(page.get_by_role("group", name="Move the cart")).to_be_visible()
+        else:
+            lights = page.locator("#headlights")
+            expect(lights).to_have_accessible_name("Lights on")
+            lights.click()
+            expect(lights).to_have_accessible_name("Lights off")
+            expect(lights).to_have_attribute("aria-pressed", "false")
+            lights.click()
+            expect(lights).to_have_attribute("aria-pressed", "true")
         assert page.locator('#world').get_attribute("data-camera") == "middle"
         assert page.locator("#world").get_attribute("data-overview") == "local"
         assert "Sound on" in page.locator("#sound-toggle").text_content()
@@ -128,6 +141,20 @@ with sync_playwright() as p:
                 picker.select_option(option)
                 expect(drive).to_have_attribute("data-camera",option)
                 expect(picker).to_be_hidden()
+            if width == 390:
+                # Rotation crosses the 760px breakpoint while the pointer stays coarse.
+                page.set_viewport_size({"width": height, "height": width})
+                expect(page.locator("#drive-extra")).to_be_hidden()
+                expect(page.locator("#tour-mobile")).to_be_visible()
+                assert page.locator("#world-use").bounding_box()["height"] >= 44
+                page.locator("#drive-options").tap()
+                expect(page.locator("#tour-control")).to_be_hidden()
+                expect(picker).to_have_value("middle")
+                page.locator("#drive-options").tap()
+                page.locator("#orbit-reset").tap()
+                page.get_by_role("button", name="Close map").tap()
+                expect(page.locator("#district-map")).to_be_hidden()
+                page.set_viewport_size({"width": width, "height": height})
 
         open_menu()
         nav.get_by_role("link", name="AI Terminal").click()
@@ -161,7 +188,7 @@ with sync_playwright() as p:
         page.locator('#home').wait_for()
         assert page.url.endswith("#portfolio")
         assert not page.locator('#world').is_visible()
-        expect(page.get_by_role("link", name="Portfolio home", exact=True)).to_be_visible()
+        expect(page.get_by_role("link", name="Yejju Sathya Sai, portfolio home", exact=True)).to_be_visible()
         page.go_back(wait_until="domcontentloaded")
         ready(page)
         assert not errors, errors

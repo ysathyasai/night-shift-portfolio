@@ -46,14 +46,37 @@ const drawerBody = document.querySelector("#drawer-body");
 const stationLabels = {chat:"12 / AI TERMINAL",projects:"01 / WORKBENCH",writing:"02 / BOOKSHELF",about:"03 / OBSERVATORY",contact:"04 / CONTACT",links:"05 / LINK YARD",garage:"06 / BUILD GARAGE",radio:"07 / RADIO BOOTH",field:"08 / FIELD LAB",lookout:"09 / SIGNAL RUN",pocket:"10 / POCKET LAB",chess:"11 / CHESS ARCADE",journey:"PERSONAL LOG / MY JOURNEY"};
 const closeStation = drawer.querySelector(".close");
 const fallbackGallery = document.querySelector("#projects .studyhub-case .studyhub-gallery");
-let workbench;
-function openProject(note) {
+let workbench, realignProject;
+matchMedia("(orientation: landscape)").addEventListener?.("change", () => realignProject?.());
+function openProject(note, focusCase) {
+  let alignedAt;
   const scroll = () => {
-    if (location.hash === "#projects/" + note)
-      document.getElementById("project-" + note)?.scrollIntoView({block:"start"});
+    if (location.hash !== "#projects/" + note) return;
+    const project = document.getElementById("project-" + note);
+    if (!project) return;
+    // Keep the reader's progress as the HTML case gains its styles and controls.
+    if (project.contains(document.activeElement) && document.activeElement.matches("a,button,input")) return;
+    const offset = alignedAt === undefined ? 0 : drawerBody.scrollTop - alignedAt;
+    project.scrollIntoView({block:"start"});
+    alignedAt = drawerBody.scrollTop;
+    if (offset) drawerBody.scrollTop += offset;
+    if (focusCase && document.activeElement?.id === "station-id") {
+      const title = project.querySelector("h3");
+      if (title) {
+        title.tabIndex = -1;
+        title.focus({preventScroll:true});
+      }
+    }
   };
-  if (note) requestAnimationFrame(scroll);
-  workbench ??= import("./workbench.mjs?v=impactvault-proof1").catch(() => {
+  if (note) {
+    // Only realign on rotation if the reader is still at the opening heading.
+    realignProject = () => { if (drawerBody.scrollTop === alignedAt) scroll(); };
+    // Let Workbench's hashchange handler replace a previous case before focusing.
+    setTimeout(scroll, 0);
+    const styles = document.querySelector('link[href^="workbench.css"]');
+    if (styles && !styles.sheet) styles.addEventListener("load", scroll, {once:true});
+  }
+  workbench ??= import("./workbench.mjs?v=case-focus1").catch(() => {
     // Route keeps the native gallery scoped to the selected project.
     workbench = null;
   });
@@ -120,7 +143,8 @@ function route(focus = true) {
       if (visible(target)) target.focus({preventScroll:true});
     }
   }
-  if (name === "projects") openProject(note);
+  realignProject = null;
+  if (name === "projects") openProject(note, changed && focus && isKeyboard());
   if (note && name === "writing") {
     const target = document.getElementById("note-" + note);
     if (target?.tagName === "DETAILS") {target.open = true;target.scrollIntoView({block:"start"});}

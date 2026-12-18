@@ -23,9 +23,9 @@
 <meta name="twitter:image:alt" content="Yejju Sathya Sai’s Night Shift portfolio, featuring an orange pickup inside the 3D rooftop workshop.">
 <title>Yejju Sathya Sai</title>
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
-<link rel="stylesheet" href="style.css?v=portrait-motion1">
+<link rel="stylesheet" href="style.css?v=fallback-fit1">
 <noscript>
-<link rel="stylesheet" href="workbench.css?v=studyhub-role1">
+<link rel="stylesheet" href="workbench.css?v=short-panel1">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css?v=pocket-native1">
 <link rel="stylesheet" href="chess-play.css?v=bot-levels1">
@@ -34,16 +34,16 @@
   (() => {
     const slot = document.currentScript;
     const files = {
-      projects: ["workbench.css?v=studyhub-role1"],
+      projects: ["workbench.css?v=short-panel1"],
       journey: ["journey.css"],
       pocket: ["maker.css?v=pocket-native1"],
       chess: ["maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"],
       lookout: ["race.css"],
-      drive: ["race.css", "route.css"],
+      drive: ["race.css", "route.css?v=touch-tools2"],
     };
-    const order = ["workbench.css?v=studyhub-role1", "journey.css", "maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"];
+    const order = ["workbench.css?v=short-panel1", "journey.css", "maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"];
     const links = new Map();
-    const fixedSlots = {"race.css": "race-style-slot", "route.css": "route-style-slot"};
+    const fixedSlots = {"race.css": "race-style-slot", "route.css?v=touch-tools2": "route-style-slot"};
     window.nightShiftExhibitStyles = page => {
       for (const href of Object.prototype.hasOwnProperty.call(files, page) ? files[page] : []) {
         if (links.has(href)) continue;
@@ -59,15 +59,15 @@
   })();
 </script>
 <template id="race-style-slot"></template>
-<link rel="stylesheet" href="retro-nav.css?v=arrival4">
-<link rel="stylesheet" href="mobile.css?v=focus1">
+<link rel="stylesheet" href="retro-nav.css?v=menu-fit1">
+<link rel="stylesheet" href="mobile.css?v=station-fit1">
 <template id="route-style-slot"></template>
 <script>window.nightShiftExhibitStyles(location.hash.slice(1).split("/")[0]);</script>
-<link rel="stylesheet" href="portfolio.css?v=chat-on-demand1">
+<link rel="stylesheet" href="portfolio.css?v=static-reflow1">
 <template id="chat-style-slot"></template>
-<link rel="stylesheet" href="garage-first.css?v=station-fallback1">
-<script src="config.js" defer></script><script src="app.js?v=workbench-fallback1" defer></script>
-<script src="garage-start.js?v=station-fallback1" defer></script>
+<link rel="stylesheet" href="garage-first.css?v=entry-fit1">
+<script src="config.js" defer></script><script src="app.js?v=case-focus1" defer></script>
+<script src="garage-start.js?v=late-load1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
 <script type="module" src="places.mjs?v=field-focus1"></script>
 <script type="module" src="exhibits.mjs?v=bot-levels1"></script>
@@ -85,8 +85,9 @@
   }
 </script>
 <a class="skip" href="#projects">Skip to projects</a>
+<a class="skip skip-case" href="#projects/studyhub">Skip to StudyHub</a>
 <header class="mast">
-<a class="wordmark" href="#home" aria-label="Portfolio home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>YEJJU SATHYA SAI</span></a>
+<a class="wordmark" href="#home" aria-label="Yejju Sathya Sai, portfolio home"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span><span>YEJJU SATHYA SAI</span></a>
 <nav class="site-menu-links" aria-label="Portfolio navigation">
 <span class="menu-label" aria-hidden="true">VIEW MODE</span>
 <a id="garage-view-link" href="#play" class="menu-view">3D garage</a><a id="portfolio-view-link" href="#portfolio" class="menu-view">Static portfolio</a>
@@ -101,7 +102,7 @@
 <main id="content" tabindex="-1">
 <section id="world" aria-label="Interactive 3D workshop">
 <div id="viewport" aria-hidden="true"></div>
-<div id="markers" aria-label="Explore workshop objects">
+<div id="markers" role="group" aria-label="Explore workshop objects">
 <a class="marker projects-marker" href="#projects" data-marker="projects"><i></i><span>01&nbsp; Workbench</span></a>
 <a class="marker writing-marker" href="#writing" data-marker="writing"><i></i><span>02&nbsp; Bookshelf</span></a>
 <a class="marker about-marker" href="#about" data-marker="about"><i></i><span>03&nbsp; Observatory</span></a>
@@ -126,10 +127,24 @@
 </div>
 <p class="visually-hidden" id="garage-welcome-status" role="status" hidden></p>
 <section class="garage-welcome" aria-labelledby="garage-welcome-title" tabindex="-1">
-  <p class="label">Night Shift / Developer portfolio</p>
-  <h1 id="garage-welcome-title">Yejju <em>Sathya Sai</em></h1>
-  <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
-  <div class="garage-choices"><a class="button" href="#projects">View my work</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button></div>
+  <div class="garage-intro">
+    <p class="label">Night Shift / Developer portfolio</p>
+    <h1 id="garage-welcome-title">Yejju <em>Sathya Sai</em></h1>
+    <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
+    <div class="garage-choices"><a class="button" href="#projects">View my work</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button></div>
+  </div>
+  <a class="workbench-sign" href="#projects/studyhub">
+    <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none">
+      <path fill="#709891" d="M4 5h25v3h3v24H7v-2H4z"/>
+      <path fill="#f6edd1" d="M6 24h24v6H6z"/>
+      <path fill="#b6cc8e" d="M4 3h27v22H7v2H4z"/>
+      <path fill="#587664" d="M8 3h3v22H8z"/>
+      <path fill="#1a3936" d="M14 10h13v3H14zm0 5h9v2h-9z"/>
+      <path fill="#f5ae65" d="M21 26h6v8l-3-2-3 2z"/>
+    </svg>
+    <span><strong>StudyHub</strong>Read case study</span>
+    <span aria-hidden="true">→</span>
+  </a>
 </section>
 <div class="folio" id="home" data-page="home">
 <div class="folio-wrap">
@@ -169,21 +184,21 @@
 <footer class="folio-footer"><div><p class="label">Get in touch</p><p>Open to software internships and collaborations.</p></div><div class="folio-channel-links"><a href="#contact">Contact</a><a href="https://github.com/ysathyasai">GitHub</a><a href="https://www.linkedin.com/in/ysathyasai/">LinkedIn</a><a href="https://medium.com/@ysathyasai">Medium</a><a href="https://leetcode.com/u/ysathyasai/">LeetCode</a><a href="https://www.reddit.com/user/Y_Sathya_Sai/">Reddit</a><a href="#links">All profiles</a></div></footer>
 </div>
 </div>
-<div class="world-controls" aria-label="Workshop controls">
+<div class="world-controls" role="group" aria-label="Workshop controls">
 <button id="drive-options" class="utility" type="button" aria-expanded="false" aria-controls="drive-extra">Options</button>
 <div class="control-meta" id="drive-extra" data-open="false"><button id="sound-toggle" class="utility" type="button" aria-pressed="false">Sound off</button><button id="race-open" class="utility" type="button">Race</button><button id="tour-control" class="utility" type="button" aria-label="Next tour stop">Tour</button><button id="motion-control" class="utility" type="button" aria-pressed="false">Pause motion</button><button id="route-picker-open" class="utility" type="button">Set a route</button><p class="boost-option-tip">Free drive: double-tap ↑ for nitro.</p></div>
 <div class="drive-bar">
-<div class="dpad" aria-label="Move the cart">
+<div class="dpad" role="group" aria-label="Move the cart">
 <button data-drive="forward" type="button" aria-label="Move forward" aria-describedby="boost-instruction" title="Double-tap to boost">↑</button>
 <button data-drive="left" type="button" aria-label="Move left">←</button>
 <button data-drive="back" type="button" aria-label="Move backward">↓</button>
 <button data-drive="right" type="button" aria-label="Move right">→</button>
 </div>
-<div class="drive-tools"><button id="world-use" class="utility" type="button" aria-label="Open nearest station">Enter</button><button id="tour-mobile" class="utility" type="button" aria-label="Follow the numbered tour" hidden>Tour</button><button id="cart-reset" class="utility" type="button" title="Return to the starting point">Reset cart</button><button id="orbit-reset" class="utility" type="button" aria-label="Open district map" aria-expanded="false" aria-controls="district-map">Map</button></div>
+<div class="drive-tools"><button id="world-use" class="utility" type="button" aria-label="Enter nearest station">Enter</button><button id="tour-mobile" class="utility" type="button" aria-label="Follow the numbered tour" hidden>Tour</button><button id="cart-reset" class="utility" type="button" title="Return to the starting point">Reset cart</button><button id="orbit-reset" class="utility" type="button" aria-label="Open district map" aria-expanded="false" aria-controls="district-map">Map</button></div>
 </div>
 </div>
 <section id="district-map" aria-label="District map" hidden>
-<div><p class="label">Night Shift / District map</p><button type="button" aria-label="Close map">×</button></div>
+<div><p class="label"><span>Night Shift / </span>District map</p><button type="button" aria-label="Close map">×</button></div>
 <svg viewBox="-43 -48 87 79" role="img" aria-label="District map with twelve stations and a moving cart marker">
 <g class="schematic-road"><path d="M-31 2H29M0 4v10m15-12v-14M-30 2v-29m1 0h40q1 0 1 1v13m5 2h12v13"/></g>
 <g class="schematic-road"><path d="M29.7 4.5v11.5q0 3 2.5 3h1.4"/></g>
@@ -255,7 +270,7 @@
 </section>
 <div class="project-proof-links studyhub-proof-links"><a class="project-link" href="https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/main.dart">Flutter startup <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/releases/tag/StudyHub">Android release <span class="studyhub-arrow" aria-hidden="true"></span></a><a class="project-link" href="https://github.com/ysathyasai/StudyHub/blob/e53620ae6825f1dae29e317c0f546e87a1995b6b/lib/services/note_service.dart">Firestore notes <span class="studyhub-arrow" aria-hidden="true"></span></a></div>
 </div>
-<div class="studyhub-gallery" aria-label="StudyHub app screenshots">
+<div class="studyhub-gallery" role="group" aria-label="StudyHub app screenshots">
 <p class="studyhub-gallery-label">App screenshots · Desktop capstone build</p>
 <figure class="project-evidence">
 <a href="assets/studyhub-dashboard.webp" aria-label="View full StudyHub dashboard screenshot"><img src="assets/studyhub-dashboard.webp" width="960" height="502" alt="StudyHub dashboard showing academic counts and shortcuts for notes, tasks, timetable, and flashcards" loading="lazy" decoding="async"><span class="studyhub-expand" aria-hidden="true">View full image <span class="studyhub-arrow"></span></span></a>

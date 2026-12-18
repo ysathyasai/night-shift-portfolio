@@ -1,6 +1,7 @@
 """Serve dist, then run with Python Playwright: python scripts/nitro.browser.py http://localhost:4173"""
 import argparse
 from pathlib import Path
+from time import time
 from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser()
@@ -131,15 +132,21 @@ with sync_playwright() as p:
     cdp=page.context.new_cdp_session(page)
     pad=page.get_by_role("button",name="Move forward",exact=True).bounding_box()
     touch_point={"x":round(pad["x"]+pad["width"]/2),"y":round(pad["y"]+pad["height"]/2)}
-    def tap(end="touchEnd"):
-        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[touch_point]})
-        cdp.send("Input.dispatchTouchEvent",{"type":end,"touchPoints":[]})
-    tap("touchCancel")
-    tap()
+    def tap(at, end="touchEnd"):
+        cdp.send("Input.dispatchTouchEvent",{"type":"touchStart","touchPoints":[touch_point],"timestamp":at})
+        cdp.send("Input.dispatchTouchEvent",{"type":end,"touchPoints":[],"timestamp":at+.075})
+    start = time() - .3
+    tap(start, "touchCancel")
+    tap(start + .19)
     assert not any(e[0]=="nitroboost" for e in page.evaluate("record"))
+    # Start in front of the crate even if the renderer lagged during cancellation.
+    page.locator("#cart-reset").tap()
+    resets=page.evaluate("record.filter(e=>e[0]==='cartreset').length")
+    # Two 75 ms taps, 190 ms apart. Deliver the second late to model a busy frame.
+    start = time() - .3
+    tap(start)
     page.wait_for_timeout(430)
-    tap()
-    tap()
+    tap(start + .19)
     event(page, "nitroboost")
     event(page, "cratebreak")
     assert event(page,"cartcrash")[1]=="impact"
@@ -149,11 +156,11 @@ with sync_playwright() as p:
     if args.screenshots:
         page.screenshot(path=str(args.screenshots / "touch-wreck.png"))
     page.get_by_role("button",name="Recover truck",exact=True).tap()
-    event(page,"cartreset")
+    page.wait_for_function("(n)=>record.filter(e=>e[0]==='cartreset').length===n+1",arg=resets)
     assert page.locator("#world").get_attribute("data-cart-z") == "4.45"
     assert page.locator("#world").get_attribute("data-cart-state") == "driving"
     page.close()
-    print("Touch: cancellation is ignored, two real Up taps boost, impact stays wrecked; Recover truck restores", flush=True)
+    print("Touch cancellation, delayed double-tap, persistent impact and recovery passed", flush=True)
 
     page = drive(route="#lookout")
     page.get_by_role("button",name="Load race courses").click()
