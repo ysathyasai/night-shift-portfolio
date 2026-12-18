@@ -29,9 +29,23 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={"width": 360, "height": 780}, has_touch=True, is_mobile=True)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    # On a stationary phone, allow the immediate camera and one settled frame.
+    # Count actual color-buffer clears before any input or resizing.
+    page.add_init_script("""{
+        window.startupPaints = 0;
+        const gl = WebGL2RenderingContext.prototype, clear = gl.clear;
+        gl.clear = function(mask) {
+            if (this.canvas.parentElement?.id === "viewport" && (mask & this.COLOR_BUFFER_BIT))
+                window.startupPaints++;
+            return clear.call(this, mask);
+        };
+    }""")
     page.goto(args.url.rstrip("/") + "/#play", wait_until="domcontentloaded")
     expect(page.locator("body")).to_have_attribute("data-roaming", "true", timeout=20000)
     expect(page.locator("#arrival-film")).to_be_hidden(timeout=7000)
+    page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    paints = page.evaluate("window.startupPaints")
+    assert 1 <= paints <= 2, paints
     options = page.locator("#drive-options")
     controls = page.locator("#drive-options, .drive-bar button:visible")
     panel = page.locator("#district-map")

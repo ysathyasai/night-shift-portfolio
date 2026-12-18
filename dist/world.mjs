@@ -842,15 +842,19 @@ async function createWorld(){
       if(canPaint)district.animate(now,true);
       race?.animate(now,true);
     }
-    const idlePaint=motion&&station==="home"&&mapPanel.hidden&&!lowDetail&&now-lastPaint>55;
-    if(canPaint&&(driving||crashFrame||propFrame.changed||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.changed||shoreUpdate?.animating||idlePaint||ticks===0)){render(driving||crashFrame);lastPaint=now;ticks++;}
-    if(driving||(crash&&!crash.settled&&roaming&&station==="home")||propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating) schedule();
-    else if(motion&&!lowDetail&&roaming&&station==="home"&&mapPanel.hidden){
-      clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);
-    }else{
-      // Flush the final camera pose on reduced-motion or after a paused transition.
-      current.az=goal.az; current.el=goal.el; current.dist=goal.dist; current.look.copy(goal.look); render(driving||crashFrame);
+    const animating=driving||(crash&&!crash.settled&&roaming&&station==="home")||
+      propFrame.animating||cameraMoving||Math.abs(delta)>.024||shoreUpdate?.animating;
+    const ambient=motion&&!lowDetail&&roaming&&station==="home"&&mapPanel.hidden;
+    const settled=!animating&&!ambient;
+    if(settled){
+      // Snap before painting so the final pose only needs one draw, even on a throttled tick.
+      current.az=goal.az;current.el=goal.el;current.dist=goal.dist;current.look.copy(goal.look);
     }
+    if(settled||(canPaint&&(animating||crashFrame||propFrame.changed||shoreUpdate?.changed||now-lastPaint>55||ticks===0))){
+      render(driving||crashFrame);lastPaint=now;ticks++;
+    }
+    if(animating)schedule();
+    else if(ambient){clearTimeout(idleTimer);idleTimer=setTimeout(schedule,55);}
   }
   let idleTimer;
   function resize(){
