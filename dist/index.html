@@ -25,7 +25,7 @@
 <link rel="icon" type="image/svg+xml" href="mark.svg?v=signal2">
 <link rel="stylesheet" href="style.css?v=skip-case1">
 <noscript>
-<link rel="stylesheet" href="workbench.css?v=landscape-case3">
+<link rel="stylesheet" href="workbench.css?v=short-panel1">
 <link rel="stylesheet" href="journey.css">
 <link rel="stylesheet" href="maker.css?v=pocket-native1">
 <link rel="stylesheet" href="chess-play.css?v=bot-levels1">
@@ -34,14 +34,14 @@
   (() => {
     const slot = document.currentScript;
     const files = {
-      projects: ["workbench.css?v=landscape-case3"],
+      projects: ["workbench.css?v=short-panel1"],
       journey: ["journey.css"],
       pocket: ["maker.css?v=pocket-native1"],
       chess: ["maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"],
       lookout: ["race.css"],
       drive: ["race.css", "route.css?v=touch-tools2"],
     };
-    const order = ["workbench.css?v=landscape-case3", "journey.css", "maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"];
+    const order = ["workbench.css?v=short-panel1", "journey.css", "maker.css?v=pocket-native1", "chess-play.css?v=bot-levels1"];
     const links = new Map();
     const fixedSlots = {"race.css": "race-style-slot", "route.css?v=touch-tools2": "route-style-slot"};
     window.nightShiftExhibitStyles = page => {
@@ -59,13 +59,13 @@
   })();
 </script>
 <template id="race-style-slot"></template>
-<link rel="stylesheet" href="retro-nav.css?v=arrival4">
-<link rel="stylesheet" href="mobile.css?v=drive-wrap1">
+<link rel="stylesheet" href="retro-nav.css?v=menu-fit1">
+<link rel="stylesheet" href="mobile.css?v=station-fit1">
 <template id="route-style-slot"></template>
 <script>window.nightShiftExhibitStyles(location.hash.slice(1).split("/")[0]);</script>
 <link rel="stylesheet" href="portfolio.css?v=chat-on-demand1">
 <template id="chat-style-slot"></template>
-<link rel="stylesheet" href="garage-first.css?v=workbench-sign2">
+<link rel="stylesheet" href="garage-first.css?v=entry-fit1">
 <script src="config.js" defer></script><script src="app.js?v=case-focus1" defer></script>
 <script src="garage-start.js?v=drive-labels1" defer></script>
 <script type="module" src="station-audio.mjs?v=static-cta1"></script>
@@ -127,10 +127,12 @@
 </div>
 <p class="visually-hidden" id="garage-welcome-status" role="status" hidden></p>
 <section class="garage-welcome" aria-labelledby="garage-welcome-title" tabindex="-1">
-  <p class="label">Night Shift / Developer portfolio</p>
-  <h1 id="garage-welcome-title">Yejju <em>Sathya Sai</em></h1>
-  <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
-  <div class="garage-choices"><a class="button" href="#projects">View my work</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button></div>
+  <div class="garage-intro">
+    <p class="label">Night Shift / Developer portfolio</p>
+    <h1 id="garage-welcome-title">Yejju <em>Sathya Sai</em></h1>
+    <p class="garage-bio">Computer Science (AI &amp; ML) student in Hyderabad. I build student tools and write about what I learn.</p>
+    <div class="garage-choices"><a class="button" href="#projects">View my work</a><button id="start-driving" class="utility" type="button">Start engine <span aria-hidden="true">↗</span></button></div>
+  </div>
   <a class="workbench-sign" href="#projects/studyhub">
     <svg aria-hidden="true" width="36" height="36" viewBox="0 0 36 36" fill="none">
       <path fill="#709891" d="M4 5h25v3h3v24H7v-2H4z"/>

@@ -108,18 +108,38 @@
   .hero p{margin-bottom:.28rem}
 }
 @media (pointer:coarse) and (max-height:535px) and (orientation:landscape) {
-  /* Let project evidence use the available width on a rotated phone. */
-  body[data-station="projects"] #drawer {
+  /* Let station content use the available width on a rotated phone. */
+  body:not([data-station="home"]) #drawer {
     inset-inline:max(.62rem,env(safe-area-inset-left)) max(.62rem,env(safe-area-inset-right));
     width:auto; max-width:49rem; margin-inline:auto;
   }
-  body[data-station="projects"] .drawer-header { padding-block:.25rem; }
+  body:not([data-station="home"]) .drawer-header { padding-block:.25rem; }
   @media (max-height:365px) {
     /* On the shortest screens the garage menu fits beside the drawer. */
-    body[data-home-view="garage"][data-station="projects"] #drawer {
+    body[data-home-view="garage"]:not([data-station="home"]) #drawer {
       top:max(.62rem,env(safe-area-inset-top));
       right:calc(max(var(--edge),env(safe-area-inset-right)) + 6.65rem);
     }
-    body[data-station="projects"] #drawer-body { padding-inline:.65rem; }
+    body:not([data-station="home"]) #drawer-body { padding-inline:.65rem; }
   }
+}
+
+/* Keep Close and the reading area available in every station, even on direct entry. */
+/* Without JS the [hidden] drawer is a normal, content-sized part of the page. */
+#drawer:not([hidden]) { container: station-panel / size; }
+@container station-panel (width < 17rem) {
+  .drawer-header { flex-wrap: wrap; gap: .15rem; padding: .25rem .3rem; }
+  .drawer-tools { margin-inline-start: auto; gap: .35rem; }
+  .drawer-header .utility { padding: .15rem; }
+  #drawer .chat-drawer-launch { padding-inline: .3rem; }
+  #drawer #drawer-body { padding-inline: .35rem; overflow-wrap:anywhere; }
+  .contact-links div { flex-wrap:wrap; }
+}
+@container station-panel (height < 20rem) or (width < 12rem) {
+  #drawer #drawer-body { padding-block-start: .35rem; }
+  #drawer .drawer-header { flex-shrink: 0; padding-block: .1rem; }
+  #drawer .drawer-header .close { min-height:44px; padding-block:0; }
+  #drawer .drawer-header .close span { line-height:1; }
+  #drawer .chat-drawer-launch { padding: .1rem; }
+  #drawer .chat-drawer-launch .chat-launch { padding: .12rem .2rem; font-size: .75rem; }
 }
