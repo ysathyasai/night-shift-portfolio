@@ -15,6 +15,8 @@ createWorld().catch(error=>{
   window.dispatchEvent(new Event("nightshift:renderer-failed"));
 });
 async function createWorld(){
+  // A late import can finish after the launch deadline switched to the static portfolio.
+  if(document.body.hasAttribute("data-engine-unavailable"))return;
   const canvas=document.createElement("canvas"), options={antialias:true,alpha:true,powerPreference:"low-power"};
   let display;
   try {const context=canvas.getContext("webgl2",options);if(context)display=new T.WebGLRenderer({...options,canvas,context});} catch {}

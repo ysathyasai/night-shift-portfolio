@@ -47,5 +47,34 @@ with sync_playwright() as p:
     assert engine_requests.count("/world.mjs") == 1, engine_requests
     phone.get_by_role("link", name="Browse the portfolio").tap()
     expect(phone.locator("#selected-work")).to_be_visible()
+    phone.close()
+
+    # Hold the real module past the launch deadline. The fallback notice must
+    # fit before rotation, or mobile Chromium can zoom in and hide Close.
+    slow = browser.new_page(viewport={"width": 360, "height": 780}, device_scale_factor=3,
+                            is_mobile=True, has_touch=True)
+    pending = []
+    slow.clock.install()
+    slow.route("**/world.mjs?*", lambda route: pending.append(route))
+    slow.goto(base)
+    with slow.expect_request("**/world.mjs?*") as module:
+        slow.locator("#start-driving").tap()
+    slow.clock.fast_forward(16_000)
+    expect(slow.locator("body")).to_have_attribute("data-engine-unavailable", "true")
+    notice = slow.locator("#garage-load-status")
+    expect(notice).to_be_visible()
+    width = slow.evaluate("document.documentElement.scrollWidth")
+    slow.set_viewport_size({"width": 780, "height": 360})
+    slow.locator('.folio a[href="#projects/studyhub"]').tap()
+    expect(slow.locator("#wb-case-title")).to_be_visible()
+    pending.pop().continue_()
+    # Await evaluation of the same module without starting a second download.
+    slow.evaluate("url => import(url).then(() => null)", module.value.url)
+    observed = (width, slow.locator("#viewport canvas").count())
+    assert observed == (360, 0), observed
+    expect(slow.get_by_role("link", name="Close station")).to_be_in_viewport(ratio=.99)
+    slow.get_by_role("link", name="Close station").tap()
+    expect(slow.locator("#selected-work")).to_be_visible()
+    slow.close()
     browser.close()
     print("3D failures explain disabled station controls and keep a usable portfolio link")

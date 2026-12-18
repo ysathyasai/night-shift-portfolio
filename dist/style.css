@@ -102,7 +102,7 @@ body[data-roaming="true"] .marker{opacity:.9}
 #start-driving:hover{background:#345249;color:#f7f2d0}
 #start-driving[aria-busy="true"] span{transform:rotate(-15deg)}
 #start-driving:disabled{opacity:.65;cursor:default}
-.hero .garage-load-status{margin:.55rem 0 0;padding:.25rem .48rem;width:max-content;max-width:100%;border-left:2px solid #b8d18b;color:#e4edcb;background:#14272b;font:700 .7rem/1.35 var(--mono)}
+.hero .garage-load-status{margin:.55rem 0 0;padding:.25rem .48rem;width:fit-content;overflow-wrap:anywhere;max-width:100%;border-left:2px solid #b8d18b;color:#e4edcb;background:#14272b;font:700 .7rem/1.35 var(--mono)}
 .arrival-film{position:fixed;inset:0;z-index:4;pointer-events:none;color:#f4f0ce;isolation:isolate}
 .arrival-film[hidden]{display:none!important}
 .garage-reveal-art,.garage-headlight-flare,.garage-shutter{position:absolute;inset:0;pointer-events:none}
