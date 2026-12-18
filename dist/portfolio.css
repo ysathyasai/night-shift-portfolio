@@ -27,6 +27,15 @@ body:not([data-roaming="true"]) .mast > .wordmark {
   padding: 0;
   background: none;
 }
+/* Leave room for Menu beside the full name when visitors enlarge text. */
+body[data-home-view="portfolio"] .mast.retro-ready { container: portfolio-header / inline-size; }
+@container portfolio-header (width < 17rem) {
+  body[data-home-view="portfolio"] .mast .retro-dock { top: auto; }
+  .mast .wordmark { white-space: normal; flex-shrink: 1; }
+  .mast .wordmark .signal { display: none; }
+  .mast .retro-menu { grid-template-columns: 1fr; padding-inline: .45rem; }
+  .mast .retro-menu :is(.retro-menu-led, .retro-menu-chevron) { display: none; }
+}
 .folio {
   --folio-line: #465a51;
   --folio-muted: #becabb;
@@ -85,11 +94,12 @@ body:not([data-roaming="true"]) .mast > .wordmark {
   border-top: 1px solid; transform-origin: right center; transform: rotate(-45deg);
 }
 .folio-section { padding-block: 1.45rem 2.24rem; border-top: 1px solid var(--folio-line); }
-.folio-section-head { display: flex; justify-content: space-between; align-items: end; gap: .85rem; margin-bottom: 1rem; }
+.folio-section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .85rem; margin-bottom: 1rem; }
 .folio-section h2 { font-size: clamp(1.62rem, 3.25vw, 2.55rem); letter-spacing: -.05em; margin-bottom: 0; line-height: 1.1; }
 .folio-work-grid { display: grid; grid-template-columns: repeat(4,minmax(0, 1fr)); gap: .75rem; }
 .folio-work-item {
   position: relative;
+  overflow-wrap: anywhere;
   min-width: 0;
   display: flex; flex-direction: column; align-items: start;
   padding: .92rem;
@@ -99,7 +109,7 @@ body:not([data-roaming="true"]) .mast > .wordmark {
 .folio-work-item:focus-within { border-color: #b4ca8d; }
 .folio-work-item .label { padding-right: 1.75rem; }
 .folio-work-no { position: absolute; top: .92rem; right: .82rem; font: 700 .7rem/1.3 var(--mono); color: #b0bc9c; }
-.folio-work-item h3 { font-size: clamp(1.36rem, 2.3vw, 1.8rem); margin: 0 0 .25rem; }
+.folio-work-item h3 { max-width: 100%; font-size: clamp(1.36rem, 2.3vw, 1.8rem); margin: 0 0 .25rem; }
 .folio-work-item h3 a {
   display: inline-flex; gap: .35rem; align-items: center; min-height: 44px;
   text-decoration: none;
@@ -173,6 +183,7 @@ body[data-engine-unavailable] .folio-play .folio-play-unavailable { display: blo
   .folio-now,.folio-footer { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 520px) {
+  .folio-work-item { padding-inline: min(.92rem, 4.5vw); }
   .folio-work-grid { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 345px) {

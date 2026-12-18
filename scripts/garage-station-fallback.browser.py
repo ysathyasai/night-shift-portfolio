@@ -47,6 +47,16 @@ with sync_playwright() as p:
     assert engine_requests.count("/world.mjs") == 1, engine_requests
     phone.get_by_role("link", name="Browse the portfolio").tap()
     expect(phone.locator("#selected-work")).to_be_visible()
+    # Large type can also push the wordmark, Menu and project links out of view.
+    phone.set_viewport_size({"width": 360, "height": 780})
+    phone.evaluate("document.documentElement.style.fontSize = '32px'")
+    assert phone.evaluate("document.documentElement.scrollWidth === 360")
+    expect(phone.locator(".retro-menu")).to_be_in_viewport(ratio=.99)
+    phone.set_viewport_size({"width": 780, "height": 360})
+    phone.locator('.folio a[href="#projects/studyhub"]').tap()
+    expect(phone.locator("#wb-case-title")).to_be_visible()
+    phone.get_by_role("link", name="Close station").tap()
+    expect(phone.locator("#selected-work")).to_be_visible()
     phone.close()
 
     # Hold the real module past the launch deadline. The fallback notice must
